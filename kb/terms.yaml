@@ -166,3 +166,118 @@ terms:
   - canonical: cipher-ir
     zh: 密码中间表示
     aliases: [cipher dag, claasp, intermediate representation, 统一IR, 密码有向无环图]
+  # --- Wave-37: 2024-2026 Frontier Bilingual Cryptanalysis Glossary (+38 terms) ---
+  - canonical: committing-aead
+    zh: 密钥承诺AEAD
+    aliases: [committing aead, cmt-1, cmt-4, key commitment, invisible salamanders, ctx, 隐形蝾螈, 承诺安全, 多密钥碰撞]
+  - canonical: nonce-misuse
+    zh: Nonce误用
+    aliases: [nonce reuse, nonce misuse, forbidden attack, siv, gcm-siv, nonce-misuse resistance, 重放误用, 禁用攻击]
+  - canonical: accordion-mode
+    zh: 宽分组手风琴模式
+    aliases: [accordion mode, hctr2, wide-block, length-preserving encryption, tweakable enciphering, 磁盘加密, 宽分组模式]
+  - canonical: pnb
+    zh: 概率中立比特
+    aliases: [probabilistic neutral bits, syncopated pnb, rebitp, bit-puncturing, chacha, salsa20, 位穿孔, 概率中立位]
+  - canonical: joint-cpsat
+    zh: 联合CP-SAT寻优
+    aliases: [joint key recovery, key recovery stitching, outer rounds, partial decryption, 密钥恢复缝合, 联合优化]
+  - canonical: freelunch
+    zh: FreeLunch代数攻击
+    aliases: [free lunch, barianted, poseidon2, rescue-xlix, anemoï, 自由午餐攻击, 零知识代数攻击]
+  - canonical: tvla
+    zh: 侧信道泄露评估
+    aliases: [test vector leakage assessment, welch t-test, cpa, dpa, masking, isw, 功耗分析, 硬件掩码, t检验]
+  - canonical: sifa
+    zh: 统计无效故障攻击
+    aliases: [statistical ineffective fault analysis, dfa, fault countermeasure, sei, 差分故障分析, 故障对策]
+  - canonical: maxdepth
+    zh: 量子深度受限
+    aliases: [nist maxdepth, zalka, dw-cost, g-cost, t-depth, t-gates, 量子电路深度, Grover并行]
+  - canonical: simon-q2
+    zh: Simon量子周期攻击
+    aliases: [simon algorithm, grover-meets-simon, q2 model, q1 model, even-mansour, 量子叠加查询, 周期查找]
+  - canonical: forkcipher
+    zh: 分叉密码
+    aliases: [forkskinny, forkcipher, expanding tweakable, 分叉分组密码]
+  - canonical: low-latency
+    zh: 超低延迟密码
+    aliases: [prince, princev2, qarma, qarma64, qarma128, qarmav2, mantis, orthros, speedy, scarf, bipbip, 指针认证, 缓存随机化]
+  - canonical: sponge-duplex
+    zh: 海绵与双工结构
+    aliases: [sponge, duplex, monkeyduplex, keccak, ascon, xoodyak, sparkle, subterranean, 海绵结构, 吸收挤出]
+  - canonical: fpe
+    zh: 保留格式加密
+    aliases: [format-preserving encryption, ff1, ff3, ff3-1, small-domain, 信用卡脱敏, 小域Feistel]
+  - canonical: kdf
+    zh: 密钥派生函数
+    aliases: [key derivation function, hkdf, kbkdf, pbkdf2, scrypt, argon2, sp 800-108, 密钥派生, 口令哈希]
+  - canonical: xof
+    zh: 可扩展输出函数
+    aliases: [extendable-output function, shake128, shake256, ascon-xof, kmacxof, turboshake, kangarootwelve, 可扩展输出]
+  - canonical: slide-attack
+    zh: 滑移攻击
+    aliases: [slide attack, advanced slide, complementation, self-similarity, 自相似攻击, 滑动攻击]
+  - canonical: rotational-xor
+    zh: 旋转异或分析
+    aliases: [rotational-xor, rx-differential, rxdp, rotational cryptanalysis, 旋转差分, RX差分]
+  - canonical: invariant-subspace
+    zh: 不变子空间
+    aliases: [invariant subspace, nonlinear invariant, subspace trail, midori, printcipher, 非线性不变量, 子空间轨迹]
+  - canonical: boomerang-switch
+    zh: 回旋镖切换
+    aliases: [boomerang switch, ladder switch, s-box switch, bct uniformity, 中间轮切换]
+  - canonical: superpoly
+    zh: 超多项式恢复
+    aliases: [superpoly, superpoly recovery, trivium, cube tester, conditional cube, 超多项式, 条件立方]
+  - canonical: fast-correlation
+    zh: 快速相关攻击
+    aliases: [fast correlation attack, fca, snow-v, snow-vi, zuc, lol, lfsr, 线性掩码, 快速相关性]
+  - canonical: linear-hull-fft
+    zh: 线性壳与FFT加速
+    aliases: [matsui algorithm 2, fft partial decryption, elp, expected linear potential, 期望线性势, 傅里叶加速]
+  - canonical: security-margin
+    zh: 安全裕度
+    aliases: [security margin, rounds broken, attack frontier, 攻击轮数前沿, 安全余量]
+  - canonical: differential-uniformity
+    zh: 差分均匀度
+    aliases: [ddt uniformity, branch number, nonlinearity, algebraic immunity, lat, bcd, 非线性度, 分支数]
+  - canonical: zero-sum
+    zh: 零和区分器
+    aliases: [zero-sum partition, zero-sum distinguisher, keccak zero-sum, photon zero-sum, 零和划分]
+  - canonical: polyval-ghash
+    zh: 通用多项式哈希
+    aliases: [ghash, polyval, poly1305, universal hash, gmac, 有限域多项式认证]
+  - canonical: key-wrapping
+    zh: 密钥封装
+    aliases: [key wrap, aes-kw, aes-kwp, rfc 3394, rfc 5649, sm4-kw, 密钥包装]
+  - canonical: disk-encryption
+    zh: 磁盘扇区加密
+    aliases: [xts, xts-aes, sm4-xts, eme, hctr2, ieee 1619, 扇区加密]
+  - canonical: telecom-3gpp
+    zh: 3GPP通信密码
+    aliases: [zuc, snow 3g, kasumi, milenage, 128-eia3, 128-eea3, 5g security, 移动通信加密]
+  - canonical: national-standards
+    zh: 国密与国际标准
+    aliases: [sm4, sm3, gb/t 32907, rfc 8998, gost, kuznyechik, magma, kalyna, belt, camellia, aria, seed, 国密算法]
+  - canonical: nist-lwc
+    zh: NIST轻量级标准
+    aliases: [sp 800-232, ascon, gift-cofb, romulus, photon-beetle, isap, elephant, xoodyak, sparkle, schwaemm, esch256, tinyjambu, 轻量级密码竞赛]
+  - canonical: caesar-portfolio
+    zh: CAESAR认证加密竞赛
+    aliases: [caesar, colm, deoxys-ii, aez, ocb3, aegis, acorn, morus, 认证加密竞赛]
+  - canonical: bitslice-spn
+    zh: 比特切片SPN
+    aliases: [bitslice, ls-design, spook, clyde-128, pipo, serpent, noekeon, rectangle, 比特切片]
+  - canonical: zk-legendre
+    zh: 勒让德符号ZK原语
+    aliases: [grendel, legendre prf, quadratic residue, snark hash, stark hash, 勒让德符号]
+  - canonical: hardware-pointer-auth
+    zh: 硬件指针认证与缓存加密
+    aliases: [pointer authentication, pac, qarma, bipbip, scarf, cache randomization, 指针认证密码]
+  - canonical: literature-review
+    zh: 自动化相关工作综述
+    aliases: [related work, bibtex, latex booktabs, sota comparison, survey matrix, 文献综述, 对比矩阵]
+  - canonical: research-dossier
+    zh: 算法安全体检档案
+    aliases: [security dossier, cipher audit, kat verification, gap hunter, 安全档案, 空白猎手]
