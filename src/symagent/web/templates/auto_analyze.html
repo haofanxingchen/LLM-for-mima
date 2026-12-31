@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}一键全自动密码分析 · SymAgent{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+  <div>
+    <h1>🤖 一键全自动密码分析工作台</h1>
+    <p class="small muted">输入任意算法代号、<strong>中文简称</strong>或<strong>国际/国密标准编号</strong>（如 <code>国密SM4</code>、<code>FIPS 197</code>、<code>SP 800-232</code>、<code>SKINNY-128-128</code>、<code>Triple-DES</code>、<code>MD5</code>），系统自动解析别名、按能力矩阵编排全部适用求解器、检查废弃风险并生成可执行报告。</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn-secondary" href="{{ url_for('ciphers') }}">🗂️ 380 算法总览</a>
+    <a class="btn-secondary" href="{{ url_for('playground_page') }}">⚡ 实时雪崩调试</a>
+    <a class="btn-secondary" href="{{ url_for('portfolio_page') }}">📊 组合选型审计</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px;border-left:4px solid var(--accent)">
+  <form id="auto-analyze-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input id="aa-query" type="text" value="{{ initial_cipher or '' }}" placeholder="输入算法名 / 别名 / 标准号，例如：国密SM4、Rijndael、SKINNY-128-128、Triple-DES、MD5…" style="flex:1;min-width:260px" required>
+    <select id="aa-depth" style="width:auto;min-width:165px">
+      <option value="quick" {{ 'selected' if initial_depth == 'quick' else '' }}>⚡ quick（秒级 KAT + 雪崩）</option>
+      <option value="standard" {{ 'selected' if initial_depth != 'quick' and initial_depth != 'deep' else '' }}>🧩 standard（全自动求解 + 档案）</option>
+      <option value="deep" {{ 'selected' if initial_depth == 'deep' else '' }}>🔬 deep（含 TWEAKEY / 不可能差分）</option>
+    </select>
+    <button type="submit" class="btn" id="aa-run-btn">🚀 一键全自动分析</button>
+  </form>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center">
+    <span class="small muted">快捷体验：</span>
+    <button type="button" class="btn-secondary aa-quick" data-q="国密SM4" style="padding:3px 9px;font-size:0.82rem">⭐ 国密SM4</button>
+    <button type="button" class="btn-secondary aa-quick" data-q="FIPS 197" style="padding:3px 9px;font-size:0.82rem">⭐ FIPS 197 (AES)</button>
+    <button type="button" class="btn-secondary aa-quick" data-q="SP 800-232" style="padding:3px 9px;font-size:0.82rem">🔥 SP 800-232 (Ascon)</button>
+    <button type="button" class="btn-secondary aa-quick" data-q="SKINNY-128-128" style="padding:3px 9px;font-size:0.82rem">🔥 SKINNY</button>
+    <button type="button" class="btn-secondary aa-quick" data-q="PRESENT" style="padding:3px 9px;font-size:0.82rem">🔥 PRESENT</button>
+    <button type="button" class="btn-secondary aa-quick" data-q="Triple-DES" style="padding:3px 9px;font-size:0.82rem">⛔ Triple-DES (废弃迁移)</button>
+    <button type="button" class="btn-secondary aa-quick" data-q="MD5" style="padding:3px 9px;font-size:0.82rem">⛔ MD5 (废弃迁移)</button>
+    <button type="button" class="btn-secondary aa-quick" data-q="Poseidon2" style="padding:3px 9px;font-size:0.82rem">🔥 Poseidon2 (ZK)</button>
+  </div>
+</div>
+
+<div id="aa-status" class="flash" style="display:none;margin-top:12px"></div>
+<div id="aa-output" style="margin-top:14px"></div>
+
+<script>
+(function () {
+  const form = document.getElementById('auto-analyze-form');
+  const qInput = document.getElementById('aa-query');
+  const depthSel = document.getElementById('aa-depth');
+  const runBtn = document.getElementById('aa-run-btn');
+  const statusEl = document.getElementById('aa-status');
+  const outEl = document.getElementById('aa-output');
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderReport(d) {
+    if (!d || !d.ok) {
+      let candsHtml = '';
+      if (d && d.candidates && d.candidates.length) {
+        candsHtml = '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">' +
+          d.candidates.map(c => `<button type="button" class="btn-secondary aa-pick-cand" data-q="${esc(c.slug)}">${esc(c.name)} (${esc(c.slug)}) · ${esc(c.lifecycle_badge)}</button>`).join('') +
+          '</div>';
+      }
+      outEl.innerHTML = `<div class="card"><h3 style="color:var(--bad);margin-top:0">❌ 未能直接识别输入</h3><p>${esc((d && d.error) || '未知错误')}</p>${candsHtml}</div>`;
+      outEl.querySelectorAll('.aa-pick-cand').forEach(btn => {
+        btn.addEventListener('click', () => { qInput.value = btn.getAttribute('data-q'); runAuto(); });
+      });
+      return;
+    }
+
+    const c = d.cipher;
+    const v = d.verdict;
+    const kat = d.kat_summary || {};
+    const pg = d.playground_summary || {};
+    const fr = d.frontier_summary || {};
+    const mig = d.migration;
+    const executedSet = new Set(d.engines_executed || []);
+
+    let migHtml = '';
+    if (mig && mig.needs_migration) {
+      const cards = (mig.recommendations || []).map(r => `
+        <div class="card" style="padding:10px 12px;margin:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <a href="${esc(r.url)}"><strong>${esc(r.name)}</strong></a>
+            <span class="badge ${esc(r.lifecycle_css)}">${esc(r.lifecycle_badge)}</span>
+          </div>
+          <div class="small muted" style="margin-top:4px">${esc(r.reason)}</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+            <a class="small" href="${esc(r.auto_analyze_url)}">🤖 分析此替代算法</a>
+          </div>
+        </div>
+      `).join('');
+      migHtml = `
+        <div class="card" style="margin-top:12px;border-left:4px solid var(--bad)">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0;color:var(--bad)">${esc(mig.headline)}</h2>
+            <a class="btn" href="${esc(mig.compare_url)}">⚖️ 一键并排对比新旧算法</a>
+          </div>
+          <div class="grid cols-4" style="margin-top:10px">${cards}</div>
+        </div>
+      `;
+    }
+
+    const solverChips = (d.available_solvers || []).map(s => {
+      const ran = executedSet.has(s.id);
+      return `<a href="${esc(s.web || '#')}" class="badge ${ran ? 'good' : 'info'}" style="text-decoration:none;padding:5px 9px" title="${esc(s.description)}">${esc(s.badge)} ${ran ? '✓ 已执行' : '· 可用'}</a>`;
+    }).join(' ');
+
+    const solverResultsJson = JSON.stringify({
+      solver_results: d.solver_results || {},
+      extra_solvers: d.extra_solvers || {},
+    }, null, 2);
+
+    const unexploredHtml = (d.unexplored_methods && d.unexplored_methods.length)
+      ? d.unexplored_methods.slice(0, 10).map(m => `<span class="badge warn">${esc(m)}</span>`).join(' ')
+      : '<span class="small muted">主流攻击方法已基本覆盖</span>';
+
+    outEl.innerHTML = `
+      <div class="card" style="border-left:4px solid var(--${v.css === 'bad' ? 'bad' : (v.css === 'warn' ? 'warn' : 'good')})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div>
+            <h2 style="margin:0">
+              ${esc(c.name)} <code class="small">${esc(c.slug)}</code>
+              <span class="badge ${esc(c.lifecycle_css)}">${esc(c.lifecycle_badge)}</span>
+              <span class="badge ${esc(v.css)}">${esc(v.badge)}</span>
+            </h2>
+            <p class="small muted" style="margin:6px 0 0">
+              别名解析：<code>${esc(d.resolved.query)}</code> → <code>${esc(c.slug)}</code>（${esc(d.resolved.match_type)}，置信度 ${Math.round((d.resolved.confidence || 0) * 100)}%）
+              · 家族：<code>${esc(c.family || '-')}</code> · 分组：${esc(c.block_bits || '-')}b · 最大密钥：${esc(c.key_bits_max || '-')}b · 轮数：${esc(c.rounds || '-')} · 耗时 ${esc(d.elapsed_seconds)}s
+            </p>
+            <p style="margin:8px 0 0">${esc(v.summary)}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn" href="/ciphers/${esc(c.slug)}">📖 算法详情</a>
+            <a class="btn-secondary" href="/ciphers/${esc(c.slug)}/dossier">📋 完整档案卡</a>
+            <a class="btn-secondary" href="/playground?cipher=${esc(c.slug)}">⚡ 雪崩调试</a>
+            <a class="btn-secondary" href="/director?topic=${encodeURIComponent('研究 ' + c.name + ' (' + c.slug + ') 的最新密码分析前沿与可验证区分器')}&autorun=1">🏛️ 交给 AI 科研团队</a>
+          </div>
+        </div>
+      </div>
+
+      ${migHtml}
+
+      <div class="grid cols-4" style="margin-top:12px">
+        <div class="card stat">
+          <div class="value" style="color:var(--${kat.ok ? 'good' : 'warn'})">${esc(kat.passed)}/${esc(kat.total)}</div>
+          <div class="label">官方 KAT 实测通过</div>
+        </div>
+        <div class="card stat">
+          <div class="value">${pg.avalanche_pct != null ? esc(pg.avalanche_pct) + '%' : '-'}</div>
+          <div class="label">SAC 单比特雪崩${pg.sweep_mean_pct != null ? '（均值 ' + esc(pg.sweep_mean_pct) + '%）' : ''}</div>
+        </div>
+        <div class="card stat">
+          <div class="value">${fr.security_margin_pct != null ? esc(fr.security_margin_pct) + '%' : '-'}</div>
+          <div class="label">安全裕度（${esc(fr.best_rounds_reached || '-')}/${esc(fr.total_rounds || '-')} 轮）</div>
+        </div>
+        <div class="card stat">
+          <div class="value">${esc((d.engines_executed || []).length)} / ${esc(d.available_solver_count || 0)}</div>
+          <div class="label">本次自动触发 / 可用引擎</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-top:0">🧩 自动匹配的平台可执行引擎矩阵</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${solverChips}</div>
+        <div style="margin-top:10px" class="small muted">未探索研究空白：${unexploredHtml}</div>
+      </div>
+
+      <div class="grid cols-2" style="margin-top:12px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">📝 可复制 Markdown 执行报告</h3>
+            <button type="button" class="btn-secondary" id="aa-copy-md" style="padding:4px 10px;font-size:0.82rem">📋 复制 Markdown</button>
+          </div>
+          <pre id="aa-md-pre" style="margin-top:10px;max-height:360px;overflow:auto;white-space:pre-wrap;font-size:0.84rem">${esc(d.markdown)}</pre>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">🔬 实时求解器结构化证据输出</h3>
+          <pre style="margin-top:10px;max-height:360px;overflow:auto;font-size:0.82rem">${esc(solverResultsJson)}</pre>
+        </div>
+      </div>
+    `;
+
+    const copyBtn = document.getElementById('aa-copy-md');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(d.markdown || '');
+          copyBtn.textContent = '✅ 已复制';
+          setTimeout(() => { copyBtn.textContent = '📋 复制 Markdown'; }, 1800);
+        } catch (_) {}
+      });
+    }
+  }
+
+  async function runAuto() {
+    const q = qInput.value.trim();
+    if (!q) return;
+    runBtn.disabled = true;
+    statusEl.style.display = 'block';
+    statusEl.className = 'flash';
+    statusEl.textContent = `正在为「${q}」自动解析别名、匹配求解器并运行全自动分析（depth=${depthSel.value}）…`;
+    try {
+      const resp = await fetch('/api/auto-analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cipher: q, depth: depthSel.value }),
+      });
+      const data = await resp.json();
+      statusEl.className = 'flash ' + (data.ok ? 'good' : 'warn');
+      statusEl.textContent = data.ok
+        ? `✅ 已完成 ${data.cipher.name} (${data.cipher.slug}) 全自动分析（触发 ${(data.engines_executed || []).length} 个引擎，耗时 ${data.elapsed_seconds}s）`
+        : `⚠️ ${data.error || '未能解析输入'}`;
+      renderReport(data);
+    } catch (err) {
+      statusEl.className = 'flash bad';
+      statusEl.textContent = '分析请求异常：' + err;
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); runAuto(); });
+  document.querySelectorAll('.aa-quick').forEach(btn => {
+    btn.addEventListener('click', () => {
+      qInput.value = btn.getAttribute('data-q');
+      runAuto();
+    });
+  });
+
+  if (qInput.value.trim()) {
+    runAuto();
+  }
+})();
+</script>
+{% endblock %}

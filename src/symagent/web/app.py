@@ -682,6 +682,32 @@ def create_app(db_path: Path | None = None) -> Flask:
         res = kb_dispatch.recommend_cipher_migration(get_db(), slug_or_alias, limit=limit)
         return jsonify(res), (200 if res.get("ok") else 404)
 
+    @app.route("/auto-analyze")
+    def auto_analyze_page():
+        initial_cipher = (request.args.get("cipher") or request.args.get("q") or "").strip()
+        initial_depth = (request.args.get("depth") or "standard").strip().lower()
+        return render_template(
+            "auto_analyze.html",
+            initial_cipher=initial_cipher,
+            initial_depth=initial_depth,
+        )
+
+    @app.route("/api/auto-analyze", methods=["GET", "POST"])
+    def api_auto_analyze():
+        from .. import kb_dispatch
+
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            cipher_q = str(body.get("cipher") or body.get("q") or "").strip()
+            depth = str(body.get("depth") or "standard").strip().lower()
+        else:
+            cipher_q = (request.args.get("cipher") or request.args.get("q") or "").strip()
+            depth = (request.args.get("depth") or "standard").strip().lower()
+        if not cipher_q:
+            return jsonify({"ok": False, "error": "请提供 cipher 或 q 参数（支持算法名/中文别名/标准号）"}), 400
+        res = kb_dispatch.auto_analyze_cipher(get_db(), cipher_q, depth=depth)
+        return jsonify(res), (200 if res.get("ok") else 404)
+
     @app.route("/ciphers/<slug>/dossier")
     def cipher_dossier_page(slug: str):
         from .. import dossier as _dossier

@@ -32,6 +32,7 @@ import difflib
 import json
 import re
 import sqlite3
+import time
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import lifecycle as _lifecycle
@@ -1314,3 +1315,291 @@ def smart_select_ciphers(
         },
         "items": matched[:lim],
     }
+
+
+# ---------------------------------------------------------------------------
+# 7. Universal One-Click Auto-Analyzer (Wave-54)
+# ---------------------------------------------------------------------------
+
+def _render_auto_analyze_markdown(report: Dict[str, Any]) -> str:
+    c = report["cipher"]
+    res = report["resolved"]
+    verdict = report["verdict"]
+    kat = report["kat_summary"]
+    pg = report["playground_summary"]
+    fr = report["frontier_summary"]
+    mig = report.get("migration")
+    executed = report.get("engines_executed") or []
+    extra = report.get("extra_solvers") or {}
+    unexplored = report.get("unexplored_methods") or []
+
+    margin_txt = f"{fr['security_margin_pct']}%" if fr.get("security_margin_pct") is not None else "暂无记录"
+    av_txt = f"{pg['avalanche_pct']}%（{pg['avalanche_verdict']}）" if pg.get("ok") else "未执行"
+    kat_txt = f"{kat['passed']}/{kat['total']} 通过"
+    engines_txt = ", ".join(executed) if executed else "仅快速 KAT/雪崩体检"
+    lines = [
+        f"# 🤖 SymAgent 一键全自动分析报告：{c['name']} (`{c['slug']}`)",
+        "",
+        f"- **综合结论**：{verdict['badge']} — {verdict['summary']}",
+        f"- **使用定位**：{c['lifecycle_badge']}（{c.get('lifecycle_note') or '标准定位'}）",
+        f"- **输入解析**：`{res['query']}` → `{c['slug']}`（{res['match_type']}，置信度 {int(round(res['confidence'] * 100))}%）",
+        f"- **核心参数**：家族 `{c.get('family') or '-'}` | 分组 `{c.get('block_bits') or '-'}` bit | 最大密钥 `{c.get('key_bits_max') or '-'}` bit | 轮数 `{c.get('rounds') or '-'}` | 后量子 256-bit 就绪：`{'是' if c.get('pq_ready') else '否'}`",
+        f"- **分析深度**：`{report['depth']}` | 耗时 `{report['elapsed_seconds']}s` | 触发引擎：{engines_txt}",
+        "",
+        "## 1. 实时实现与雪崩体检",
+        f"- **官方 KAT 核验**：{kat_txt}",
+        f"- **单比特翻转雪崩（SAC 50%）**：{av_txt}",
+    ]
+    if pg.get("sweep_mean_pct") is not None:
+        lines.append(f"- **多比特雪崩均值**：{pg['sweep_mean_pct']}%（标准差 {pg.get('sweep_std_pct')}%）")
+
+    lines.extend([
+        "",
+        "## 2. SOTA 已知攻击前沿",
+        f"- **已知最高攻击轮数**：{fr.get('best_rounds_reached') or '-'} / {fr.get('total_rounds') or '-'} 轮（安全裕度：{margin_txt}）",
+        f"- **代表性最优攻击**：{fr.get('best_attack_type') or '暂无公开轮数削减攻击记录'}",
+    ])
+
+    if mig and mig.get("needs_migration"):
+        lines.extend([
+            "",
+            "## 3. ⛔ 迁移替代建议（自动触发）",
+            f"> {mig['headline']}",
+            "",
+            "| 推荐替代算法 | 定位 | 最大密钥 | 安全裕度 | 推荐理由 |",
+            "| :--- | :--- | :---: | :---: | :--- |",
+        ])
+        for rec in mig.get("recommendations") or []:
+            rm = f"{rec['safety_margin_pct']}%" if rec.get("safety_margin_pct") is not None else "-"
+            lines.append(
+                f"| `{rec['slug']}` ({rec['name']}) | {rec['lifecycle_badge']} | "
+                f"{rec.get('key_bits_max') or '-'} bit | {rm} | {rec.get('reason') or '-'} |"
+            )
+        lines.append(f"\n- 一键并排对比：`{mig.get('compare_url')}`")
+
+    if extra:
+        lines.extend(["", "## 4. 深度专项求解器补充结果"])
+        if extra.get("tweakey"):
+            tk = extra["tweakey"]
+            lines.append(
+                f"- **TWEAKEY CP-SAT ({tk.get('cipher')}, {tk.get('model_type')}, {tk.get('rounds')}r)**："
+                f"最少活跃 S 盒 = `{tk.get('min_active_sboxes')}`（状态 `{tk.get('status')}`）"
+            )
+        if extra.get("impossible_zc"):
+            iz = extra["impossible_zc"]
+            lines.append(
+                f"- **不可能差分证明 ({iz.get('cipher')})**：最大可证明轮数 = `{iz.get('max_impossible_rounds')}`"
+            )
+
+    if unexplored:
+        lines.extend([
+            "",
+            "## 5. 未探索研究空白（推荐立项切入点）",
+            f"- 尚未收录有效基准的攻击方法：{', '.join(unexplored[:8])}",
+        ])
+
+    lines.extend([
+        "",
+        "## 6. 下一步一键操作",
+        f"- Web 详情页：`/ciphers/{c['slug']}` | 安全档案卡：`/ciphers/{c['slug']}/dossier` | 实时雪崩：`/playground?cipher={c['slug']}`",
+        f"- CLI 复现：`symagent auto {c['slug']} --depth {report['depth']}`",
+    ])
+    return "\n".join(lines)
+
+
+def auto_analyze_cipher(
+    conn: sqlite3.Connection,
+    slug_or_alias: str,
+    *,
+    depth: str = "standard",
+) -> Dict[str, Any]:
+    """Universal one-click automated cipher analyzer supporting any slug or alias.
+
+    Depth modes:
+      - `quick`: alias resolution + manifest + migration advisor + live KAT & 1-bit avalanche (~0.2s)
+      - `standard` (default): `quick` + 8-bit SAC sweep + full dossier applicable solvers (~1-2s)
+      - `deep`: `standard` + TWEAKEY CP-SAT / GFN Impossible-Differential U-Method when supported
+    """
+    t0 = time.perf_counter()
+    norm_depth = str(depth or "standard").strip().lower()
+    if norm_depth not in ("quick", "standard", "deep"):
+        norm_depth = "standard"
+
+    manifest = get_cipher_manifest(conn, slug_or_alias)
+    if not manifest.get("ok"):
+        return {
+            "ok": False,
+            "query": slug_or_alias,
+            "depth": norm_depth,
+            "error": manifest.get("error") or f"unknown cipher: {slug_or_alias}",
+            "candidates": manifest.get("candidates", []),
+        }
+
+    slug = str(manifest["cipher"]["slug"])
+    from . import dossier as _dossier
+    from . import playground as _playground
+
+    # 1. Live reference implementation + bit-flip SAC avalanche
+    sweep_bits = 0 if norm_depth == "quick" else 8
+    pg_res = _playground.run_cipher_playground(conn, slug, sweep_bits=sweep_bits)
+
+    # 2. Full structured security dossier (+ applicable formal/component solvers)
+    dos_res = _dossier.generate_cipher_dossier(
+        conn,
+        slug,
+        run_solvers=(norm_depth != "quick"),
+        limit_papers=8,
+    )
+
+    engines_executed: List[str] = ["kat_verify", "playground_avalanche"]
+    solver_results: Dict[str, Any] = {}
+    if dos_res.get("ok"):
+        sa = dos_res.get("solver_audit") or {}
+        for eng in sa.get("engines_executed") or []:
+            if eng not in engines_executed:
+                engines_executed.append(eng)
+        solver_results = dict(sa.get("results") or {})
+
+    # 3. Optional deep extra solvers (TWEAKEY CP-SAT + GFN U-Method Impossible Differential)
+    extra_solvers: Dict[str, Any] = {}
+    solver_keys = manifest.get("solver_keys") or {}
+    if norm_depth == "deep":
+        tk_key = solver_keys.get("tweakey")
+        if tk_key:
+            try:
+                from .analysis import tweakey_analyzer
+
+                spec = tweakey_analyzer.TWEAKEY_SPECS.get(tk_key)
+                mtype = "sk" if (spec and "sk" in spec.supported_models) else (spec.supported_models[0] if spec else "tk1")
+                tk_out = tweakey_analyzer.solve_tweakey_active_sboxes(
+                    tk_key, rounds=4, model_type=mtype, timeout=5.0, workers=2
+                )
+                extra_solvers["tweakey"] = {
+                    "cipher": tk_key,
+                    "rounds": 4,
+                    "model_type": mtype,
+                    "status": tk_out.get("status"),
+                    "min_active_sboxes": tk_out.get("min_active_sboxes"),
+                    "elapsed_seconds": tk_out.get("elapsed_seconds"),
+                }
+                if "tweakey_cpsat" not in engines_executed:
+                    engines_executed.append("tweakey_cpsat")
+            except Exception as exc:
+                extra_solvers["tweakey_error"] = str(exc)
+
+        iz_gfn = solver_keys.get("iz_gfn")
+        if iz_gfn:
+            try:
+                from .analysis import impossible_zc_analyzer
+
+                iz_out = impossible_zc_analyzer.prove_gfn_umethod_impossible(iz_gfn)
+                extra_solvers["impossible_zc"] = {
+                    "cipher": iz_gfn,
+                    "method": "gfn_u_method",
+                    "max_impossible_rounds": iz_out.get("max_impossible_rounds"),
+                    "witness": iz_out.get("witness"),
+                }
+                if "impossible_zc" not in engines_executed:
+                    engines_executed.append("impossible_zc")
+            except Exception as exc:
+                extra_solvers["impossible_zc_error"] = str(exc)
+
+    # 4. Summaries & executive verdict
+    kat_info = (dos_res.get("kat_verification") or {}) if dos_res.get("ok") else {}
+    kat_summary = {
+        "ok": bool(kat_info.get("ok")),
+        "passed": int(kat_info.get("passed") or 0),
+        "total": int(kat_info.get("total") or 0),
+        "failed": int(kat_info.get("failed") or 0),
+    }
+
+    av = (pg_res.get("avalanche") or {}) if pg_res.get("ok") else {}
+    sw = (pg_res.get("sac_sweep") or {}) if pg_res.get("ok") else {}
+    pg_summary = {
+        "ok": bool(pg_res.get("ok")),
+        "mode": pg_res.get("mode"),
+        "roundtrip_ok": pg_res.get("roundtrip_ok"),
+        "matches_kat": pg_res.get("matches_kat"),
+        "output_hex": str(pg_res.get("output_hex") or "")[:64],
+        "avalanche_pct": av.get("avalanche_pct"),
+        "sac_deviation_pct": av.get("sac_deviation_pct"),
+        "avalanche_verdict": av.get("avalanche_verdict"),
+        "sweep_mean_pct": sw.get("mean_avalanche_pct"),
+        "sweep_std_pct": sw.get("std_avalanche_pct"),
+    }
+
+    fr = (dos_res.get("frontier") or {}) if dos_res.get("ok") else {}
+    best_atk = fr.get("best_attack") or {}
+    frontier_summary = {
+        "total_rounds": fr.get("total_rounds") or manifest["cipher"].get("rounds"),
+        "best_rounds_reached": fr.get("best_rounds_reached"),
+        "security_margin_pct": fr.get("security_margin_pct"),
+        "best_attack_type": best_atk.get("attack_type"),
+        "best_attack_time_log2": best_atk.get("time_log2"),
+        "best_attack_source": best_atk.get("source_slug"),
+    }
+
+    c_info = manifest["cipher"]
+    status = str(c_info["lifecycle_status"])
+    margin_val = frontier_summary.get("security_margin_pct")
+    if status == "deprecated":
+        verdict = {
+            "risk_level": "critical",
+            "css": "bad",
+            "badge": "⛔ 高危废弃 · 禁止新部署",
+            "summary": c_info.get("lifecycle_note") or "该算法已废弃或被实用破译，请立即参考下方迁移建议替换。",
+        }
+    elif status == "legacy":
+        verdict = {
+            "risk_level": "warn",
+            "css": "warn",
+            "badge": "🕰️ 历史遗留 · 建议升级",
+            "summary": c_info.get("lifecycle_note") or "该算法属于历史经典/旧模式，新系统建议采用现代标准替代。",
+        }
+    elif not kat_summary["ok"]:
+        verdict = {
+            "risk_level": "warn",
+            "css": "warn",
+            "badge": "⚠️ KAT 向量存在待核查项",
+            "summary": f"KAT 核验 {kat_summary['passed']}/{kat_summary['total']}，请检查参考实现参数。",
+        }
+    elif margin_val is not None and float(margin_val) < 20.0:
+        verdict = {
+            "risk_level": "warn",
+            "css": "warn",
+            "badge": f"⚠️ 安全裕度偏低 ({margin_val}%)",
+            "summary": "已知攻击已逼近全轮，适合作为密码分析热点研究对象，生产部署需审慎。",
+        }
+    else:
+        verdict = {
+            "risk_level": "good",
+            "css": "good",
+            "badge": f"✅ 体检通过 · {c_info['lifecycle_badge']}",
+            "summary": f"官方 KAT 全部通过（{kat_summary['passed']}/{kat_summary['total']}），已自动运行 {len(engines_executed)} 项实时验证与求解引擎。",
+        }
+
+    unexplored = ((dos_res.get("literature_review") or {}).get("unexplored_methods") or []) if dos_res.get("ok") else []
+
+    report: Dict[str, Any] = {
+        "ok": True,
+        "generated_at": utcnow(),
+        "elapsed_seconds": round(time.perf_counter() - t0, 4),
+        "query": slug_or_alias,
+        "depth": norm_depth,
+        "resolved": manifest["resolved"],
+        "cipher": c_info,
+        "verdict": verdict,
+        "available_solvers": manifest["solvers"],
+        "available_solver_count": manifest["solver_count"],
+        "engines_executed": engines_executed,
+        "kat_summary": kat_summary,
+        "playground_summary": pg_summary,
+        "frontier_summary": frontier_summary,
+        "solver_results": solver_results,
+        "extra_solvers": extra_solvers,
+        "migration": manifest.get("migration"),
+        "unexplored_methods": unexplored,
+        "actions": manifest["actions"],
+    }
+    report["markdown"] = _render_auto_analyze_markdown(report)
+    return report
