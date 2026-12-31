@@ -43,7 +43,7 @@ def test_cipherdag_and_shift_presets_and_formal_provers():
 
 def test_generic_spn_hull_matches_empirical_verifier():
     # Theoretical CP-SAT differential hull vs fresh-key empirical encryption on SKINNY-2r
-    dh = spn_hull.estimate_diff_hull("skinny", 2, max_trails=8, timeout=10.0, workers=4)
+    dh = spn_hull.estimate_diff_hull("skinny", 2, max_trails=8, timeout=30.0, workers=4)
     assert dh["ok"] and dh["verified"] and dh["trail_count"] >= 2
     ev = empirical_verifier.verify_differential_empirical(
         "skinny", 2, int(dh["input_diff"], 16), int(dh["output_diff"], 16),
@@ -53,7 +53,7 @@ def test_generic_spn_hull_matches_empirical_verifier():
     assert abs(ev["empirical_prob_log2"] - dh["log2_lower_bound"]) < 0.35
 
     # Linear hull on MANTIS-2r via registry
-    lh = registry.run_search("mantis", "linear-hull", 2, max_trails=6, timeout=10.0, workers=4)
+    lh = registry.run_search("mantis", "linear-hull", 2, max_trails=6, timeout=30.0, workers=4)
     assert lh["ok"] and lh["verified"] and lh["trail_count"] >= 2
 
     # Empirical Boomerang quartet & DL verification

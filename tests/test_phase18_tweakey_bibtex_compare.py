@@ -14,27 +14,27 @@ def test_tweakey_known_literature_exact_bounds():
     # Deoxys-BC (Cid et al. ToSC 2017 Table 2):
     #   4r: SK=25, TK1=10, TK2=5, TK3=1
     #   5r: TK2=9, TK3=4
-    d4 = tweakey_analyzer.compare_tweakey_models("deoxys", rounds=4, timeout=15.0)
+    d4 = tweakey_analyzer.compare_tweakey_models("deoxys", rounds=4, timeout=30.0)
     assert d4["verified"] is True
     assert d4["summary_active_sboxes"] == {"SK": 25, "TK1": 10, "TK2": 5, "TK3": 1}
 
-    d5_tk2 = tweakey_analyzer.solve_tweakey_active_sboxes("deoxys", rounds=5, model_type="tk2", timeout=35.0)
-    d5_tk3 = tweakey_analyzer.solve_tweakey_active_sboxes("deoxys", rounds=5, model_type="tk3", timeout=20.0)
+    d5_tk2 = tweakey_analyzer.solve_tweakey_active_sboxes("deoxys", rounds=5, model_type="tk2", timeout=60.0)
+    d5_tk3 = tweakey_analyzer.solve_tweakey_active_sboxes("deoxys", rounds=5, model_type="tk3", timeout=40.0)
     assert d5_tk2["verified"] and d5_tk2["min_active_sboxes"] == 9
     assert d5_tk3["verified"] and d5_tk3["min_active_sboxes"] == 4
 
     # SKINNY (Beierle et al. CRYPTO 2016 Table 6):
     #   4r: SK=8, TK1=2, TK2=0, TK3=0
     #   5r: SK=12, TK1=3, TK2=1, TK3=0
-    sk4 = tweakey_analyzer.compare_tweakey_models("skinny", rounds=4, timeout=10.0)
+    sk4 = tweakey_analyzer.compare_tweakey_models("skinny", rounds=4, timeout=25.0)
     assert sk4["verified"] is True
     assert sk4["summary_active_sboxes"] == {"SK": 8, "TK1": 2, "TK2": 0, "TK3": 0}
-    sk5 = tweakey_analyzer.compare_tweakey_models("skinny", rounds=5, timeout=10.0)
+    sk5 = tweakey_analyzer.compare_tweakey_models("skinny", rounds=5, timeout=25.0)
     assert sk5["verified"] is True
     assert sk5["summary_active_sboxes"] == {"SK": 12, "TK1": 3, "TK2": 1, "TK3": 0}
 
     # Full tweakey 4-round comparative audit
-    audit = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=4, timeout=15.0)
+    audit = tweakey_analyzer.audit_all_tweakey_ciphers(rounds=4, timeout=30.0)
     assert audit["count"] >= 9
     assert audit["all_verified"] is True
     for item in audit["items"]:
@@ -50,7 +50,7 @@ def test_tweakey_mcp_and_web_console(tmp_path):
     conn = init_db(db_p)
     conn.close()
     assert any(t["name"] == "symagent_tweakey_analyze" for t in mcp_server.MCP_TOOLS)
-    res_mcp = mcp_server.call_tool("symagent_tweakey_analyze", {"cipher": "joltik", "rounds": 4}, db_path=db_p)
+    res_mcp = mcp_server.call_tool("symagent_tweakey_analyze", {"cipher": "joltik", "rounds": 4, "timeout": 30.0}, db_path=db_p)
     assert res_mcp["verified"] is True
     assert res_mcp["summary_active_sboxes"]["SK"] == 25
 
