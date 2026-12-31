@@ -2890,6 +2890,18 @@ def create_app(db_path: Path | None = None) -> Flask:
         except Exception as exc:
             return jsonify({"error": str(exc)}), 400
 
+    @app.route("/api/key-recovery/sandwich.json")
+    def api_key_recovery_sandwich():
+        from ..analysis import key_recovery_stitcher
+
+        c = (request.args.get("cipher") or "present").strip().lower()
+        ru = max(1, min(3, int(request.args.get("r_upper", "1"))))
+        rl = max(1, min(3, int(request.args.get("r_lower", "1"))))
+        try:
+            return jsonify(key_recovery_stitcher.evaluate_spn_sandwich_bounds(c, r_upper=ru, r_lower=rl, timeout=8.0))
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
     @app.route("/api/key-recovery/diagram.<fmt>")
     def api_key_recovery_diagram(fmt: str):
         from ..analysis import key_recovery_stitcher

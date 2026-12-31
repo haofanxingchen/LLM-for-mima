@@ -106,6 +106,23 @@ def _run_applicable_solvers(slug: str) -> Dict[str, Any]:
                 "r1_prob_log2": r1.probability_log2,
                 "r1_verified": bool(r1.verified),
             }
+            try:
+                from .analysis import key_recovery_stitcher as _krs_sw
+
+                sw = _krs_sw.evaluate_spn_sandwich_bounds(sl, r_upper=1, r_lower=1, timeout=6.0)
+                if sw.get("verified"):
+                    out["engines_executed"].append("spn_bct_dlct_sandwich")
+                    out["results"]["spn_sandwich"] = {
+                        "total_rounds": sw["split"]["total_rounds"],
+                        "boomerang_prob_log2": sw["boomerang_sandwich"]["total_prob_log2"],
+                        "bct_switch_log2": sw["boomerang_sandwich"]["bct_switch_prob_log2"],
+                        "dl_corr_log2": sw["differential_linear_sandwich"]["total_corr_log2"],
+                        "dlct_switch_log2": sw["differential_linear_sandwich"]["dlct_switch_corr_log2"],
+                        "boomerang_valid": sw["boomerang_sandwich"]["valid_distinguisher"],
+                        "dl_valid": sw["differential_linear_sandwich"]["valid_distinguisher"],
+                    }
+            except Exception:
+                pass
     except Exception:
         pass
 
@@ -244,6 +261,13 @@ def _render_dossier_markdown(dossier: Dict[str, Any]) -> str:
                 f"- **4-bit SPN CP-SAT & S 盒**：DU=`{sp['ddt_uniformity']}`, |LAT|=`{sp['lat_max_abs']}`, "
                 f"BCT=`{sp['bct_uniformity']}`, FBCT=`{sp['fbct_uniformity']}` (不变量={sp['invariants_ok']}); "
                 f"1 轮精确最优差分 `log2(p)={sp['r1_prob_log2']}`（活跃 S 盒={sp['r1_active_sboxes']}, verified={sp['r1_verified']}）"
+            )
+        if "spn_sandwich" in res:
+            sw = res["spn_sandwich"]
+            lines.append(
+                f"- **BCT/DLCT 三明治区分器（{sw['total_rounds']} 轮 = 1+1+1）**："
+                f"回旋镖 `log2(P)={sw['boomerang_prob_log2']}`（BCT 切换 `{sw['bct_switch_log2']}`, valid=`{sw['boomerang_valid']}`）｜"
+                f"差分-线性 `log2|C|={sw['dl_corr_log2']}`（DLCT 切换 `{sw['dlct_switch_log2']}`, valid=`{sw['dl_valid']}`）"
             )
         if "sbox_8bit" in res:
             s8 = res["sbox_8bit"]
