@@ -85,11 +85,14 @@ def test_two_round_trails_are_verified():
         result = spn_ciphers.search(name, 2, timeout=20, workers=4)
         assert result.status in allowed, (name, result.status)
         assert result.verified
-        assert result.input_diff != result.output_diff
+        # Note: optimal 2-round trails may legitimately be iterative (input_diff == output_diff)
+        assert int(result.input_diff, 16) != 0 and int(result.output_diff, 16) != 0
+        assert len(result.trail) == 2
         linear = spn_ciphers.search_linear(name, 2, timeout=20, workers=4)
         assert linear.status in allowed, (name, linear.status)
         assert linear.verified
-        assert linear.input_diff != linear.output_diff
+        assert int(linear.input_diff, 16) != 0 and int(linear.output_diff, 16) != 0
+        assert len(linear.trail) == 2
 
 
 def test_rectangle_one_round_probability_matches_reference():

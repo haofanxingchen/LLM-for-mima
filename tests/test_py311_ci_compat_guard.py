@@ -39,7 +39,10 @@ def test_all_python_files_compatible_with_python_311_ci():
             issues.append(f"{rel}:{exc.lineno} Python 3.11 SyntaxError: {exc.msg}")
             continue
 
-        # Strict pre-PEP-701 token-level f-string lexer check
+        # Strict pre-PEP-701 token-level f-string lexer check (when running on Python 3.12+;
+        # on Python 3.11 itself, ast.parse above already enforces Python 3.11's native lexer!)
+        if not hasattr(tokenize, "FSTRING_START"):
+            continue
         toks = list(tokenize.generate_tokens(io.StringIO(src).readline))
         stack: list[list] = []  # [outer_delim, is_triple, start_line, brace_depth]
         for tok in toks:
