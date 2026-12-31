@@ -3608,3 +3608,76 @@ standards:
   url: https://eprint.iacr.org/2022/1712
   verified: true
   notes: 与 2024–2025 年 ASIACRYPT / EUROCRYPT / ToSC 全轮分析文献形成完整攻防闭环。
+- slug: tosc2025-vistrutah-256
+  standard_id: IACR ToSC 2025(3) (Vistrutah-256 Large-Block TBC)
+  organization: IACR
+  title: 'The Large Block Cipher Vistrutah: 256-Bit AES-Based Tweakable Block Cipher Specification'
+  year: 2025
+  status: current
+  algorithms:
+  - Vistrutah-256
+  - vistrutah
+  scope: 256-bit 大分组、256-bit 密钥、128-bit 调柄的高速 AES 切片并行可调分组密码规范，消除 128-bit 模式生日界瓶颈。
+  url: https://doi.org/10.46586/tosc.v2025.i3.1-150
+  verified: true
+  notes: 平台 ciphers/vistrutah.py 实现精确 256-bit 双切片 AES 与跨列对合交换及双向 KAT 核验。
+- slug: eurocrypt2025-chilow-and-chichi
+  standard_id: EUROCRYPT 2025 (ChiLow-32 & ChiChi)
+  organization: IACR
+  title: 'ChiLow and ChiChi: Ultra-Low-Latency Quadratic-Chi Code Encryption TBC and Keyed PRF'
+  year: 2025
+  status: current
+  algorithms:
+  - ChiLow-32
+  - chilow
+  - ChiChi
+  - ChiChi-64
+  - chichi
+  scope: 面向嵌入式 Flash 单周期代码解密的 32-bit 可调密码 ChiLow-32 与伴生 64-bit 低延迟 PRF ChiChi 规范。
+  url: https://eprint.iacr.org/2024/1395
+  verified: true
+  notes: 平台 ciphers/chilow.py 与 chichi.py 完整实现双射 χ_32 与可逆 GF(2)^32 扩散及 2026 ToSC 立方/差分-线性前沿基准。
+- slug: tosc2023-qarmav2-128-spec
+  standard_id: IACR ToSC 2023(1) (QARMAv2-128)
+  organization: IACR
+  title: 'The QARMAv2 Family of Tweakable Block Ciphers — 128-Bit Block 256-Bit Key Profile'
+  year: 2023
+  status: current
+  algorithms:
+  - QARMAv2-128
+  - qarmav2-128
+  scope: 128-bit 分组、256-bit 密钥、128-bit 双调柄的 20 轮反射式超低延迟可调分组密码规范。
+  url: https://doi.org/10.46586/tosc.v2023.i1.25-73
+  verified: true
+  notes: 补齐 QARMAv2-64 与 QARMAv2-128 双分组宽度完整家族实现。
+- slug: plonky3-poseidon2-babybear-zkvm
+  standard_id: Plonky3 / SP1 / RISC0 Spec (Poseidon2-BabyBear-t16)
+  organization: ZKVM / IACR
+  title: Poseidon2 Arithmetization-Oriented Permutation over the 31-Bit BabyBear Prime Field (t=16)
+  year: 2024
+  status: current
+  algorithms:
+  - Poseidon2-BabyBear
+  - Poseidon2-BabyBear-t16
+  - poseidon2-babybear
+  scope: 零知识虚拟机主流 31-bit 素域 p = 2^31 - 2^27 + 1 上的宽度 16 Poseidon2 置换规范（R_F=8, R_P=13, S-box x^7）。
+  url: https://eprint.iacr.org/2023/323
+  verified: true
+  notes: 平台 ciphers/poseidon2_babybear.py 同时提供精确前向置换与代数解析逆置换。
+- slug: nist-lwc-final-isapk-tinyjambu256-romulush
+  standard_id: NIST LWC Finalist Portfolio (ISAP-K-128a / TinyJAMBU-256 / Romulus-H)
+  organization: NIST LWC
+  title: NIST Lightweight Cryptography Finalist Extended Profiles — ISAP-K-128a, TinyJAMBU-256, and Romulus-H
+  year: 2021
+  status: current
+  algorithms:
+  - ISAP-K-128a
+  - isap-k-128a
+  - TinyJAMBU-256
+  - tinyjambu-256
+  - Romulus-H
+  - romulus-h
+  scope: NIST 轻量级密码决赛算法扩展规范：Keccak-p[400] 抗侧信道 ISAP-K-128a、256-bit 后量子密钥 TinyJAMBU-256 与 Skinny-128-384+ MDPH 哈希 Romulus-H。
+  url: https://csrc.nist.gov/projects/lightweight-cryptography/finalists
+  verified: true
+  notes: 进一步完备 NIST LWC 决赛算法全变体（AEAD + Hash + 256-bit PQ 密钥）参考实现矩阵。

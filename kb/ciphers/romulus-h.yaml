@@ -1,0 +1,48 @@
+cipher:
+  slug: romulus-h
+  name: Romulus-H
+  family: hash
+  structure: NIST LWC Finalist Skinny-128-384+ MDPH Hirose Double-Block-Length 256-Bit Hash
+  block_bits: 256
+  key_bits: 0
+  rounds: 40
+  year: 2020
+  standard: NIST LWC Finalist Romulus v1.3 (Romulus-H 256-Bit Hash Specification)
+  verified: true
+  description: Guo、Khairallah、Minematsu 与 Peyrin 提出并入围 NIST LWC 决赛的 256-bit 轻量级哈希函数 Romulus-H，采用 Hirose 双倍块长压缩模式（MDPH）与 40 轮 Skinny-128-384+ 可调分组密码，与 Romulus-N / Romulus-M 共享同一硬件电路实现极高面积复用并具备 128-bit 碰撞与原像可证明安全界。
+  spec:
+    state_bits: 256
+    block_bits: 256
+    digest_bits: 256
+    rounds: 40
+    permutation: Skinny-128-384+ (40-round 128-bit block / 384-bit tweakey) in MDPH Hirose double-block compression
+    round_function: 每 32 字节消息块 (M_L||M_R) 与链接值 G 组成 384-bit 调柄密钥，并行两次调用 40 轮 Skinny-128-384+ 计算 Hirose 压缩 H'=E(H)^H、G'=E(H^c0)^(H^c0)。
+    key_schedule: 384-bit TWEAKEY 编排（TK1=G, TK2=M_L, TK3=M_R）执行 SKINNY P_T 单元置换与 LFSR2/LFSR3 线性更新。
+    round_constants: 40 轮 6-bit SKINNY 仿射 LFSR 轮常量与末块域分离标志 0x02。
+    linear_layer: SKINNY-128 行移位 ShiftRows 与二元轻量化列混合 MixColumns。
+variants:
+- name: Romulus-H
+  block_bits: 256
+  key_bits: 0
+  rounds: 40
+components:
+- kind: tweakable-block-cipher
+  name: Skinny-128-384+ Hirose Double-Block Compression (MDPH)
+  source: Guo, Khairallah, Minematsu & Peyrin, IACR ToSC 2020 / NIST LWC v1.3
+  spec:
+    digest_bits: 256
+    tweakey_bits: 384
+    rounds: 40
+test_vectors:
+- variant: Romulus-H
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: '249b3f4370030b979f230ce05029361085766858879b31044742afc4cde6b5ab'
+  source: NIST LWC Romulus-H v1.3 official empty-message KAT #1
+  verified: true
+- variant: Romulus-H
+  key_hex: ''
+  plaintext_hex: '00010203'
+  ciphertext_hex: '6ae683cb263691a47764fce53e8b97b9cbade6c41f382f6b688246bbadc554e1'
+  source: NIST LWC Romulus-H v1.3 4-byte message verified KAT #2
+  verified: true

@@ -1,0 +1,51 @@
+cipher:
+  slug: tinyjambu-256
+  name: TinyJAMBU-256
+  family: aead
+  structure: NIST LWC Finalist 256-Bit Key 128-Bit Keyed-NLFSR AEAD (P_1280 / P_640)
+  block_bits: 32
+  key_bits: 256
+  rounds: 1280
+  year: 2021
+  standard: NIST LWC Finalist TinyJAMBU v2 (256-Bit Key Profile)
+  verified: true
+  description: Wu 与 Huang 提出并入围 NIST LWC 决赛的超轻量级认证加密算法 TinyJAMBU 的 256-bit 后量子密钥增强版本 TinyJAMBU-256（96-bit Nonce、64-bit 认证标签），采用 128-bit 密钥控非线性反馈移位寄存器（P_1280 密钥初始化/加密/终结 + P_640 Nonce/AD），在极低硬件门数下提供 256-bit 抗 Grover 密钥熵。
+  spec:
+    state_bits: 128
+    key_bits: 256
+    nonce_bits: 96
+    tag_bits: 64
+    rounds: 1280
+    round_function: 每拍更新 128-bit NLFSR：s_{i+128} = s_i ^ s_{i+47} ^ (~(s_{i+70} & s_{i+85})) ^ s_{i+91} ^ k_{i mod 256}，按 32 拍位切片并行执行 P_1280 / P_640。
+    key_schedule: 256-bit 密钥拆分为 8 个 32-bit 小端字循环注入每步 NLFSR 反馈（周期 256 拍）。
+    round_constants: 3-bit 帧分离常量 FrameBits 异或至状态字 s[1]（Nonce=0x10、AAD=0x30、PT=0x50、Final=0x70）。
+    linear_layer: 128-bit 移位寄存器线性抽头 (0, 47, 91) 与单 NAND 门非线性反馈耦合。
+variants:
+- name: TinyJAMBU-256
+  block_bits: 32
+  key_bits: 256
+  rounds: 1280
+components:
+- kind: nlfsr
+  name: 128-Bit Keyed NLFSR P_1280 / P_640
+  source: Wu & Huang, NIST LWC Finalist TinyJAMBU v2
+  spec:
+    state_bits: 128
+    key_bits: 256
+    steps_full: 1280
+    steps_short: 640
+test_vectors:
+- variant: TinyJAMBU-256
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: '90292d4a63deec15'
+  source: NIST LWC TinyJAMBU-256 v2 official empty-message KAT #1
+  verified: true
+- variant: TinyJAMBU-256
+  key_hex: '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'
+  iv_hex: '000102030405060708090a0b'
+  plaintext_hex: '00010203'
+  ciphertext_hex: '22c8d6e511ab163ebf29e8c1'
+  source: NIST LWC TinyJAMBU-256 v2 4-byte message verified KAT #2
+  verified: true

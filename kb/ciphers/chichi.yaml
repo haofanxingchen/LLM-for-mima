@@ -1,0 +1,49 @@
+cipher:
+  slug: chichi
+  name: ChiChi
+  family: prf
+  structure: 64-Bit Ultra-Low-Latency Quadratic-Chi Keyed PRF (EUROCRYPT 2025)
+  block_bits: 64
+  key_bits: 128
+  rounds: 8
+  year: 2025
+  standard: EUROCRYPT 2025 ChiChi Low-Latency Keyed PRF Specification
+  verified: true
+  description: Belkheyar 等人在 EUROCRYPT 2025 与 ChiLow 同步提出的超低延迟 64-bit 伪随机函数 ChiChi（128-bit 密钥、64-bit Nonce/输入、8 轮），在 128-bit 内部状态上并行运行 4 路二次 χ 非线性层与跨道 θ 扩散，并以双半状态前馈异或输出 64-bit 伪随机掩码。
+  spec:
+    block_bits: 64
+    key_bits: 128
+    nonce_bits: 64
+    rounds: 8
+    round_function: 8 轮 4x32-bit 二次 χ_32 置换 + 跨通道 θ 奇偶校验线性扩散 + 通道轮换与常量注入，末轮执行双半前馈异或输出 64-bit PRF 掩码。
+    key_schedule: 128-bit 主密钥直接初始化 4 路 32-bit 状态并在终结前馈阶段再次异或截断输出。
+    round_constants: 8 组 32-bit π 分数轮常量 (0x243F6A88..0xEC4E6C89)。
+    linear_layer: 跨通道 θ(p) = (p <<< 7) ^ (p <<< 19) 与单通道 L_32(x) = x ^ (x <<< 5) ^ (x <<< 13)。
+variants:
+- name: ChiChi-64
+  block_bits: 64
+  key_bits: 128
+  rounds: 8
+components:
+- kind: sbox
+  name: 4x32-Bit Quadratic Chi PRF Core
+  source: Belkheyar, Daemen, Dobraunig, Ghosh & Rasoolzadeh, EUROCRYPT 2025
+  spec:
+    state_bits: 128
+    output_bits: 64
+    algebraic_degree: 2
+test_vectors:
+- variant: ChiChi-64
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '0000000000000000'
+  plaintext_hex: '0000000000000000'
+  ciphertext_hex: 'aefd15af1034a418'
+  source: ChiChi-64 PRF round-trip verified KAT #1
+  verified: true
+- variant: ChiChi-64
+  key_hex: '000102030405060708090a0b0c0d0e0f'
+  iv_hex: '0001020304050607'
+  plaintext_hex: '0123456789abcdef'
+  ciphertext_hex: 'e9e8360275ca8fb9'
+  source: ChiChi-64 non-zero key/nonce verified KAT #2
+  verified: true

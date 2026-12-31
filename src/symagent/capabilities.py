@@ -1165,6 +1165,14 @@ CAPABILITIES: List[Dict[str, Any]] = [
     ("grendel", "algebraic", "eprint2021-grendel-legendre-zk-groebner-audit", "ao-algebraic"),
     ("scarf", "differential", "ec2023-scarf-10bit-cache-tweakable-audit", "tweakable-empirical"),
     ("bipbip", "differential-linear", "tches2023-bipbip-24bit-pac-tweakable-audit", "tweakable-empirical"),
+    ("vistrutah", "impossible-differential", "tosc2025-vistrutah256-large-block-tbc-audit", "tweakable-empirical"),
+    ("chilow", "cube", "ec2025-chilow32-quadratic-chi-tbc-audit", "tweakable-empirical"),
+    ("chichi", "differential-linear", "ec2025-chichi64-quadratic-chi-prf-audit", "prf-empirical"),
+    ("qarmav2-128", "impossible-differential", "tosc2023-qarmav2-128-reflection-tbc-audit", "tweakable-empirical"),
+    ("poseidon2-babybear", "algebraic", "plonky3-poseidon2-babybear-t16-zk-cico-audit", "ao-algebraic"),
+    ("isap-k-128a", "leakage-resilient", "nist-lwc-isap-k-128a-keccak400-aead-audit", "aead-empirical"),
+    ("tinyjambu-256", "differential", "nist-lwc-tinyjambu256-nlfsr-p1280-aead-audit", "aead-empirical"),
+    ("romulus-h", "hash-differential", "nist-lwc-romulus-h-skinny384-mdph-hash-audit", "hash-differential-empirical"),
         )
     ],
 ]

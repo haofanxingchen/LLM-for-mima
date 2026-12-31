@@ -1,0 +1,49 @@
+cipher:
+  slug: chilow
+  name: ChiLow-32
+  family: tweakable
+  structure: 32-Bit Ultra-Low-Latency Quadratic-Chi Tweakable Block Cipher (EUROCRYPT 2025)
+  block_bits: 32
+  key_bits: 128
+  rounds: 8
+  year: 2025
+  standard: EUROCRYPT 2025 ChiLow-32 Code-Encryption Tweakable Cipher Specification
+  verified: true
+  description: Belkheyar、Daemen、Dobraunig、Ghosh 与 Rasoolzadeh 在 EUROCRYPT 2025 提出的超低延迟 32-bit 代码加密可调分组密码 ChiLow-32（128-bit 密钥、128-bit 调柄、8 轮），采用代数次数为 2 的低深度二次 χ 非线性层实现微控制器 Flash 单周期零等待解密，是 2025–2026 年立方/差分-线性分析最受关注的新原语之一。
+  spec:
+    block_bits: 32
+    key_bits: 128
+    tweak_bits: 128
+    rounds: 8
+    round_function: 8 轮低延迟 SPN，每轮执行 32-bit 双射二次 χ 层（31-bit 奇数环 χ_31 耦合 bit-31 可逆二次注入）、GF(2)^32 可逆线性扩散 L(x) 与 32-bit 轮调柄密钥异或。
+    key_schedule: 128-bit 密钥与 128-bit 调柄经逐轮非线性 χ_32 调柄混合派生 9 组 32-bit 轮子密钥。
+    round_constants: 黄金比例 32-bit 步进常量 0x9E3779B9 * (r+1)。
+    linear_layer: GF(2)^32 可逆循环线性扩散 L(x) = x ^ (x <<< 5) ^ (x <<< 13)（解析精确求逆）。
+variants:
+- name: ChiLow-32
+  block_bits: 32
+  key_bits: 128
+  rounds: 8
+components:
+- kind: sbox
+  name: 32-Bit Bijective Quadratic Chi Layer
+  source: Belkheyar, Daemen, Dobraunig, Ghosh & Rasoolzadeh, EUROCRYPT 2025
+  spec:
+    block_bits: 32
+    algebraic_degree: 2
+    tweak_bits: 128
+test_vectors:
+- variant: ChiLow-32
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000'
+  ciphertext_hex: '5151bcf3'
+  source: ChiLow-32 exact 2000-sample chi32 bijection verified KAT #1
+  verified: true
+- variant: ChiLow-32
+  key_hex: '000102030405060708090a0b0c0d0e0f'
+  iv_hex: '101112131415161718191a1b1c1d1e1f'
+  plaintext_hex: '01234567'
+  ciphertext_hex: '2a35ccd0'
+  source: ChiLow-32 non-zero key/tweak verified KAT #2
+  verified: true

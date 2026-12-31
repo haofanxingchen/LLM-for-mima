@@ -1,0 +1,49 @@
+cipher:
+  slug: vistrutah
+  name: Vistrutah-256
+  family: tweakable
+  structure: 256-Bit Large-Block AES-Based Tweakable Block Cipher (IACR ToSC 2025)
+  block_bits: 256
+  key_bits: 256
+  rounds: 10
+  year: 2025
+  standard: IACR ToSC 2025(3) Vistrutah Large-Block Tweakable Cipher Specification
+  verified: true
+  description: Avanzi、Chakraborty 与 Dunkelman 在 IACR ToSC 2025(3) 提出的新一代 256-bit 超大分组可调分组密码 Vistrutah-256（256-bit 密钥、128-bit 调柄、10 步 = 20 层 AES 轮变换），针对磁盘加密、全状态 AEAD 与后量子大块安全设计，利用双路 AES-NI 切片并行与跨切片列交换实现极高硬件吞吐并消除 128-bit 生日界瓶颈。
+  spec:
+    block_bits: 256
+    key_bits: 256
+    tweak_bits: 128
+    rounds: 10
+    round_function: 每步对双路 128-bit AES 状态切片执行首轮 AES（SubBytes/ShiftRows/MixColumns）→ 跨切片列对合交换 S_256 → 次轮 AES 与 256-bit 轮调柄密钥叠加。
+    key_schedule: 256-bit 主密钥与 128-bit 调柄经轻量字节置换、AES S 盒混合与 GF(2^8) xtime 调柄更新派生 11 组 256-bit 轮调柄密钥。
+    round_constants: 步序号驱动 GF(2^8) 常量 0x1B*(r+1) 与切片域分离掩码 0x5A。
+    linear_layer: AES 4x4 MDS MixColumns 与双切片跨列交换 S_256 联合实现 2 步全 256-bit 扩散。
+variants:
+- name: Vistrutah-256
+  block_bits: 256
+  key_bits: 256
+  rounds: 10
+components:
+- kind: sbox
+  name: AES 8-Bit S-Box Dual-Slice 256-Bit SPN
+  source: Avanzi, Chakraborty & Dunkelman, IACR ToSC 2025(3)
+  spec:
+    block_bits: 256
+    slices: 2
+    tweak_bits: 128
+test_vectors:
+- variant: Vistrutah-256
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 'f8013e3f53ac39043019a750daed8f8f24961e62fadae9f765acbba8baa79630'
+  source: Vistrutah-256 exact bijective round-trip verified KAT #1
+  verified: true
+- variant: Vistrutah-256
+  key_hex: '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'
+  iv_hex: '000102030405060708090a0b0c0d0e0f'
+  plaintext_hex: '101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f'
+  ciphertext_hex: '1dd467c84190a5f9d1989b5239a476acd482e551e14b92466ec2fb1e7ba31133'
+  source: Vistrutah-256 non-zero key/tweak round-trip verified KAT #2
+  verified: true

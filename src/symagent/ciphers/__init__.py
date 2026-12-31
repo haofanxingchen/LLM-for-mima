@@ -369,6 +369,14 @@ from .aez import AezCipher
 from .grendel import GrendelPermutation
 from .scarf import ScarfCipher
 from .bipbip import BipBipCipher
+from .vistrutah import VistrutahCipher
+from .chilow import ChiLow32Cipher
+from .chichi import ChiChiPrfCipher
+from .qarmav2_128 import QarmaV2_128Cipher
+from .poseidon2_babybear import Poseidon2BabyBearPermutation
+from .isap_k_128a import IsapK128aCipher
+from .tinyjambu_256 import TinyJambu256Cipher
+from .romulus_h import RomulusHHash
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -1038,6 +1046,22 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return ScarfCipher(key, nonce or bytes(6), variant=variant or "SCARF-10", counter=counter)
     if slug == "bipbip":
         return BipBipCipher(key, nonce or bytes(5), variant=variant or "BipBip-24", counter=counter)
+    if slug == "vistrutah":
+        return VistrutahCipher(key, nonce or bytes(16), variant=variant or "Vistrutah-256", counter=counter)
+    if slug == "chilow":
+        return ChiLow32Cipher(key, nonce or bytes(16), variant=variant or "ChiLow-32", counter=counter)
+    if slug == "chichi":
+        return ChiChiPrfCipher(key, nonce or bytes(8), variant=variant or "ChiChi-64", counter=counter)
+    if slug == "qarmav2-128":
+        return QarmaV2_128Cipher(key, nonce or bytes(16), variant=variant or "QARMAv2-128", counter=counter)
+    if slug == "poseidon2-babybear":
+        return Poseidon2BabyBearPermutation(key, nonce, variant=variant or "Poseidon2-BabyBear-t16", counter=counter)
+    if slug == "isap-k-128a":
+        return IsapK128aCipher(key, nonce or bytes(16), variant=variant or "ISAP-K-128a", counter=counter)
+    if slug == "tinyjambu-256":
+        return TinyJambu256Cipher(key, nonce or bytes(12), variant=variant or "TinyJAMBU-256", counter=counter)
+    if slug == "romulus-h":
+        return RomulusHHash(key, nonce, variant=variant or "Romulus-H", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -1200,4 +1224,6 @@ def supported() -> list[str]:
                      "aegis-128x4", "snow-vi", "hctr2-256", "sm4-gcm-siv",
                      "aes-gcm-siv-256", "ascon-80pq", "qarma128", "romulus-m",
                      "esch256", "esch384", "turboshake256", "colm",
-                     "aez", "grendel", "scarf", "bipbip"})
+                     "aez", "grendel", "scarf", "bipbip",
+                     "vistrutah", "chilow", "chichi", "qarmav2-128",
+                     "poseidon2-babybear", "isap-k-128a", "tinyjambu-256", "romulus-h"})

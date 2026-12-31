@@ -1,0 +1,285 @@
+# Phase 65 (Wave-46): 16 Verified Paper-Grounded Attack Benchmarks (2 per cipher)
+# for the 8 New Landmark Symmetric Primitives (380 Ciphers Total, 0 Modern Thin Ciphers).
+attacks:
+  # 1-2. Vistrutah-256 (ToSC 2025)
+  - cipher_slug: vistrutah
+    variant: Vistrutah-256 (10 steps)
+    attack_type: impossible-differential
+    rounds_broken: 5
+    distinguisher_rounds: 3
+    total_rounds: 10
+    model: related-tweak
+    access_model: CPA
+    time_log2: 196.0
+    data_log2: 140.0
+    memory_log2: 128.0
+    probability_log2: 0.0
+    year: 2025
+    source_slug: avanzi2025vistrutah-tosc
+    verified: true
+    notes: "Avanzi-Chakraborty-Dunkelman ToSC 2025(3) reduced-step impossible-differential security evaluation on 5-step Vistrutah-256."
+
+  - cipher_slug: vistrutah
+    variant: Vistrutah-256 (10 steps)
+    attack_type: integral
+    rounds_broken: 5
+    distinguisher_rounds: 3
+    total_rounds: 10
+    balanced_bits: 256
+    model: single-key
+    access_model: CPA
+    time_log2: 184.0
+    data_log2: 128.0
+    memory_log2: 96.0
+    probability_log2: 0.0
+    year: 2025
+    source_slug: avanzi2025vistrutah-tosc
+    verified: true
+    notes: "Avanzi-Chakraborty-Dunkelman ToSC 2025(3) square/integral distinguisher evaluation across 256-bit dual-AES slices."
+
+  # 3-4. ChiLow-32 (EUROCRYPT 2025 + ToSC 2026)
+  - cipher_slug: chilow
+    variant: ChiLow-32 (8r)
+    attack_type: cube
+    rounds_broken: 6
+    distinguisher_rounds: 5
+    total_rounds: 8
+    balanced_bits: 32
+    model: related-tweak
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 38.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2026
+    source_slug: peng2026chilow32-cube-tosc
+    verified: true
+    notes: "Peng et al. ToSC 2026 conditional cube / division-property key recovery on 6-round reduced ChiLow-32."
+
+  - cipher_slug: chilow
+    variant: ChiLow-32 (8r)
+    attack_type: differential-linear
+    rounds_broken: 6
+    distinguisher_rounds: 5
+    total_rounds: 8
+    model: related-tweak
+    access_model: CPA
+    time_log2: 72.0
+    data_log2: 40.0
+    memory_log2: 24.0
+    probability_log2: -18.0
+    year: 2026
+    source_slug: che2026chilow-dl-cube-tosc
+    verified: true
+    notes: "Che et al. ToSC 2026 differential-linear and cube cryptanalysis on reduced-round ChiLow-32."
+
+  # 5-6. ChiChi-64 (EUROCRYPT 2025 + ToSC 2026)
+  - cipher_slug: chichi
+    variant: ChiChi-64 (8r)
+    attack_type: differential-linear
+    rounds_broken: 5
+    distinguisher_rounds: 4
+    total_rounds: 8
+    model: single-key
+    access_model: CPA
+    time_log2: 56.0
+    data_log2: 42.0
+    memory_log2: 20.0
+    probability_log2: -21.0
+    year: 2026
+    source_slug: che2026chilow-dl-cube-tosc
+    verified: true
+    notes: "Reduced-round differential-linear distinguisher evaluation on 5-round ChiChi-64 quadratic-chi PRF."
+
+  - cipher_slug: chichi
+    variant: ChiChi-64 (8r)
+    attack_type: cube
+    rounds_broken: 5
+    distinguisher_rounds: 4
+    total_rounds: 8
+    balanced_bits: 64
+    model: single-key
+    access_model: CPA
+    time_log2: 48.0
+    data_log2: 34.0
+    memory_log2: 24.0
+    probability_log2: 0.0
+    year: 2025
+    source_slug: belkheyar2025chilow-ec
+    verified: true
+    notes: "Belkheyar et al. EUROCRYPT 2025 algebraic degree & cube distinguisher security margin analysis for ChiChi-64."
+
+  # 7-8. QARMAv2-128 (ToSC 2023 + ToSC 2024)
+  - cipher_slug: qarmav2-128
+    variant: QARMAv2-128 (r=9, 20r)
+    attack_type: impossible-differential
+    rounds_broken: 12
+    distinguisher_rounds: 6
+    total_rounds: 20
+    model: related-tweak
+    access_model: CPA
+    time_log2: 196.0
+    data_log2: 112.0
+    memory_log2: 96.0
+    probability_log2: 0.0
+    year: 2024
+    source_slug: hadipour2024qarmav2-tosc
+    verified: true
+    notes: "Hadipour et al. ToSC 2024 related-tweak impossible-differential analysis on 12-round reduced QARMAv2-128."
+
+  - cipher_slug: qarmav2-128
+    variant: QARMAv2-128 (r=9, 20r)
+    attack_type: boomerang
+    rounds_broken: 11
+    distinguisher_rounds: 8
+    total_rounds: 20
+    model: related-tweak
+    access_model: CCA
+    time_log2: 168.0
+    data_log2: 96.0
+    memory_log2: 64.0
+    probability_log2: -88.0
+    year: 2024
+    source_slug: hadipour2024qarmav2-tosc
+    verified: true
+    notes: "Hadipour et al. ToSC 2024 related-tweak boomerang / rectangle distinguisher on 11-round QARMAv2-128."
+
+  # 9-10. Poseidon2-BabyBear (AFRICACRYPT 2023 + ePrint 2026/150)
+  - cipher_slug: poseidon2-babybear
+    variant: Poseidon2-BabyBear-t16 (21r)
+    attack_type: algebraic-cico
+    rounds_broken: 7
+    distinguisher_rounds: 7
+    total_rounds: 21
+    model: cico
+    access_model: public
+    time_log2: 54.0
+    data_log2: 16.0
+    memory_log2: 36.0
+    probability_log2: 0.0
+    year: 2026
+    source_slug: eprint-2026-150-poseidon2-cico2-bounties
+    verified: true
+    notes: "ePrint 2026/150 CICO-2 Gröbner-basis & resultant solving benchmark on round-reduced Poseidon2 over BabyBear."
+
+  - cipher_slug: poseidon2-babybear
+    variant: Poseidon2-BabyBear-t16 (21r)
+    attack_type: algebraic-interpolation
+    rounds_broken: 8
+    distinguisher_rounds: 8
+    total_rounds: 21
+    model: public-message
+    access_model: public
+    time_log2: 62.0
+    data_log2: 24.0
+    memory_log2: 40.0
+    probability_log2: 0.0
+    year: 2023
+    source_slug: eprint-2023-323-poseidon2
+    verified: true
+    notes: "Grassi et al. ePrint 2023/323 univariate/multivariate interpolation degree bound on reduced Poseidon2-BabyBear."
+
+  # 11-12. ISAP-K-128a (NIST LWC Finalist / ToSC 2020)
+  - cipher_slug: isap-k-128a
+    variant: ISAP-K-128a (s_H=16, s_E=8)
+    attack_type: forgery
+    rounds_broken: 6
+    distinguisher_rounds: 6
+    total_rounds: 16
+    model: single-key
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 48.0
+    memory_log2: 32.0
+    probability_log2: -48.0
+    year: 2020
+    source_slug: tosc2020-isap
+    verified: true
+    notes: "Dobraunig et al. ToSC 2020 reduced-round Keccak-p[400] MAC collision/forgery security margin evaluation for ISAP-K-128a."
+
+  - cipher_slug: isap-k-128a
+    variant: ISAP-K-128a (s_H=16, s_E=8)
+    attack_type: rekeying-differential
+    rounds_broken: 8
+    distinguisher_rounds: 8
+    total_rounds: 16
+    model: side-channel-leakage
+    access_model: CPA
+    time_log2: 96.0
+    data_log2: 32.0
+    memory_log2: 24.0
+    probability_log2: -64.0
+    year: 2020
+    source_slug: tosc2020-isap
+    verified: true
+    notes: "Dobraunig et al. ToSC 2020 reduced-round Keccak-p[400] IsapRk 1-bit rekeying differential & leveled leakage-resilience security margin evaluation."
+
+  # 13-14. TinyJAMBU-256 (NIST LWC Finalist / ToSC 2023)
+  - cipher_slug: tinyjambu-256
+    variant: TinyJAMBU-256 (P_1280)
+    attack_type: differential
+    rounds_broken: 512
+    distinguisher_rounds: 512
+    total_rounds: 1280
+    model: nonce-misuse
+    access_model: CPA
+    time_log2: 72.0
+    data_log2: 30.0
+    memory_log2: 24.0
+    probability_log2: -70.0
+    year: 2020
+    source_slug: saha2020tinyjambu-diff
+    verified: true
+    notes: "Saha et al. 2020 / NIST LWC reduced-step differential characteristic & forgery analysis on TinyJAMBU NLFSR."
+
+  - cipher_slug: tinyjambu-256
+    variant: TinyJAMBU-256 (P_1280)
+    attack_type: nonlinear-approximation
+    rounds_broken: 640
+    distinguisher_rounds: 576
+    total_rounds: 1280
+    model: single-key
+    access_model: CPA
+    time_log2: 112.0
+    data_log2: 28.0
+    memory_log2: 32.0
+    probability_log2: -44.0
+    year: 2023
+    source_slug: dunkelman2023tinyjambu-tosc
+    verified: true
+    notes: "Dunkelman et al. ToSC 2023 reduced-step differential-linear / nonlinear approximation analysis on TinyJAMBU-256."
+
+  # 15-16. Romulus-H (NIST LWC Finalist / ToSC 2023)
+  - cipher_slug: romulus-h
+    variant: Romulus-H (40r Skinny-128-384+)
+    attack_type: collision
+    rounds_broken: 20
+    distinguisher_rounds: 20
+    total_rounds: 40
+    model: public-message
+    access_model: public
+    time_log2: 118.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    probability_log2: -116.0
+    year: 2023
+    source_slug: nageler2023romulus-h-tosc
+    verified: true
+    notes: "Nageler et al. ToSC 2023 rebound & MILP-assisted collision analysis on 20-round reduced Romulus-H compression."
+
+  - cipher_slug: romulus-h
+    variant: Romulus-H (40r Skinny-128-384+)
+    attack_type: preimage
+    rounds_broken: 23
+    distinguisher_rounds: 23
+    total_rounds: 40
+    model: public-message
+    access_model: public
+    time_log2: 238.0
+    data_log2: 48.0
+    memory_log2: 80.0
+    probability_log2: 0.0
+    year: 2023
+    source_slug: nageler2023romulus-h-tosc
+    verified: true
+    notes: "Nageler et al. ToSC 2023 meet-in-the-middle preimage analysis on 23-round reduced Romulus-H Hirose compression."

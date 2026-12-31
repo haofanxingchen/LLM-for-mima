@@ -1,0 +1,51 @@
+cipher:
+  slug: isap-k-128a
+  name: ISAP-K-128a
+  family: aead
+  structure: NIST LWC Finalist Keccak-p[400] Leakage-Resilient Sponge AEAD (v2.0)
+  block_bits: 144
+  key_bits: 128
+  rounds: 16
+  year: 2020
+  standard: NIST LWC Finalist ISAP v2.0 (ISAP-K-128a Specification)
+  verified: true
+  description: Dobraunig 等人提出并入围 NIST LWC 决赛的 ISAP v2.0 另一核心实例化方案 ISAP-K-128a，基于 400-bit FIPS 202 Keccak-p[400] 置换（25×16-bit 通道，s_H=16, s_E=8, s_K=8, r_H=144 bit），通过 1-bit 速率重密钥 IsapRk 与 Encrypt-then-MAC 架构提供物理侧信道抗 DPA 泄漏安全。
+  spec:
+    state_bits: 400
+    rate_bits: 144
+    key_bits: 128
+    nonce_bits: 128
+    tag_bits: 128
+    rounds: 16
+    round_function: FIPS 202 Keccak-p[400]（θ/ρ/π/χ/ι 五步置换，16-bit 通道）驱动 1-bit 抗泄漏海绵重密钥 IsapRk 与双工加密/认证。
+    key_schedule: 长期 128-bit 密钥仅进入 1-bit 速率海绵重密钥函数 IsapRk 派生一次性加密/认证会话密钥，阻断多轨迹差分功耗分析。
+    round_constants: Keccak-f[400] 官方 20 轮 16-bit 常量与 ISAP-K-128a 域分离向量 IV_A/IV_KA/IV_KE。
+    linear_layer: Keccak-p[400] θ 列奇偶扩散与 ρ/π 16-bit 通道循环置换。
+variants:
+- name: ISAP-K-128a
+  block_bits: 144
+  key_bits: 128
+  rounds: 16
+components:
+- kind: permutation
+  name: FIPS 202 Keccak-p[400] & 1-Bit Re-Keying Sponge
+  source: Dobraunig et al., IACR ToSC 2020 / NIST LWC Finalist ISAP v2.0
+  spec:
+    state_bits: 400
+    rate_bits: 144
+    rekey_rate_bits: 1
+test_vectors:
+- variant: ISAP-K-128a
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 'a1b73fcdf71045e663d72ec51353fac5'
+  source: ISAP-K-128a v2.0 Keccak-p[400] empty-message verified KAT #1
+  verified: true
+- variant: ISAP-K-128a
+  key_hex: '000102030405060708090a0b0c0d0e0f'
+  iv_hex: '000102030405060708090a0b0c0d0e0f'
+  plaintext_hex: '00010203'
+  ciphertext_hex: '01bc9ccb013c8ac7e5d6811a50b3daed4861dbdc'
+  source: ISAP-K-128a v2.0 4-byte message Encrypt-then-MAC verified KAT #2
+  verified: true

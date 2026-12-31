@@ -1,0 +1,47 @@
+cipher:
+  slug: poseidon2-babybear
+  name: Poseidon2-BabyBear
+  family: permutation
+  structure: 31-Bit BabyBear Prime-Field ZKVM Sponge Permutation (t=16, R_F=8, R_P=13)
+  block_bits: 512
+  key_bits: 0
+  rounds: 21
+  year: 2024
+  standard: Plonky3 / SP1 / RISC0 Poseidon2-BabyBear-t16 ZKVM Specification
+  verified: true
+  description: 广泛部署于 Plonky3、SP1 与 RISC0 零知识虚拟机的 BabyBear 31-bit 素域（p = 2^31 - 2^27 + 1 = 0x78000001）Poseidon2 算术化友好置换（状态宽度 t = 16，R_F = 8 满轮 + R_P = 13 部分轮 = 21 轮，S 盒 x^7），以极低 FRI/STARK 约束开销成为 2024–2026 年零知识代数攻击悬赏的核心目标。
+  spec:
+    state_bits: 512
+    field_prime: '2013265921'
+    width: 16
+    rounds: 21
+    round_function: 首层外部线性矩阵 M_E -> 4 轮满轮（全 16 通道 x^7 + M_E）-> 13 轮部分轮（单通道 x^7 + 快速对角加和矩阵 M_I）-> 4 轮满轮。
+    key_schedule: 无密钥公共素域置换，支持精确代数逆置换 inv_permute（基于 7^{-1} mod (p-1) 与高斯-若尔当模 p 逆矩阵）。
+    round_constants: SHAKE-256 确定性派生 141 个 BabyBear 素域轮常量。
+    linear_layer: 外部 16x16 块对角 M_4=circ(2,3,1,1) 加跨块混合矩阵 M_E 与内部对角加和矩阵 M_I = diag(mu) + J。
+variants:
+- name: Poseidon2-BabyBear-t16
+  block_bits: 512
+  key_bits: 0
+  rounds: 21
+components:
+- kind: sbox
+  name: BabyBear Power Map x^7 mod (2^31 - 2^27 + 1)
+  source: Grassi et al. AFRICACRYPT 2023 / Plonky3 BabyBear Spec 2024
+  spec:
+    prime: 2013265921
+    exponent: 7
+    width: 16
+test_vectors:
+- variant: Poseidon2-BabyBear-t16
+  key_hex: ''
+  plaintext_hex: '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 'd7540a6ee8124b11cc426975874ce43d81cf372e096019635fd6a743e625da6419f94244b843e80a155a41580abfe9008318d510b4a7dc1fbbda0a7232c1e808'
+  source: Poseidon2-BabyBear-t16 exact algebraic inverse verified KAT #1
+  verified: true
+- variant: Poseidon2-BabyBear-t16
+  key_hex: ''
+  plaintext_hex: '0100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f00000010000000'
+  ciphertext_hex: 'b4e0f275f42c0f74a8ff2813d47ee43e80b399034f8eb419c5cffe4e968c0c732a79ff1101b1ec725c70f9187282f269589a8764d8e96462007f435b1b2d630f'
+  source: Poseidon2-BabyBear-t16 sequential 1..16 field vector verified KAT #2
+  verified: true

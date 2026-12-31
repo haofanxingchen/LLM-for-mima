@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T00:52:16",
+  "generated_at": "2027-01-01T01:03:10",
   "nodes": [
     {
       "id": "cipher:acorn",
@@ -626,6 +626,22 @@
       }
     },
     {
+      "id": "cipher:isap-k-128a",
+      "type": "cipher",
+      "label": "ISAP-K-128a",
+      "meta": {
+        "slug": "isap-k-128a",
+        "family": "aead",
+        "structure": "NIST LWC Finalist Keccak-p[400] Leakage-Resilient Sponge AEAD (v2.0)",
+        "block_bits": 144,
+        "key_bits": 128,
+        "rounds": 16,
+        "year": 2020,
+        "standard": "NIST LWC Finalist ISAP v2.0 (ISAP-K-128a Specification)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:kuznyechik-mgm",
       "type": "cipher",
       "label": "Kuznyechik-MGM",
@@ -942,6 +958,22 @@
         "rounds": 1024,
         "year": 2021,
         "standard": "NIST-LWC-Finalist",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:tinyjambu-256",
+      "type": "cipher",
+      "label": "TinyJAMBU-256",
+      "meta": {
+        "slug": "tinyjambu-256",
+        "family": "aead",
+        "structure": "NIST LWC Finalist 256-Bit Key 128-Bit Keyed-NLFSR AEAD (P_1280 / P_640)",
+        "block_bits": 32,
+        "key_bits": 256,
+        "rounds": 1280,
+        "year": 2021,
+        "standard": "NIST LWC Finalist TinyJAMBU v2 (256-Bit Key Profile)",
         "verified": true
       }
     },
@@ -3458,6 +3490,22 @@
       }
     },
     {
+      "id": "cipher:romulus-h",
+      "type": "cipher",
+      "label": "Romulus-H",
+      "meta": {
+        "slug": "romulus-h",
+        "family": "hash",
+        "structure": "NIST LWC Finalist Skinny-128-384+ MDPH Hirose Double-Block-Length 256-Bit Hash",
+        "block_bits": 256,
+        "key_bits": 0,
+        "rounds": 40,
+        "year": 2020,
+        "standard": "NIST LWC Finalist Romulus v1.3 (Romulus-H 256-Bit Hash Specification)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:sha1",
       "type": "cipher",
       "label": "SHA-1",
@@ -5282,6 +5330,22 @@
       }
     },
     {
+      "id": "cipher:poseidon2-babybear",
+      "type": "cipher",
+      "label": "Poseidon2-BabyBear",
+      "meta": {
+        "slug": "poseidon2-babybear",
+        "family": "permutation",
+        "structure": "31-Bit BabyBear Prime-Field ZKVM Sponge Permutation (t=16, R_F=8, R_P=13)",
+        "block_bits": 512,
+        "key_bits": 0,
+        "rounds": 21,
+        "year": 2024,
+        "standard": "Plonky3 / SP1 / RISC0 Poseidon2-BabyBear-t16 ZKVM Specification",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:rescue-prime",
       "type": "cipher",
       "label": "Rescue-Prime",
@@ -5326,6 +5390,22 @@
         "rounds": 12,
         "year": 2018,
         "standard": "Xoodoo Cookbook / Xoodyak",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:chichi",
+      "type": "cipher",
+      "label": "ChiChi",
+      "meta": {
+        "slug": "chichi",
+        "family": "prf",
+        "structure": "64-Bit Ultra-Low-Latency Quadratic-Chi Keyed PRF (EUROCRYPT 2025)",
+        "block_bits": 64,
+        "key_bits": 128,
+        "rounds": 8,
+        "year": 2025,
+        "standard": "EUROCRYPT 2025 ChiChi Low-Latency Keyed PRF Specification",
         "verified": true
       }
     },
@@ -5810,6 +5890,22 @@
       }
     },
     {
+      "id": "cipher:chilow",
+      "type": "cipher",
+      "label": "ChiLow-32",
+      "meta": {
+        "slug": "chilow",
+        "family": "tweakable",
+        "structure": "32-Bit Ultra-Low-Latency Quadratic-Chi Tweakable Block Cipher (EUROCRYPT 2025)",
+        "block_bits": 32,
+        "key_bits": 128,
+        "rounds": 8,
+        "year": 2025,
+        "standard": "EUROCRYPT 2025 ChiLow-32 Code-Encryption Tweakable Cipher Specification",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:forkskinny",
       "type": "cipher",
       "label": "ForkSkinny",
@@ -5922,6 +6018,22 @@
       }
     },
     {
+      "id": "cipher:qarmav2-128",
+      "type": "cipher",
+      "label": "QARMAv2-128",
+      "meta": {
+        "slug": "qarmav2-128",
+        "family": "tweakable",
+        "structure": "128-Bit Reflective Dual-Tweak Low-Latency Block Cipher (IACR ToSC 2023)",
+        "block_bits": 128,
+        "key_bits": 256,
+        "rounds": 20,
+        "year": 2023,
+        "standard": "IACR ToSC 2023(1) QARMAv2-128 Tweakable Block Cipher Specification",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:scarf",
       "type": "cipher",
       "label": "SCARF",
@@ -5950,6 +6062,22 @@
         "rounds": 72,
         "year": 2008,
         "standard": "Skein v1.3 / SHA-3 Finalist Underlying Tweakable Block Cipher",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:vistrutah",
+      "type": "cipher",
+      "label": "Vistrutah-256",
+      "meta": {
+        "slug": "vistrutah",
+        "family": "tweakable",
+        "structure": "256-Bit Large-Block AES-Based Tweakable Block Cipher (IACR ToSC 2025)",
+        "block_bits": 256,
+        "key_bits": 256,
+        "rounds": 10,
+        "year": 2025,
+        "standard": "IACR ToSC 2025(3) Vistrutah Large-Block Tweakable Cipher Specification",
         "verified": true
       }
     },
@@ -122306,6 +122434,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:tosc2020-isap",
+      "target": "cipher:isap-k-128a",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:tosc2021-photon-beetle",
       "target": "cipher:photon-beetle",
       "type": "mentions",
@@ -122326,6 +122460,12 @@
     {
       "source": "paper:tosc2020-romulus",
       "target": "cipher:romulus",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:tosc2020-romulus",
+      "target": "cipher:romulus-h",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -123038,6 +123178,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:peng2026chilow32-cube-tosc",
+      "target": "cipher:chilow",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:beyne2025speedy-tosc",
       "target": "cipher:speedy",
       "type": "mentions",
@@ -123416,6 +123562,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:belkheyar2025chilow-ec",
+      "target": "cipher:chichi",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:dong2024nostradamus-tosc",
       "target": "cipher:whirlpool",
       "type": "mentions",
@@ -123424,6 +123576,12 @@
     {
       "source": "paper:hadipour2024qarmav2-tosc",
       "target": "cipher:qarmav2",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:hadipour2024qarmav2-tosc",
+      "target": "cipher:qarmav2-128",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -123524,6 +123682,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:dunkelman2023tinyjambu-tosc",
+      "target": "cipher:tinyjambu-256",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:li2023ascon-preimage-tosc",
       "target": "cipher:ascon",
       "type": "mentions",
@@ -123538,6 +123702,12 @@
     {
       "source": "paper:dunkelman2023acpkm-tosc",
       "target": "cipher:magma",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:nageler2023romulus-h-tosc",
+      "target": "cipher:romulus-h",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -125397,11 +125567,11 @@
     }
   ],
   "stats": {
-    "total_nodes": 2516,
-    "total_edges": 9362,
+    "total_nodes": 2524,
+    "total_edges": 9369,
     "node_types": {
       "category": 26,
-      "cipher": 372,
+      "cipher": 380,
       "method": 18,
       "paper": 1050,
       "skill": 1050
@@ -125410,7 +125580,7 @@
       "analyzes": 1947,
       "extends": 1712,
       "in_category": 1050,
-      "mentions": 1372,
+      "mentions": 1379,
       "reproduced_by": 1050,
       "uses_method": 2231
     },

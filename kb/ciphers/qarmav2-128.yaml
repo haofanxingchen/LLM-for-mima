@@ -1,0 +1,49 @@
+cipher:
+  slug: qarmav2-128
+  name: QARMAv2-128
+  family: tweakable
+  structure: 128-Bit Reflective Dual-Tweak Low-Latency Block Cipher (IACR ToSC 2023)
+  block_bits: 128
+  key_bits: 256
+  rounds: 20
+  year: 2023
+  standard: IACR ToSC 2023(1) QARMAv2-128 Tweakable Block Cipher Specification
+  verified: true
+  description: Avanzi 等人在 IACR ToSC 2023(1) 提出的 128-bit 反射式双调柄超低延迟可调分组密码 QARMAv2-128（256-bit 密钥、128-bit 调柄、r=9 共 20 轮含中层伪反射器），面向 ARM 内存加密与高速后量子低延迟硬件应用，采用 QARMAv2 升级 S 盒、双调柄置换 τ_F/τ_B 与对合 8-bit 准 MDS 矩阵 M_{8,2}。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    tweak_bits: 128
+    rounds: 20
+    round_function: 9 轮正向（SubCells -> ShuffleCells τ -> MixColumns M_{8,2}）+ 中层对合伪反射器 + 9 轮逆向，结合 128-bit 正交同态密钥导出 o_128。
+    key_schedule: 256-bit 主密钥拆分为 (K0, K1) 与反射派生物 (L0, L1)，128-bit 双调柄按交替置换 τ_F/τ_B 逐轮更新。
+    round_constants: Avanzi 128-bit 轮常量序列 ROUND_CONSTANTS_128 与 α/β 反射破对称常量。
+    linear_layer: 16x8-bit ShuffleCells τ 与对合循环准 MDS 矩阵 M_{8,2} = circ(0, ρ^1, ρ^4, ρ^5)。
+variants:
+- name: QARMAv2-128
+  block_bits: 128
+  key_bits: 256
+  rounds: 20
+components:
+- kind: sbox
+  name: QARMAv2 Paired 8-Bit S-Box & M_{8,2} Almost-MDS
+  source: Avanzi et al., IACR ToSC 2023(1)
+  spec:
+    block_bits: 128
+    tweak_bits: 128
+    cell_bits: 8
+test_vectors:
+- variant: QARMAv2-128
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: '3a6f4dfe0c37fc9c57ad56b1c6f2148c'
+  source: QARMAv2-128 exact round-trip bijection verified KAT #1
+  verified: true
+- variant: QARMAv2-128
+  key_hex: '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'
+  iv_hex: '000102030405060708090a0b0c0d0e0f'
+  plaintext_hex: '00112233445566778899aabbccddeeff'
+  ciphertext_hex: 'cfc3a5352ed1563a896c853a846ce784'
+  source: QARMAv2-128 non-zero key/tweak verified KAT #2
+  verified: true
