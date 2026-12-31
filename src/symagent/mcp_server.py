@@ -796,6 +796,18 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_budget_and_scorecard",
+        "description": "Retrieve SymAgent live KB readiness scorecard (with Overleaf LaTeX booktabs table), DeepSeek/LLM spend cap guardrail status, and pre-flight cost estimate for autonomous research runs.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "researchers": {"type": "integer", "default": 5},
+                "model": {"type": "string", "default": "deepseek-chat"},
+                "include_latex": {"type": "boolean", "default": True},
+            },
+        },
+    },
 ]
 
 
@@ -1446,6 +1458,25 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if bool(args.get("include_notifications", True)):
                 res["notifications"] = notifications.get_live_notifications(conn)
             return res
+
+        if name == "symagent_budget_and_scorecard":
+            from . import scorecard as _sc
+            from . import usage as _usage
+
+            sc = _sc.build(conn, include_graph=False)
+            out: Dict[str, Any] = {
+                "ok": True,
+                "kb": sc["kb"],
+                "scores": sc["scores"],
+                "budget": _usage.check_budget_status(conn),
+                "preflight_estimate": _usage.estimate_director_run_cost_usd(
+                    researchers=int(args.get("researchers") or 5),
+                    model=str(args.get("model") or "deepseek-chat"),
+                ),
+            }
+            if bool(args.get("include_latex", True)):
+                out["latex_table"] = _sc.to_latex_table(sc)
+            return out
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

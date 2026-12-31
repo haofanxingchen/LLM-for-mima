@@ -378,6 +378,12 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     data = health.report(conn)
     if verification is not None:
         data["verification"] = verification
+    cache_check = None
+    if getattr(args, "check_cache", False):
+        cache_dir = Path(__file__).resolve().parents[2] / "data" / "explorer_cache"
+        files = sorted(p.name for p in cache_dir.glob("*.json")) if cache_dir.is_dir() else []
+        cache_check = {"dir": str(cache_dir), "ready_count": len(files), "expected_min": 11, "ok": len(files) >= 11, "files": files}
+        data["explorer_cache"] = cache_check
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -397,6 +403,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         print(f"  ciphers: {vectors['implemented']}/{vectors['ciphers']} implemented; "
               f"{vectors['verified']} verified; "
               f"{vectors['verified_vectors']}/{vectors['vectors']} vectors verified")
+        if cache_check is not None:
+            print(f"  explorer_cache: {cache_check['ready_count']}/{cache_check['expected_min']} files ({'OK' if cache_check['ok'] else 'STALE'})")
         if verification is not None:
             print(f"  verify: {verification['passed']}/{verification['total']} passed, "
                   f"{verification['failed']} failed, {verification['skipped']} skipped")
@@ -3477,11 +3485,12 @@ def build_parser() -> argparse.ArgumentParser:
     dbk.add_argument("--out", default=None, help="备份路径；缺省 data/backups/symagent-*.sqlite3")
     dbk.set_defaults(func=cmd_db_backup)
 
-    doc = sub.add_parser("doctor", help="综合体检：DB、validate、测试向量覆盖")
+    doc = sub.add_parser("doctor", help="综合体检：DB、validate、测试向量覆盖、预计算缓存")
     doc.add_argument("--json", action="store_true")
     doc.add_argument("--strict", action="store_true", help="有 warning 时返回非零")
     doc.add_argument("--fix", action="store_true", help="执行 DB 安全维护")
-    doc.add_argument("--verify", action="store_true", help="实际运行 50 组测试向量")
+    doc.add_argument("--verify", action="store_true", help="实际运行全量官方测试向量")
+    doc.add_argument("--check-cache", action="store_true", help="同时校验 11 项预计算冷启动磁盘缓存是否就绪")
     doc.add_argument("--out", default=None, help="写入 Markdown，例如 docs/validation.md")
     doc.set_defaults(func=cmd_doctor)
 
@@ -4698,6 +4707,17 @@ def build_parser() -> argparse.ArgumentParser:
     prj_p.add_argument("--style", default="zh_thesis", choices=["zh_thesis", "iacr_lncs", "ieee_trans"])
     prj_p.add_argument("--json", action="store_true")
     prj_p.set_defaults(func=cmd_project)
+
+    gap_p = sub.add_parser("gap-hunter", help="🎯 智能知识库与科研空白猎手（Gap Hunter）")
+    gap_p.add_argument("--limit", type=int, default=10)
+    gap_p.add_argument("--json", action="store_true")
+    gap_p.set_defaults(func=cmd_gap_hunter)
+
+    bdg_p = sub.add_parser("budget", help="💰 查看 DeepSeek/LLM 费用预算上限、累计消耗与 AI 科研团队行前预估")
+    bdg_p.add_argument("--researchers", type=int, default=5)
+    bdg_p.add_argument("--model", default="deepseek-chat")
+    bdg_p.add_argument("--json", action="store_true")
+    bdg_p.set_defaults(func=cmd_budget)
 
     return p
 
@@ -5950,6 +5970,42 @@ def cmd_project(args: argparse.Namespace) -> int:
         print(f"📦 已导出完整科研课题交付包：{out_p} ({len(blob):,} bytes)")
         return 0
     return 1
+
+
+def cmd_gap_hunter(args: argparse.Namespace) -> int:
+    from . import notifications
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    res = notifications.hunt_kb_and_research_gaps(conn, limit=int(args.limit))
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    print(f"=== 🎯 SymAgent 知识库与科研空白猎手（KB 就绪度 {res['kb_readiness_score']}%）===")
+    for line in res.get("actionable_summary") or []:
+        print(f"  - {line}")
+    thin = res.get("thin_modern_ciphers") or []
+    if thin:
+        print(f"\n  2020+ 薄弱覆盖现代算法（前 {len(thin)} 项）：")
+        for c in thin[:8]:
+            print(f"    * {c['name']} ({c['slug']}, {c['year']}, attacks={c['attack_count']})")
+    return 0
+
+
+def cmd_budget(args: argparse.Namespace) -> int:
+    conn = _conn()
+    st = usage.check_budget_status(conn)
+    est = usage.estimate_director_run_cost_usd(researchers=int(args.researchers), model=str(args.model))
+    payload = {"ok": True, "budget": st, "preflight_estimate": est}
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+    print("=== 💰 SymAgent DeepSeek / LLM 费用预算与行前预估 ===")
+    print(f"  累计支出：{st['total_spent_usd']} USD | 今日支出：{st['today_spent_usd']} USD | 熔断状态：{'EXCEEDED' if st['exceeded'] else 'OK'}")
+    print(f"  上限配置：SYMAGENT_MAX_COST_USD={st['max_cost_usd']} | SYMAGENT_DAILY_BUDGET_USD={st['daily_limit_usd']}")
+    print(f"  行前预估（{est['researchers']} 研究员 × {est['model']}，缓存命中 {est['assumed_cache_hit_rate']}%）："
+          f"{est['estimated_cost_usd']} USD（未缓存 {est['uncached_cost_usd']} USD，省 {est['estimated_savings_usd']} USD）")
+    return 0
 
 
 def main(argv: Optional[list[str]] = None) -> int:

@@ -4,7 +4,10 @@
 <h1>数据库健康审计</h1>
 <p class="muted">
   只读检查 SQLite 完整性、索引、FTS、重复记录、孤儿记录和陈旧实验。
-  <a href="{{ url_for('api_db_audit') }}">JSON API</a> · <a href="{{ url_for('api_gaps') }}">🎯 空白猎手 JSON</a>
+  <a href="{{ url_for('api_db_audit') }}">JSON API</a> ·
+  <a href="{{ url_for('api_gaps') }}">🎯 空白猎手 JSON</a> ·
+  <a href="{{ url_for('api_scorecard_export_md') }}">📄 评分卡 Markdown</a> ·
+  <a href="{{ url_for('api_scorecard_export_tex') }}">📐 评分卡 LaTeX (Overleaf)</a>
 </p>
 
 <section class="card" style="margin-bottom:16px">

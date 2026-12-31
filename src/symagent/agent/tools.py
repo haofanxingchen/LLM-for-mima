@@ -1501,6 +1501,21 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_budget_and_scorecard",
+            "description": "Inspect SymAgent's live KB readiness scorecard (with optional Overleaf LaTeX booktabs table), DeepSeek/LLM spend budget status, and pre-flight cost estimate for an autonomous Director team run.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "researchers": {"type": "integer", "default": 5},
+                    "model": {"type": "string", "default": "deepseek-chat"},
+                    "include_latex": {"type": "boolean", "default": True},
+                },
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1563,6 +1578,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "generate_literature_review",
         "manage_research_project",
         "hunt_kb_and_research_gaps",
+        "get_budget_and_scorecard",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -3465,6 +3481,27 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             if bool(arguments.get("include_notifications", True)):
                 res["notifications"] = notifications.get_live_notifications(ctx.conn)
             return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "get_budget_and_scorecard":
+        from .. import scorecard as _sc
+        from .. import usage as _usage
+
+        try:
+            sc = _sc.build(ctx.conn, include_graph=False)
+            out: Dict[str, Any] = {
+                "ok": True,
+                "kb": sc["kb"],
+                "scores": sc["scores"],
+                "budget": _usage.check_budget_status(ctx.conn),
+                "preflight_estimate": _usage.estimate_director_run_cost_usd(
+                    researchers=int(arguments.get("researchers") or 5),
+                    model=str(arguments.get("model") or "deepseek-chat"),
+                ),
+            }
+            if bool(arguments.get("include_latex", True)):
+                out["latex_table"] = _sc.to_latex_table(sc)
+            return {"ok": True, "result": out}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":

@@ -209,25 +209,28 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/api/quick-jump")
     def api_quick_jump():
-        """Global Ctrl+K command palette search across pages, 350 ciphers, and 1,050 papers."""
+        """Global Ctrl+K command palette search across pages, projects, 364 ciphers, and 1,050 papers."""
         q = (request.args.get("q") or "").strip()
         ql = q.lower()
         conn = get_db()
         pages = [
             {"title": "✨ 智能副驾 Copilot", "url": "/copilot", "kind": "page", "desc": "DeepSeek R1/V3 混合编排 · 多轮续聊 · 内联 SVG/TikZ"},
             {"title": "🏛️ AI 自主科研团队统筹台 (/director)", "url": "/director", "kind": "page", "desc": "只需提一个主题：AI 首席研究员自主查重、动态组建研究员、分配任务并统筹管理"},
+            {"title": "📁 科研课题项目工作台 (/projects)", "url": "/projects", "kind": "page", "desc": "聚合 AI 团队运行、查重、监控与算法并一键导出 SHA-256 科研交付包 (.zip)"},
+            {"title": "📚 自动化多论文综述与 LaTeX 对比表 (/lit-review)", "url": "/lit-review", "kind": "page", "desc": "生成带 1-to-1 对齐 BibTeX 与 Overleaf booktabs 表的 Related Work"},
             {"title": "🧭 研究查重与价值雷达 (/research-gate)", "url": "/research-gate", "kind": "page", "desc": "立项前自主查资料（本地 KB + 5 源在线文献 + GRAVEYARD）判断有没有人做过、值不值得做"},
             {"title": "🧬 自定义密码零代码体检 (Designer)", "url": "/designer", "kind": "page", "desc": "4 架构（SPN4/ARX/Feistel/8-bit S 盒）一键 S 盒/雪崩/CP-SAT/TikZ 体检"},
-            {"title": "🔑 自动化密钥恢复缝合 & Joint CP-SAT 实验室", "url": "/key-recovery-lab", "kind": "page", "desc": "24 算法 × 3 范式 + SVG/LaTeX TikZ 论文传播图"},
+            {"title": "🔑 自动化密钥恢复缝合 & Joint CP-SAT 实验室", "url": "/key-recovery-lab", "kind": "page", "desc": "28 算法 × 3 范式 + SVG/LaTeX TikZ 论文传播图"},
             {"title": "⚙️ 模型与系统配置中心 (/settings)", "url": "/settings", "kind": "page", "desc": "DeepSeek 路由、Failover 容灾链、连通性测试"},
             {"title": "👥 多角色研究团队 (/team)", "url": "/team", "kind": "page", "desc": "立项前自动查重预审 + SSE 实时多角色协同与失败单步重试"},
             {"title": "📚 全文 PDF 文献库 (/library)", "url": "/library", "kind": "page", "desc": "拖放 PDF 上传、知识卡蒸馏、攻击轮数 KB Diff 抽取"},
             {"title": "🧮 ZK 素域 Gröbner / CICO 实验室", "url": "/zk-algebraic-lab", "kind": "page", "desc": "MiMC / Poseidon2 / Anemoi 素域求根与复杂度"},
             {"title": "🧪 SymAgent-Eval-40 消融评测", "url": "/eval-bench", "kind": "page", "desc": "Config A/B/C 40 题对照与 --live-llm 评测"},
             {"title": "📊 科学基准证据报告", "url": "/benchmarks-report", "kind": "page", "desc": "21 项全核验基准报告"},
-            {"title": "⚔️ 全算法攻击轮数总览", "url": "/attack-rounds", "kind": "page", "desc": "356 算法最优轮数与安全裕度"},
+            {"title": "⚔️ 全算法攻击轮数总览", "url": "/attack-rounds", "kind": "page", "desc": "364 算法最优轮数、安全裕度分布图与 740 攻击基准"},
+            {"title": "🎯 数据库审计与空白猎手 (/db-audit)", "url": "/db-audit", "kind": "page", "desc": "100% KB 就绪度评分卡导出（MD/LaTeX）与研究空白自动扫描"},
             {"title": "🕸️ 全平台知识图谱", "url": "/graph", "kind": "page", "desc": "0 孤立节点算法-文献-攻击关联图"},
-            {"title": "📊 LLM 用量与 DeepSeek 缓存监控", "url": "/usage", "kind": "page", "desc": "KV 缓存命中率与费用统计"},
+            {"title": "📊 LLM 用量、预算上限与缓存监控", "url": "/usage", "kind": "page", "desc": "DeepSeek 预算熔断护栏、KV 缓存命中率与费用预估"},
             {"title": "📦 下载论文/毕设附录包 (.zip)", "url": "/api/export/thesis-pack.zip", "kind": "page", "desc": "LaTeX 表格 + SVG/TikZ 图 + 1,050 BibTeX + SHA-256"},
         ]
         matched_pages = [
@@ -235,6 +238,7 @@ def create_app(db_path: Path | None = None) -> Flask:
             if not ql or ql in p["title"].lower() or ql in p["desc"].lower() or ql in p["url"].lower()
         ][:8]
         from .. import activity as activity_lib
+        from .. import projects as _proj_lib
 
         bm_items = [
             {
@@ -246,7 +250,17 @@ def create_app(db_path: Path | None = None) -> Flask:
             for b in activity_lib.list_bookmarks(conn, limit=8)
             if not ql or ql in b["title"].lower() or ql in b["item_key"].lower()
         ]
-        items = list(bm_items[:4]) + list(matched_pages)
+        proj_items = [
+            {
+                "title": f"📁 课题 #{p['id']} · {p['title']}",
+                "url": f"/projects/{p['id']}",
+                "kind": "project",
+                "desc": f"科研课题 ({p['status']} · 就绪度 {p['readiness']['readiness_pct']}%) · {p['target_ciphers'] or '-'}",
+            }
+            for p in _proj_lib.list_projects(conn, limit=12)
+            if not ql or ql in p["title"].lower() or ql in str(p.get("target_ciphers") or "").lower()
+        ]
+        items = list(bm_items[:4]) + list(proj_items[:3]) + list(matched_pages)
         if ql:
             c_rows = query(
                 conn,
@@ -3759,6 +3773,30 @@ def create_app(db_path: Path | None = None) -> Flask:
         est_chat = _usage.estimate_director_run_cost_usd(researchers=5, model="deepseek-chat")
         est_reasoner = _usage.estimate_director_run_cost_usd(researchers=5, model="deepseek-reasoner")
         return jsonify({"ok": True, "budget": st, "preflight_estimates": {"deepseek-chat": est_chat, "deepseek-reasoner": est_reasoner}})
+
+    @app.route("/api/scorecard/export.md")
+    def api_scorecard_export_md():
+        from .. import scorecard as _sc
+
+        conn = get_db()
+        md = _sc.to_markdown(_sc.build(conn, include_graph=False))
+        return Response(
+            md,
+            mimetype="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="symagent_scorecard.md"'},
+        )
+
+    @app.route("/api/scorecard/export.tex")
+    def api_scorecard_export_tex():
+        from .. import scorecard as _sc
+
+        conn = get_db()
+        tex = _sc.to_latex_table(_sc.build(conn, include_graph=False))
+        return Response(
+            tex,
+            mimetype="application/x-tex; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="symagent_scorecard.tex"'},
+        )
 
     @app.route("/health")
     def health():

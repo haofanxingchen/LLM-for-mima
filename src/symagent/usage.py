@@ -310,6 +310,7 @@ def estimate_director_run_cost_usd(
     )
     return {
         "model": model,
+        "researchers": max(1, int(researchers)),
         "estimated_calls": calls,
         "estimated_prompt_tokens": total_prompt,
         "estimated_completion_tokens": total_out,
