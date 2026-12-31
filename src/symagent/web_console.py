@@ -119,6 +119,14 @@ DAG_PRESETS: List[Dict[str, Any]] = [
     {"id": "warp-gfn", "label": "WARP-128 (Type-2 GFN S-box)", "default_rounds": 2},
     {"id": "piccolo-gfn", "label": "Piccolo-64 (Type-2 GFN S-box)", "default_rounds": 2},
     {"id": "mibs-feistel", "label": "MIBS-64 (Feistel S-box)", "default_rounds": 2},
+    {"id": "orthros", "label": "Orthros-128 (Low-Latency PRF SPN 4-bit)", "default_rounds": 2},
+    {"id": "forkskinny", "label": "ForkSkinny-64 (Forked TBC SPN 4-bit)", "default_rounds": 2},
+    {"id": "spook", "label": "Spook / Clyde-128 (LS-Design SPN 4-bit)", "default_rounds": 2},
+    {"id": "saturnin", "label": "Saturnin-64 Slice (PQ MDS SPN 4-bit)", "default_rounds": 2},
+    {"id": "salsa20-qr", "label": "Salsa20 Quarter-Round (4×32-bit ARX)", "default_rounds": 1},
+    {"id": "blake3-g", "label": "BLAKE3 / BLAKE2s G-Function (4×32-bit ARX)", "default_rounds": 1},
+    {"id": "bipbip", "label": "BipBip-24 (PAC Low-Latency TBC 6×4-bit SPN)", "default_rounds": 2},
+    {"id": "scarf", "label": "SCARF-10 (Cache-Randomization TBC 2×5-bit Feistel Chi-5)", "default_rounds": 2},
 ]
 
 EVOLVE_TARGETS: List[Dict[str, Any]] = [

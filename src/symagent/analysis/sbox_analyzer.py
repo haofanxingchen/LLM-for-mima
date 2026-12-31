@@ -693,8 +693,8 @@ def profile_8bit_sbox(sbox: Sequence[int], *, name: str = "", compute_bct: bool 
 
 
 def builtin_8bit_sboxes() -> Dict[str, Tuple[str, List[int]]]:
-    """Return 24 verified 8-bit S-boxes directly from SymAgent's cipher library."""
-    from ..ciphers import anubis, aria, belt, clefia, groestl, khazad, kuznyechik, md2, monolith, rc2, safer, skinny, skipjack, sm4, snow_3g, streebog, tip5, whirlpool, zuc
+    """Return 28 verified 8-bit S-boxes directly from SymAgent's cipher library."""
+    from ..ciphers import anubis, aria, belt, clefia, groestl, khazad, kuznyechik, md2, monolith, qarma128, rc2, safer, skinny, skipjack, sm4, snow_3g, streebog, tip5, twofish, whirlpool, zuc
 
     return {
         "aes": ("AES / Grøstl / SNOW-3G S1 (Rijndael)", list(groestl.AES_SBOX)),
@@ -720,12 +720,16 @@ def builtin_8bit_sboxes() -> Dict[str, Tuple[str, List[int]]]:
         "md2_pi": ("MD2 Pi-Table 8-bit S-box (RFC 1319)", list(md2._S)),
         "anubis": ("Anubis Involutive P/Q 8-bit S-box (NESSIE)", list(anubis.SBOX)),
         "safer_exp": ("SAFER K-64 45^x mod 257 8-bit S-box (FSE 1993)", list(safer.EXP_SBOX)),
+        "safer_log": ("SAFER K-64 log_45(x) mod 257 8-bit S-box (FSE 1993)", list(safer.LOG_SBOX)),
         "tip5": ("Tip5 (x+1)^3-1 mod 257 8-bit S-box (ePrint 2023/107)", list(tip5.TIP5_SBOX8)),
+        "twofish_q0": ("Twofish q_0 8-bit permutation (AES Finalist 1998)", list(twofish.Q0)),
+        "twofish_q1": ("Twofish q_1 8-bit permutation (AES Finalist 1998)", list(twofish.Q1)),
+        "qarma128_s0": ("QARMA-128 Involutive 8-bit S-box (Avanzi ToSC 2017)", list(qarma128.SBOX8_INV)),
     }
 
 
 def audit_all_8bit_sboxes() -> Dict[str, Any]:
-    """Audit all 24 built-in 8-bit S-boxes via exact DDT + FWHT LAT + ANF degree."""
+    """Audit all 28 built-in 8-bit S-boxes via exact DDT + FWHT LAT + ANF degree."""
     results: List[Dict[str, Any]] = []
     for slug, (label, tbl) in builtin_8bit_sboxes().items():
         prof = profile_8bit_sbox(tbl, name=label)

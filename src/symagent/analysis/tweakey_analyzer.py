@@ -184,6 +184,31 @@ TWEAKEY_SPECS: Dict[str, TweakeyCipherSpec] = {
         reference="Andreeva et al. ASIACRYPT 2019 (ForkAE / ForkSkinny)",
         art_after_sbox=True,
     ),
+    "qarma128": TweakeyCipherSpec(
+        slug="qarma128",
+        name="QARMA-128 (128-bit Reflective Tweakable Block Cipher)",
+        block_bits=128,
+        cell_bits=8,
+        shift_rows=_QARMA_TAU,
+        tweak_perm=_QARMA_H,
+        injected_cells=_ALL_16,
+        mix_kind="midori",
+        supported_models=("sk", "tk1", "tk2"),
+        reference="Avanzi IACR ToSC 2017 (QARMA-128 M_{8,2} almost-MDS)",
+    ),
+    "romulus": TweakeyCipherSpec(
+        slug="romulus",
+        name="Romulus-N / SKINNY-128-384+ (NIST LWC Finalist TBC)",
+        block_bits=128,
+        cell_bits=8,
+        shift_rows=_SKINNY_SR,
+        tweak_perm=_SKINNY_PT,
+        injected_cells=_TOP_8,
+        mix_kind="skinny",
+        supported_models=("sk", "tk1", "tk2", "tk3"),
+        reference="Iwata et al. IACR ToSC 2020 / NIST LWC Finalist Romulus",
+        art_after_sbox=True,
+    ),
 }
 
 
@@ -520,7 +545,7 @@ def compare_tweakey_models(
 
 
 def audit_all_tweakey_ciphers(*, rounds: int = 5, timeout: float = 10.0) -> Dict[str, Any]:
-    """Run SK vs TK1/TK2/TK3 comparative CP-SAT active S-box audit across all 9 tweakable ciphers."""
+    """Run SK vs TK1/TK2/TK3 comparative CP-SAT active S-box audit across all 11 tweakable ciphers."""
     t0 = time.time()
     items = [compare_tweakey_models(slug, rounds=rounds, timeout=timeout) for slug in TWEAKEY_SPECS]
     return {

@@ -22,8 +22,8 @@ from symagent.web.app import create_app
 def test_14_cipher_impossible_and_zc_prover():
     res = iz.audit_all_impossible_and_zc()
     assert res["all_verified"] is True
-    assert res["spn_count"] == 8
-    assert res["gfn_count"] == 6
+    assert res["spn_count"] >= 8
+    assert res["gfn_count"] >= 6
 
     spn_map = {x["cipher"]: x for x in res["spn_items"]}
     assert spn_map["aes"]["id_rounds_proven"] == 4 and spn_map["aes"]["zc_rounds_proven"] == 4

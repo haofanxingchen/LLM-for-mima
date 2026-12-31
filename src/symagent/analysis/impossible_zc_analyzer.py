@@ -121,6 +121,8 @@ SPN_TRUNCATED_SPECS: Dict[str, SpnTruncatedSpec] = {
     "midori": SpnTruncatedSpec("midori", "MIDORI-64", _MIDORI_SR, "midori", 6, 6, "Banik et al. ASIACRYPT 2015 / Chen-Wang 2016 (6r ID / 6r ZC)"),
     "craft": SpnTruncatedSpec("craft", "CRAFT-64", _CRAFT_SR, "craft", 13, 13, "Beierle et al. ToSC 2019 (13r SK ID / ZC)"),
     "qarma64": SpnTruncatedSpec("qarma64", "QARMA-64 (Forward)", _QARMA_SR, "midori", 6, 6, "Avanzi ToSC 2017 (6r Almost-MDS ID/ZC)"),
+    "qarma128": SpnTruncatedSpec("qarma128", "QARMA-128 (Forward)", _QARMA_SR, "midori", 6, 6, "Avanzi ToSC 2017 (QARMA-128 6r Almost-MDS ID/ZC)"),
+    "forkskinny": SpnTruncatedSpec("forkskinny", "ForkSkinny-64/128 (Branch)", _SKINNY_SR, "skinny", 11, 9, "Andreeva et al. ASIACRYPT 2019 (ForkSkinny branch 11r ID / 9r ZC)"),
 }
 
 
@@ -518,7 +520,7 @@ def prove_gfn_umethod_impossible(cipher: str) -> Dict[str, Any]:
 
 
 def audit_all_impossible_and_zc() -> Dict[str, Any]:
-    """Run complete Impossible-Differential & Zero-Correlation formal audit across 14 SPN & GFN ciphers."""
+    """Run complete Impossible-Differential & Zero-Correlation formal audit across 16 SPN & GFN ciphers."""
     t0 = time.time()
     spn_rows: List[Dict[str, Any]] = []
     for slug, sp in SPN_TRUNCATED_SPECS.items():

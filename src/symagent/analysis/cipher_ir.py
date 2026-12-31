@@ -1269,6 +1269,55 @@ def build_blake3_g_dag(rounds: int = 1) -> CipherDAG:
     return dag
 
 
+def build_bipbip_dag(rounds: int = 2) -> CipherDAG:
+    """Build an exact reduced-round BipBip 24-bit low-latency SPN ``CipherDAG`` (TCHES 2023)."""
+    from ..ciphers import bipbip as _bipbip
+
+    # Exact 24x24 GF(2) linear layer rows for theta24(P24(x))
+    cols = [_bipbip._theta24(_bipbip._perm24(1 << i, _bipbip._P24)) for i in range(24)]
+    rows = [0] * 24
+    for i, img in enumerate(cols):
+        for j in range(24):
+            if (img >> j) & 1:
+                rows[j] |= 1 << i
+    groups = tuple(tuple(4 * g + b for b in range(4)) for g in range(6))
+
+    dag = CipherDAG(f"BIPBIP-{rounds}r")
+    cur = dag.add_node("x0", "INPUT", 24)
+    for r in range(rounds):
+        s_out = dag.add_node(f"s{r}", "SBOX", 24, [cur], table=list(_bipbip.SBOX4), groups=groups)
+        cur = dag.add_node(f"l{r}", "LINEAR", 24, [s_out], linear_rows=rows)
+    dag.add_node("y", "OUTPUT", 24, [cur])
+    return dag
+
+
+def build_scarf_dag(rounds: int = 2) -> CipherDAG:
+    """Build an exact reduced-round SCARF 10-bit (2x5-bit) Feistel Chi-5 ``CipherDAG`` (EUROCRYPT 2023)."""
+    dag = CipherDAG(f"SCARF-{rounds}r")
+    left = dag.add_node("L0", "INPUT", 5)
+    right = dag.add_node("R0", "INPUT", 5)
+    for r in range(rounds):
+        # First 5-bit quadratic chi layer (difference-equivalent to SBOX5)
+        r1 = dag.add_node(f"r1_{r}", "ROTATE", 5, [right], amount=1, direction="rol")
+        r2 = dag.add_node(f"r2_{r}", "ROTATE", 5, [right], amount=2, direction="rol")
+        a1 = dag.add_node(f"a1_{r}", "AND", 5, [r1, r2])
+        u = dag.add_node(f"u_{r}", "XOR", 5, [right, a1])
+        # Linear 5-bit mixing: u ^ (u <<< 1) ^ (u <<< 3)
+        u1 = dag.add_node(f"u1_{r}", "ROTATE", 5, [u], amount=1, direction="rol")
+        u3 = dag.add_node(f"u3_{r}", "ROTATE", 5, [u], amount=3, direction="rol")
+        v = dag.add_node(f"v_{r}", "XOR", 5, [u, u1, u3])
+        # Second 5-bit quadratic chi layer
+        v1 = dag.add_node(f"v1_{r}", "ROTATE", 5, [v], amount=1, direction="rol")
+        v2 = dag.add_node(f"v2_{r}", "ROTATE", 5, [v], amount=2, direction="rol")
+        a2 = dag.add_node(f"a2_{r}", "AND", 5, [v1, v2])
+        f_out = dag.add_node(f"f_{r}", "XOR", 5, [v, a2])
+        new_r = dag.add_node(f"nr_{r}", "XOR", 5, [left, f_out])
+        left, right = right, new_r
+    dag.add_node("out_L", "OUTPUT", 5, [left])
+    dag.add_node("out_R", "OUTPUT", 5, [right])
+    return dag
+
+
 def list_preset_dags() -> List[str]:
     from .spn_ciphers import ALL_SPN_SPECS
 
@@ -1279,12 +1328,13 @@ def list_preset_dags() -> List[str]:
             "tea", "xtea", "lblock-feistel", "twine-feistel",
             "chaskey", "lea", "cham64", "hight", "chacha-qr", "salsa20-qr", "blake3-g", "sipround-32",
             "ascon-slice", "xoodoo-slice", "warp-gfn", "piccolo-gfn", "mibs-feistel",
+            "bipbip", "scarf",
         ]
     )
 
 
 def build_preset_dag(preset: str, rounds: int = 2) -> CipherDAG:
-    """Construct a named preset ``CipherDAG`` (20 SPNs + 20 ARX/AND-RX/Sponge/GFN/Feistel = 40 presets)."""
+    """Construct a named preset ``CipherDAG`` (24 SPNs + 24 ARX/AND-RX/Sponge/GFN/Feistel/TBC = 48 presets)."""
     from .spn_ciphers import ALL_SPN_SPECS
 
     key = str(preset or "present").strip().lower()
@@ -1332,6 +1382,10 @@ def build_preset_dag(preset: str, rounds: int = 2) -> CipherDAG:
         return build_piccolo_gfn_dag(rounds=rounds)
     if key in ("mibs", "mibs-feistel"):
         return build_mibs_feistel_dag(rounds=rounds)
+    if key in ("bipbip", "bipbip-24"):
+        return build_bipbip_dag(rounds=rounds)
+    if key in ("scarf", "scarf-10"):
+        return build_scarf_dag(rounds=rounds)
     if key in ALL_SPN_SPECS:
         return build_spn_dag(ALL_SPN_SPECS[key], rounds=rounds)
     raise ValueError(f"unsupported DAG preset: {preset} (choices: {', '.join(list_preset_dags())})")

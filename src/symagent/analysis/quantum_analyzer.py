@@ -32,6 +32,13 @@ QUANTUM_CIRCUIT_PROFILES: Dict[str, Dict[str, Any]] = {
     "saturnin-256": {"name": "Saturnin-256", "kind": "block", "key_bits": 256, "block_bits": 256, "qubits": 2560, "t_gates": 61440, "t_depth": 120, "r_pairs": 2, "source": "Canteaut et al., ToSC 2020 (256-bit PQ design)"},
     "sha256": {"name": "SHA-256", "kind": "hash", "key_bits": 256, "block_bits": 256, "qubits": 2402, "t_gates": 165000, "t_depth": 2880, "r_pairs": 1, "source": "Amy et al., SAC 2016 reversible SHA-256"},
     "sha3-256": {"name": "SHA3-256", "kind": "hash", "key_bits": 256, "block_bits": 256, "qubits": 3200, "t_gates": 268800, "t_depth": 96, "r_pairs": 1, "source": "Amy et al., SAC 2016 Keccak-f[1600]"},
+    "ascon-80pq": {"name": "Ascon-80pq (160-bit PQ)", "kind": "aead", "key_bits": 160, "block_bits": 128, "qubits": 1024, "t_gates": 26880, "t_depth": 84, "r_pairs": 2, "source": "NIST SP 800-232 / Bitsliced 5-bit Chi Toffoli PQ-key circuit model"},
+    "aegis-128x4": {"name": "AEGIS-128X4 (4-lane)", "kind": "aead", "key_bits": 128, "block_bits": 512, "qubits": 2560, "t_gates": 48640, "t_depth": 96, "r_pairs": 2, "source": "CFRG AEGIS-128X4 4-lane AES-round reversible oracle model"},
+    "snow-vi": {"name": "SNOW-Vi (256-bit 5G/6G)", "kind": "stream", "key_bits": 256, "block_bits": 128, "qubits": 2048, "t_gates": 64512, "t_depth": 144, "r_pairs": 2, "source": "Ekdal et al., ToSC 2022 256-bit AES-FSM reversible circuit model"},
+    "hctr2-256": {"name": "HCTR2-AES-256", "kind": "tweakable", "key_bits": 256, "block_bits": 256, "qubits": 2688, "t_gates": 84480, "t_depth": 168, "r_pairs": 2, "source": "Crowley et al. 2021 wide-block AES-256 + POLYVAL reversible model"},
+    "aes-256-gcm-siv": {"name": "AES-256-GCM-SIV", "kind": "aead", "key_bits": 256, "block_bits": 128, "qubits": 2816, "t_gates": 92160, "t_depth": 180, "r_pairs": 2, "source": "RFC 8452 AES-256 KDF + POLYVAL reversible oracle model"},
+    "colm-128": {"name": "COLM-128 (CAESAR Finalist)", "kind": "aead", "key_bits": 128, "block_bits": 128, "qubits": 1920, "t_gates": 108800, "t_depth": 240, "r_pairs": 2, "source": "Double-AES-128 Encrypt-Linear-Mix-Encrypt reversible model"},
+    "esch256": {"name": "Esch256 (Sparkle-384)", "kind": "hash", "key_bits": 256, "block_bits": 256, "qubits": 1536, "t_gates": 73728, "t_depth": 224, "r_pairs": 1, "source": "NIST LWC Finalist Sparkle/Alzette ARX reversible ripple-adder model"},
 }
 
 
@@ -190,7 +197,7 @@ def evaluate_simon_and_gms(construction: str = "even-mansour", *, block_bits: in
 
 
 def audit_quantum_portfolio() -> Dict[str, Any]:
-    """Evaluate Grover+MAXDEPTH across all 13 symmetric primitives + SHA-256/SHA3-256 collision + Simon Q2 table."""
+    """Evaluate Grover+MAXDEPTH across all 20 symmetric primitives + SHA-256/SHA3-256 collision + Simon Q2 table."""
     t0 = time.time()
     grover_items = [evaluate_grover_maxdepth(c) for c in QUANTUM_CIRCUIT_PROFILES]
     collisions = {

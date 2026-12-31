@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}{{ platform_name }} · 🔑 9 大可调分组密码 TWEAKEY CP-SAT 活跃 S 盒证明矩阵{% endblock %}
+{% block title %}{{ platform_name }} · 🔑 {{ data.count }} 大可调分组密码 TWEAKEY CP-SAT 活跃 S 盒证明矩阵{% endblock %}
 {% block content %}
 <section class="hero">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
     <div>
-      <h1>🔑 9 大可调分组密码 TWEAKEY CP-SAT 活跃 S 盒证明矩阵（SK vs TK1 / TK2 / TK3）</h1>
+      <h1>🔑 {{ data.count }} 大可调分组密码 TWEAKEY CP-SAT 活跃 S 盒证明矩阵（SK vs TK1 / TK2 / TK3）</h1>
       <p>
         基于 Jean–Nikolić–Peyrin（ASIACRYPT 2014）TWEAKEY 抵消约束与精确 4×4 列混合支持表，使用 OR-Tools CP-SAT 实时求证并独立核验
-        Deoxys-BC、SKINNY、Joltik-BC、KIASU-BC、MANTIS、QARMA-64、QARMAv2-64、CRAFT、ForkSkinny 的最紧最小活跃 S 盒下界（精确复现 Cid et al. ToSC 2017 表 2 与 Beierle et al. CRYPTO 2016 表 6）。
+        Deoxys-BC、SKINNY、Joltik-BC、KIASU-BC、MANTIS、QARMA-64、QARMA-128、QARMAv2-64、CRAFT、ForkSkinny、Romulus 的最紧最小活跃 S 盒下界（精确复现 Cid et al. ToSC 2017 表 2 与 Beierle et al. CRYPTO 2016 表 6）。
       </p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -22,7 +22,7 @@
   <div class="card stat">
     <div class="value">{{ data.count }}</div>
     <div class="label">覆盖可调分组密码</div>
-    <div class="hint">全部 9 大主流 TWEAKEY / 反射架构</div>
+    <div class="hint">全部 {{ data.count }} 大主流 TWEAKEY / 反射架构</div>
   </div>
   <div class="card stat">
     <div class="value">{{ rounds }} 轮</div>

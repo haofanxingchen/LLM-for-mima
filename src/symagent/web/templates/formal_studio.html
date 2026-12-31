@@ -6,8 +6,8 @@
     <div>
       <h1>📐 形式化模型工作坊（DIMACS CNF / SMT-LIB2 / CPLEX LP / MiniZinc）&amp; 不可能差分/零相关证明器</h1>
       <p>
-        一站式将 <strong>28 个 CLAASP 级 <code>CipherDAG</code> 预设</strong>现场编译为四大工业级求解器标准格式，实时调用 <strong>PySAT (Glucose4)</strong> 与 <strong>Z3</strong> 验算并一键下载；
-        下方同步展示覆盖 <strong>14 种 SPN / GFN 密码</strong>的 <strong>OR-Tools CP-SAT 截断不可能差分与零相关证明</strong>及 <strong>5 符号 U-Method 广义 Feistel 中间相遇自动证明</strong>。
+        一站式将 <strong>{{ live_counts.dag_presets }} 个 CLAASP 级 <code>CipherDAG</code> 预设</strong>现场编译为四大工业级求解器标准格式，实时调用 <strong>PySAT (Glucose4)</strong> 与 <strong>Z3</strong> 验算并一键下载；
+        下方同步展示覆盖 <strong>{{ iz.total_ciphers if iz is defined else 16 }} 种 SPN / GFN 密码</strong>的 <strong>OR-Tools CP-SAT 截断不可能差分与零相关证明</strong>及 <strong>5 符号 U-Method 广义 Feistel 中间相遇自动证明</strong>。
       </p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -21,7 +21,7 @@
 
 <!-- 1. Interactive 4-Format Formal Model Studio -->
 <section class="card" style="margin-bottom:18px">
-  <h2>🛠️ 28 预设 CipherDAG 四格式形式化模型编译与在线验算（PySAT + Z3）</h2>
+  <h2>🛠️ {{ live_counts.dag_presets }} 预设 CipherDAG 四格式形式化模型编译与在线验算（PySAT + Z3）</h2>
   <form id="formal-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
     <div>
       <label class="small muted">选择 CipherDAG 预设</label><br>
