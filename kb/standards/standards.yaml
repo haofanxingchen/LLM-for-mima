@@ -98,6 +98,7 @@ standards:
   algorithms:
   - AES-GCM
   - GMAC
+  - GHASH
   scope: GCM/GMAC 的认证加密与认证模式。
   url: https://csrc.nist.gov/pubs/sp/800/38/d/final
   verified: true
@@ -2537,6 +2538,8 @@ standards:
   algorithms:
   - SP800-108-FB-HMAC-SHA256
   - SP800-108-DPI-HMAC-SHA256
+  - KBKDF-FB
+  - KBKDF-DPI
   scope: NIST SP 800-108 Rev.1 反馈模式与双流水线模式 PRF 密钥派生标准，与 Counter 模式共同构成完整 3/3 KBKDF 标准体系。
   url: https://doi.org/10.6028/NIST.SP.800-108r1
   verified: true
@@ -3254,3 +3257,206 @@ standards:
   url: https://doi.org/10.17487/RFC3394
   verified: true
   notes: '平台 ciphers/{sm4_kw,serpent_gcm,twofish_gcm}.py 全部实现并通过 Engine #48 现场篡改检测实测。'
+- slug: rfc-2040-rc5
+  standard_id: IETF RFC 2040 (RC5)
+  organization: IETF
+  title: The RC5, RC5-CBC, RC5-CBC-Pad, and RC5-CTS Algorithms (RFC 2040)
+  year: 1996
+  status: legacy
+  algorithms:
+  - RC5
+  scope: Ron Rivest 提出的数据依赖循环移位分组密码 RC5（RC5-32/12/16 等）及 CBC/CTS 模式 IETF 规范。
+  url: https://datatracker.ietf.org/doc/html/rfc2040
+  verified: true
+  notes: 历史经典数据依赖旋转 ARX 分组密码，新系统优先采用 AES/ChaCha20。
+- slug: nist-aes-finalist-rc6
+  standard_id: NIST AES Competition Finalist (RC6)
+  organization: NIST / RSA Laboratories
+  title: The RC6 Block Cipher Specification (NIST AES Finalist)
+  year: 1998
+  status: legacy
+  algorithms:
+  - RC6
+  scope: NIST AES 竞赛五强决赛分组密码 RC6-32/20（128-bit 分组、数据依赖旋转与二次乘法混合）。
+  url: https://csrc.nist.gov/projects/cryptographic-standards-and-guidelines/archived-crypto-projects/aes-development
+  verified: true
+  notes: 平台 ciphers/rc6.py 逐比特通过官方 RC6-32/20/16 测试向量。
+- slug: nist-sha3-finalists-groestl-jh
+  standard_id: NIST SHA-3 Competition Finalists (Grøstl & JH)
+  organization: NIST
+  title: NIST SHA-3 Hash Function Competition Finalist Specifications (Grøstl v2.0.1 & JH42)
+  year: 2011
+  status: legacy
+  algorithms:
+  - Grøstl
+  - groestl
+  - JH
+  scope: NIST SHA-3 竞赛决赛入围宽管道 AES-like 哈希 Grøstl 与双射置换哈希 JH 规范。
+  url: https://csrc.nist.gov/projects/hash-functions/sha-3-project
+  verified: true
+  notes: 与 Keccak (FIPS 202)、BLAKE、Skein 共同构成完整的 SHA-3 五强算法家族。
+- slug: kisa-ks-x-3262-lsh
+  standard_id: KS X 3262 (LSH Hash Function)
+  organization: KISA / KATS
+  title: KS X 3262 Korean National Standard Cryptographic Hash Function LSH-256 / LSH-512
+  year: 2014
+  status: current
+  algorithms:
+  - LSH
+  scope: 韩国国家标准宽管道 ARX 哈希算法 LSH-256 与 LSH-512（面向 SIMD 软件高速实现）。
+  url: https://seed.kisa.or.kr/kisa/algorithm/EgovLshInfo.do
+  verified: true
+  notes: 平台 ciphers/lsh.py 完整实现并通过 KS X 3262 测试向量核验。
+- slug: ietf-draft-nakano-rocca-s
+  standard_id: IETF draft-nakano-rocca-s / ToSC 2023 (Rocca-S & Rocca)
+  organization: IETF / KDDI / Osaka Univ.
+  title: Rocca-S and Original Rocca High-Throughput AES-NI Authenticated Encryption for 6G Systems
+  year: 2023
+  status: current
+  algorithms:
+  - Rocca-S
+  - Rocca
+  scope: 面向 6G 百 Gbps 通信设计的 AES-NI 并行认证加密方案 Rocca-S（256-bit 密钥/标签）及其 2021 初代对照 Rocca。
+  url: https://datatracker.ietf.org/doc/draft-nakano-rocca-s/
+  verified: true
+  notes: 初代 Rocca 已被 Rocca-S 替代，平台同时收录二者以便攻防对照分析。
+- slug: irtf-cfrg-chacha-reduced-rounds
+  standard_id: Bernstein 2008 / IRTF CFRG Reduced-Round ChaCha (ChaCha12 & ChaCha8)
+  organization: IRTF CFRG / Bernstein
+  title: ChaCha Family Reduced-Round Stream Cipher Specifications (ChaCha12 & ChaCha8)
+  year: 2008
+  status: current
+  algorithms:
+  - ChaCha12
+  - ChaCha8
+  scope: ChaCha 家族 12 轮（Linux/高性能部署候选）与 8 轮（Too Much Crypto 边界研究）流密码规格。
+  url: https://cr.yp.to/chacha/chacha-20080128.pdf
+  verified: true
+  notes: ChaCha8 距最优 7.25 轮攻击仅剩 0.75 轮安全余量，是 ARX 差分-线性核心研究标的。
+- slug: caesar-portfolio-acorn-joltik-kiasu
+  standard_id: CAESAR Portfolio & Submissions (ACORN-128 v3 / Joltik-BC / KIASU-BC)
+  organization: CAESAR Competition
+  title: CAESAR Competition Lightweight & Tweakable AEAD Specifications (ACORN-128 v3, Joltik-BC & KIASU-BC)
+  year: 2016
+  status: legacy
+  algorithms:
+  - ACORN-128 v3
+  - acorn
+  - Joltik-BC
+  - joltik
+  - KIASU-BC
+  - kiasu-bc
+  scope: CAESAR 竞赛轻量级决赛方案 ACORN-128 v3 及 TWEAKEY 框架代表可调分组密码 Joltik-BC / KIASU-BC。
+  url: https://competitions.cr.yp.to/caesar-submissions.html
+  verified: true
+  notes: 覆盖 LFSR 轻量认证加密与 TWEAKEY 调柄密码经典基准。
+- slug: nessie-candidates-noekeon-shacal1
+  standard_id: NESSIE Portfolio Candidates (NOEKEON & SHACAL-1)
+  organization: NESSIE / EU IST
+  title: NESSIE Cryptographic Primitives Evaluation Specifications (NOEKEON & SHACAL-1)
+  year: 2000
+  status: legacy
+  algorithms:
+  - NOEKEON
+  - SHACAL-1
+  - shacal1
+  scope: 欧洲 NESSIE 评估项目入围算法：无密钥扩展位切片分组密码 NOEKEON 与基于 SHA-1 压缩的 160-bit 分组密码 SHACAL-1。
+  url: https://www.cosic.esat.kuleuven.be/nessie/
+  verified: true
+  notes: NOEKEON 是宽轨迹位切片设计先驱，SHACAL-1 与 NESSIE 入选的 SHACAL-2 形成历史对照。
+- slug: nist-lwc-r2-forkae-forkskinny
+  standard_id: NIST LWC Round 2 ForkAE / ASIACRYPT 2019 (ForkSkinny)
+  organization: NIST LWC / IACR
+  title: ForkAE Authenticated Encryption and the ForkSkinny Tweakable Forkcipher Specification
+  year: 2019
+  status: legacy
+  algorithms:
+  - ForkSkinny
+  scope: NIST 轻量级密码第二轮候选 ForkAE 底层双分支可调分叉密码 ForkSkinny（面向极短消息低延迟 AEAD）。
+  url: https://csrc.nist.gov/projects/lightweight-cryptography/round-2-candidates
+  verified: true
+  notes: 代表分叉密码（Forkcipher）新范式，平台收录其多类相关调柄差分/回旋镖分析基准。
+- slug: iacr-crypto2023-ao-anemoi-griffin-hydra
+  standard_id: CRYPTO / EUROCRYPT 2023 AO Primitives (Anemoi, Griffin & Hydra)
+  organization: IACR
+  title: Arithmetization-Oriented ZK/MPC Symmetric Specifications — Anemoi, Griffin and Hydra
+  year: 2023
+  status: current
+  algorithms:
+  - Anemoi
+  - Griffin
+  - Hydra
+  scope: 面向零知识证明（Plonk/R1CS）与多方计算设计的大素域算术友好置换与 PRF 规范（Flystel / Horst / Hydra）。
+  url: https://eprint.iacr.org/2022/840
+  verified: true
+  notes: 与 Poseidon2 共同构成现代 ZK 算术哈希与 Gröbner 基 / CICO 代数分析核心标的。
+- slug: zk-ao-specs-ciminion-neptune-rescue-prime
+  standard_id: EUROCRYPT 2021 / ToSC 2022 ZK Permutations (Ciminion, Neptune & Rescue-Prime)
+  organization: IACR / StarkWare
+  title: Prime-Field Arithmetization-Oriented Permutations — Ciminion, Neptune and Rescue-Prime
+  year: 2022
+  status: current
+  algorithms:
+  - Ciminion
+  - Neptune
+  - Rescue-Prime
+  scope: 大素域 F_p 迭代 Toffoli 门置换 Ciminion、Hades 二次 Lai-Massey 置换 Neptune 及 Marvellous 家族 Rescue-Prime 规范。
+  url: https://eprint.iacr.org/2020/1143
+  verified: true
+  notes: 平台 /zk-algebraic-lab 原生支持其素域代数次数、CICO-1 与 Hilbert-Macaulay 复杂度审计。
+- slug: zk-lookup-fhe-specs-arion-concrete-tip5-pasta
+  standard_id: ACM CCS / USENIX / ePrint 2022–2023 Lookup-ZK & FHE Primitives (Arion, Reinforced Concrete, Tip5 & PASTA)
+  organization: IACR / ACM / USENIX
+  title: Lookup-Table ZK Hash and FHE Transciphering Specifications — Arion, Reinforced Concrete, Tip5 and PASTA
+  year: 2023
+  status: current
+  algorithms:
+  - Arion
+  - Reinforced Concrete
+  - Tip5
+  - PASTA
+  scope: 查找表加速 ZK 哈希（Reinforced Concrete / Tip5 / Arion）与全同态加密跨密文流密码 PASTA 设计规范。
+  url: https://eprint.iacr.org/2023/107
+  verified: true
+  notes: 覆盖查表型算术哈希与 BFV/BGV 同态友好对称流密码前沿方向。
+- slug: tosc2016-haraka-v2-sphincs
+  standard_id: IACR ToSC 2016 Haraka v2 (SPHINCS+ Short-Input Hash)
+  organization: IACR
+  title: Haraka v2 — Efficient Short-Input Hashing for Post-Quantum Applications (SPHINCS+)
+  year: 2016
+  status: current
+  algorithms:
+  - Haraka
+  - haraka
+  scope: 面向后量子哈希签名 SPHINCS+ 的 AES-NI 加速 256/512-bit 定长短输入压缩哈希 Haraka v2。
+  url: https://doi.org/10.13154/tosc.v2016.i2.101-121
+  verified: true
+  notes: 在 FIPS 205 (SLH-DSA / SPHINCS+) 生态中被广泛研究为超高速底层哈希候选。
+- slug: iacr-lightweight-ciphers-katan-mibs-pride-simeck-safer
+  standard_id: IACR Lightweight & Classic Block Cipher Specs (KATAN, MIBS, PRIDE, Simeck & SAFER K-64)
+  organization: IACR
+  title: Peer-Reviewed Lightweight and Byte-SPN Block Cipher Specifications (KATAN, MIBS, PRIDE, Simeck & SAFER K-64)
+  year: 2015
+  status: legacy
+  algorithms:
+  - KATAN
+  - MIBS
+  - PRIDE
+  - Simeck
+  - SAFER
+  scope: 轻量级硬件与教学基准分组密码规范合集：NLFSR 分组 KATAN、Feistel MIBS、低延迟位切片 PRIDE、硬件极简 Simeck 及经典 PHT 分组 SAFER K-64。
+  url: https://eprint.iacr.org/2015/612
+  verified: true
+  notes: 均已完成参考实现、官方 KAT 核验与缩减轮攻防基准入库。
+- slug: scis2024-lol-stream-framework
+  standard_id: SCIS 2024 AES-Based 5G/6G Stream Cipher Framework (LOL)
+  organization: Science China Information Sciences / IACR
+  title: LOL — Beyond SNOW-V AES-Based High-Speed Stream Cipher Framework (LOL-MINI & LOL-DOUBLE)
+  year: 2024
+  status: current
+  algorithms:
+  - LOL
+  scope: 面向 5G/6G 高吞吐加密设计的 AES 轮融合高速流密码框架 LOL（含 LOL-MINI 与 LOL-DOUBLE 双实例）。
+  url: https://eprint.iacr.org/2021/1025
+  verified: true
+  notes: 代表后 SNOW-V 时代软件向量化高速流密码新架构。
