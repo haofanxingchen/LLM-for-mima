@@ -663,7 +663,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_run_autonomous_research_team",
-        "description": "AI Chief Research Director: propose ONLY a research topic and let the AI autonomously run prior-art lookup, dynamically spawn 3-6 specialist researchers (including clean_room verifier), assign tasks, review deliverables, dynamically spawn follow-up specialists if gaps/pivots arise, and synthesize a verified research report.",
+        "description": "AI Chief Research Director: propose ONLY a research topic and let the AI autonomously run prior-art lookup, dynamically spawn 3-6 specialist researchers (including clean_room verifier), assign tasks in parallel DAG waves, review deliverables, dynamically spawn follow-up specialists if gaps/pivots arise, and synthesize a verified research report.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -671,8 +671,34 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 "mode": {"type": "string", "enum": ["auto", "local", "llm"], "default": "auto"},
                 "online_prior_art": {"type": "boolean", "default": True},
                 "max_researchers": {"type": "integer", "default": 5},
+                "parallel": {"type": "boolean", "default": True},
             },
             "required": ["topic"],
+        },
+    },
+    {
+        "name": "symagent_recommend_research_topics",
+        "description": "Autonomously mine the 356-cipher / 691-attack KB to recommend today's highest-value, unexplored, platform-executable cryptanalysis research topics (excluding deprecated/full-broken ciphers).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "family": {"type": "string", "description": "Optional family filter (block, aead, hash, stream, permutation, mode)"},
+                "limit": {"type": "integer", "default": 8},
+            },
+        },
+    },
+    {
+        "name": "symagent_watchlist_check",
+        "description": "Manage or scan SymAgent's automated anti-scoop research watchlist across IACR ePrint, OpenAlex, Crossref, arXiv, and DBLP to alert on new papers not yet in the 1,050-paper KB.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["check", "list", "add", "remove"], "default": "check"},
+                "topic": {"type": "string", "description": "Topic to watch (when action='add')"},
+                "watch_id": {"type": "integer", "description": "Optional watch_id for check or remove"},
+                "online": {"type": "boolean", "default": True},
+                "auto_ingest_drafts": {"type": "boolean", "default": False},
+            },
         },
     },
 ]
@@ -1195,6 +1221,37 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 mode=str(args.get("mode") or "auto"),
                 online_prior_art=bool(args.get("online_prior_art", True)),
                 max_researchers=int(args.get("max_researchers") or 5),
+                parallel=bool(args.get("parallel", True)),
+            )
+
+        if name == "symagent_recommend_research_topics":
+            from . import prior_art
+
+            return prior_art.recommend_research_topics(
+                conn,
+                family=(str(args.get("family") or "").strip() or None),
+                limit=int(args.get("limit") or 8),
+            )
+
+        if name == "symagent_watchlist_check":
+            from . import watchlist as watchlist_lib
+
+            act = str(args.get("action") or "check").strip().lower()
+            if act == "list":
+                items = watchlist_lib.list_watches(conn)
+                return {"ok": True, "count": len(items), "items": items}
+            if act == "add":
+                item = watchlist_lib.add_watch(conn, str(args.get("topic") or ""))
+                return {"ok": True, "item": item}
+            if act == "remove":
+                wid = int(args["watch_id"])
+                return {"ok": watchlist_lib.remove_watch(conn, wid), "watch_id": wid}
+            wid = args.get("watch_id")
+            return watchlist_lib.check_watchlist(
+                conn,
+                watch_id=int(wid) if wid is not None else None,
+                online=bool(args.get("online", True)),
+                auto_ingest_drafts=bool(args.get("auto_ingest_drafts", False)),
             )
 
         raise KeyError(f"unknown MCP tool: {name}")

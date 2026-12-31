@@ -21,49 +21,58 @@
     </div>
   </div>
 
-  <form class="copilot-box" action="{{ url_for('copilot_page') }}" method="get">
+  <form id="hero-launcher-form" class="copilot-box" action="{{ url_for('copilot_page') }}" method="get">
     <input type="hidden" name="autorun" value="1">
     <div class="copilot-input-row">
-      <textarea name="prompt" placeholder="告诉我你想分析什么（例如：帮我全面分析 SPECK32 的差分、线性与进化区分器，并导出 SAT CNF 和 SMT-LIB2 模型）"></textarea>
+      <textarea id="hero-launcher-input" name="prompt" placeholder="输入一个研究主题或分析目标（例如：研究 Ascon-AEAD128 的差分-线性与密钥承诺边界；或：分析 SPECK32 的差分、线性并导出 SAT/SMT 模型）"></textarea>
     </div>
     <div class="copilot-controls">
-      <span class="small muted">💡 无需手写代码或记忆 CLI 参数，支持中英文自然语言直接下达研究任务</span>
-      <div style="display:flex;gap:10px;align-items:center">
-        <a class="btn-secondary" href="{{ url_for('attack_rounds_page') }}">⚔️ 攻击轮数总览</a>
-        <a class="btn-secondary" href="{{ url_for('workbench_page') }}">🎛️ 可视化工作台</a>
-        <a class="btn-secondary" href="{{ url_for('console_page') }}">⌨️ 命令行</a>
-        <button type="submit">🚀 立即自动分析</button>
+      <span class="small muted">💡 一个输入框三种一键自动化：组建 AI 科研团队全权统筹、先查重评估价值，或交给副驾秒级执行</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" id="hero-go-director" class="btn primary" style="background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8">🏛️ 组建 AI 研究团队统筹</button>
+        <button type="button" id="hero-go-gate" class="btn-secondary">🧭 先查重评估值不值得做</button>
+        <button type="submit" class="btn-secondary">🚀 智能副驾立即自动分析</button>
       </div>
     </div>
   </form>
+  <script>
+  (function() {
+    const inp = document.getElementById('hero-launcher-input');
+    const getText = () => (inp && inp.value.trim()) || '研究 NIST 标准 Ascon-AEAD128 的缩减轮条件立方、海绵碰撞与密钥承诺安全边界';
+    const bDir = document.getElementById('hero-go-director');
+    if (bDir) bDir.addEventListener('click', () => {
+      window.location.href = '/director?topic=' + encodeURIComponent(getText()) + '&autorun=1';
+    });
+    const bGate = document.getElementById('hero-go-gate');
+    if (bGate) bGate.addEventListener('click', () => {
+      window.location.href = '/research-gate?goal=' + encodeURIComponent(getText()) + '&autorun=1';
+    });
+  })();
+  </script>
 </section>
 
 <div class="grid cols-3" style="margin-bottom:22px">
+  <a class="mode-card" href="{{ url_for('director_page') }}" style="border-color:rgba(56,189,248,0.45)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>🏛️ AI 自主科研团队（只提主题，全权统筹）</strong>
+      <span class="badge good">旗舰</span>
+    </div>
+    <span class="small muted">AI 首席研究员自主查重、动态组建 3–6 名专业研究员、并行波次求解、Clean-Room 独立核查并一键导出论文 ZIP 包。</span>
+  </a>
+  <a class="mode-card" href="{{ url_for('research_gate_page') }}">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>🧭 AI 选题推荐 · 查重雷达 · 防撞车监控</strong>
+      <span class="badge info">先查再做</span>
+    </div>
+    <span class="small muted">自动挖掘 356 算法 × 691 攻击前沿空白推荐选题，联网 5 源查重判断是否值得做，并持续监控最新论文防撞车。</span>
+  </a>
   <a class="mode-card" href="{{ url_for('copilot_page') }}">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong>✨ 智能副驾（自然语言自动研究）</strong>
-      <span class="badge good">推荐</span>
+      <strong>✨ 智能副驾 &amp; 🎛️ 可视化工作台</strong>
+      <span class="badge">多轮即跑</span>
     </div>
-    <span class="small muted">提一句话目标，AI 自动检索知识库、自主规划步骤、调用求解器并输出可复核报告。</span>
+    <span class="small muted">自然语言多轮续聊、内联 SVG/TikZ 传播图；也可在 <span style="text-decoration:underline">可视化工作台</span> 点选 {{ counts.ciphers }} 算法 / {{ repro_total }} 篇复现，或按 <code>Ctrl+`</code> 唤出终端。</span>
   </a>
-  <a class="mode-card" href="{{ url_for('workbench_page') }}">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong>🎛️ 可视化操作工作台</strong>
-      <span class="badge info">点选即跑</span>
-    </div>
-    <span class="small muted">下拉选择 {{ counts.ciphers }} 个算法 / {{ counts.sbox4_total }} 套 4-bit + {{ counts.sbox8_total }} 套 8-bit S 盒 / {{ repro_total }} 篇论文复现，一键运行 Hull/Rebound/MitM/实测并导出 CNF/SMT2/LP/MZN 模型。</span>
-  </a>
-  <div class="mode-card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong>⌨️ 命令行工作台（Web + 本地 CLI）</strong>
-      <span class="badge">高效专家</span>
-    </div>
-    <span class="small muted">网页内嵌终端与本地 <code>symagent</code> CLI 完全一致，随时按 <code>Ctrl+`</code> 唤出终端。</span>
-    <div style="display:flex;gap:8px;margin-top:4px">
-      <a class="btn-secondary small" href="{{ url_for('console_page') }}" style="padding:4px 10px;font-size:0.8rem">打开全屏终端</a>
-      <button type="button" class="btn-secondary small" onclick="window.symagentOpenTerminal('quickstart')" style="padding:4px 10px;font-size:0.8rem">弹出快捷终端</button>
-    </div>
-  </div>
 </div>
 
 <h2>⚡ 一键开始（点击即自动规划并执行）</h2>

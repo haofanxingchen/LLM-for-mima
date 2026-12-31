@@ -272,21 +272,48 @@ def cmd_search_kb(args: argparse.Namespace) -> int:
 
 
 def cmd_inbox(args: argparse.Namespace) -> int:
+    from . import prior_art
+
     conn = _conn()
-    rows = query(
-        conn,
-        "SELECT slug,title,year,url,notes FROM papers "
-        "WHERE category='inbox' OR status='draft' ORDER BY year DESC, slug LIMIT ?",
-        (args.limit,),
-    )
-    if not rows:
+    action = str(getattr(args, "action", None) or "list").strip().lower()
+    slug = str(getattr(args, "slug", None) or "").strip()
+    if action == "approve":
+        if not slug:
+            print("error: approve requires a draft slug (e.g. symagent inbox approve <slug>)", file=sys.stderr)
+            return 2
+        res = prior_art.approve_inbox_draft(conn, slug)
+        if getattr(args, "json", False):
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        elif res.get("ok"):
+            print(f"✅ 已将草稿 {slug}（{res.get('title')}）转正写入 kb/literature/user.yaml 并入库 SQLite（剩余 {res.get('remaining_drafts')} 条）")
+        else:
+            print(f"❌ 失败：{res.get('error')}", file=sys.stderr)
+        return 0 if res.get("ok") else 1
+    if action == "dismiss":
+        if not slug:
+            print("error: dismiss requires a draft slug (e.g. symagent inbox dismiss <slug>)", file=sys.stderr)
+            return 2
+        res = prior_art.dismiss_inbox_draft(slug)
+        if getattr(args, "json", False):
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        elif res.get("ok"):
+            print(f"🗑 已忽略草稿 {slug}（剩余 {res.get('remaining_drafts')} 条）")
+        else:
+            print(f"❌ 失败：{res.get('error')}", file=sys.stderr)
+        return 0 if res.get("ok") else 1
+
+    drafts = prior_art.list_inbox_drafts(limit=int(args.limit))
+    if getattr(args, "json", False):
+        print(json.dumps({"ok": True, "count": len(drafts), "items": drafts}, ensure_ascii=False, indent=2))
+        return 0
+    if not drafts:
         print("inbox 为空。")
         return 0
-    for r in rows:
-        print(f"- {r['slug']} ({r['year'] or '-'}) {r['title']}")
-        if r["url"]:
-            print(f"  {r['url']}")
-    print(f"\n共 {len(rows)} 条草稿；分类后移到 kb/literature/index.yaml 或 attack-sources.yaml。")
+    for d in drafts:
+        print(f"- {d['slug']} ({d.get('year') or '-'} · {d.get('venue') or 'online'}) {d.get('title')}")
+        if d.get("url"):
+            print(f"  {d['url']}")
+    print(f"\n共 {len(drafts)} 条草稿；使用 `symagent inbox approve <slug>` 一键转正入库，或 `symagent inbox dismiss <slug>` 忽略。")
     return 0
 
 
@@ -3045,6 +3072,7 @@ def _print_copilot_result(res: Dict[str, Any], plan_only: bool) -> None:
 
 def cmd_ask(args: argparse.Namespace) -> int:
     conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
     joined = " ".join(args.prompt or []).strip()
 
     if not joined:
@@ -3103,6 +3131,7 @@ def cmd_quickstart(args: argparse.Namespace) -> int:
     from .agent import tools as agent_tools
 
     conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
     stats = kb.stats(conn)
     llm_info = copilot.llm_status()
     cards_row = query(conn, "SELECT COUNT(*) AS n FROM method_cards")
@@ -3443,8 +3472,11 @@ def build_parser() -> argparse.ArgumentParser:
                    help="只看某个区域，例如 attacks/ciphers/standards；可重复")
     v.set_defaults(func=cmd_validate)
 
-    ib = sub.add_parser("inbox", help="列出待分类的文献草稿")
+    ib = sub.add_parser("inbox", help="📥 管理待审核在线文献草稿箱（list / approve <slug> / dismiss <slug>）")
+    ib.add_argument("action", nargs="?", choices=["list", "approve", "dismiss"], default="list")
+    ib.add_argument("slug", nargs="?", default=None, help="要转正或忽略的草稿 slug")
     ib.add_argument("--limit", type=int, default=50)
+    ib.add_argument("--json", action="store_true")
     ib.set_defaults(func=cmd_inbox)
     sub.add_parser("ciphers", help="列出算法").set_defaults(func=cmd_ciphers)
 
@@ -4551,14 +4583,35 @@ def build_parser() -> argparse.ArgumentParser:
     dir_p = sub.add_parser(
         "director",
         aliases=["auto-team"],
-        help="🏛️ 只需提出一个研究主题：由 AI 首席研究员自主查重、组建研究员团队、分配任务、统筹管理并输出核验研究报告",
+        help="🏛️ 只需提出一个研究主题：由 AI 首席研究员自主查重、组建研究员团队、并行波次执行、统筹管理并支持续研与 ZIP 交付",
     )
-    dir_p.add_argument("topic", nargs="+", help="研究主题（中英文均可）")
+    dir_p.add_argument("topic", nargs="*", help="研究主题（或配合 --continue 传入追问指令）")
     dir_p.add_argument("--mode", choices=["auto", "local", "llm"], default="auto", help="auto=有LLM用大模型统筹/无LLM自动用本地确定性统筹")
     dir_p.add_argument("--offline", action="store_true", help="立项查重阶段不联网（仅本地 KB + 活记忆）")
     dir_p.add_argument("--max-researchers", type=int, default=5, help="初始最多组建研究员人数（3-6）")
+    dir_p.add_argument("--no-parallel", action="store_true", help="禁用并行 DAG 波次（按顺序逐个运行研究员）")
+    dir_p.add_argument("--continue", dest="continue_run_id", type=int, default=None, help="承接历史统筹运行 ID 的黑板成果开展下一轮续研")
+    dir_p.add_argument("--export-zip", default=None, help="完成后自动导出完整科研交付包 ZIP 到指定路径")
     dir_p.add_argument("--json", action="store_true")
     dir_p.set_defaults(func=cmd_director)
+
+    rec_p = sub.add_parser("recommend-topics", help="🎯 AI 自动选题推荐：从 356 算法 × 691 攻击中挖掘今天最值得研究的空白课题")
+    rec_p.add_argument("--family", default=None, help="可选按算法家族过滤（block/aead/hash/stream/permutation/mode）")
+    rec_p.add_argument("--limit", type=int, default=8)
+    rec_p.add_argument("--json", action="store_true")
+    rec_p.set_defaults(func=cmd_recommend_topics)
+
+    wl_p = sub.add_parser("watch", help="🔔 课题防撞车监控列表（add / list / check / remove）")
+    wl_p.add_argument("action", nargs="?", choices=["list", "add", "check", "remove"], default="list")
+    wl_p.add_argument("target", nargs="*", help="add 时为课题文本；remove/check 可传监控 ID")
+    wl_p.add_argument("--cipher", default=None)
+    wl_p.add_argument("--method", default=None)
+    wl_p.add_argument("--since", default="2024-01-01")
+    wl_p.add_argument("--id", dest="watch_id", type=int, default=None)
+    wl_p.add_argument("--offline", action="store_true")
+    wl_p.add_argument("--auto-ingest-drafts", action="store_true")
+    wl_p.add_argument("--json", action="store_true")
+    wl_p.set_defaults(func=cmd_watch)
 
     return p
 
@@ -5400,9 +5453,11 @@ def cmd_library_extract_attacks(args: argparse.Namespace) -> int:
 def cmd_assess_research(args: argparse.Namespace) -> int:
     from . import prior_art
 
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
     goal = " ".join(args.goal).strip()
     res = prior_art.assess_research_value(
-        _conn(),
+        conn,
         goal,
         cipher=args.cipher,
         method=args.method,
@@ -5458,19 +5513,143 @@ def cmd_search_online(args: argparse.Namespace) -> int:
 def cmd_director(args: argparse.Namespace) -> int:
     from . import director
 
-    topic = " ".join(args.topic).strip()
-    res = director.run_autonomous_research(
-        _conn(),
-        topic,
-        mode=str(args.mode),
-        online_prior_art=not bool(args.offline),
-        max_researchers=int(args.max_researchers),
-    )
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    topic = " ".join(args.topic or []).strip()
+    parallel = not bool(getattr(args, "no_parallel", False))
+    cont_id = getattr(args, "continue_run_id", None)
+    if cont_id is not None:
+        if not topic:
+            print("error: --continue requires a follow-up instruction as positional text", file=sys.stderr)
+            return 2
+        res = director.continue_autonomous_research(
+            conn,
+            int(cont_id),
+            topic,
+            mode=str(args.mode),
+            online_prior_art=not bool(args.offline),
+            max_researchers=int(args.max_researchers),
+            parallel=parallel,
+        )
+    else:
+        if not topic:
+            print("error: topic is required (or pass --continue <run_id> <instruction>)", file=sys.stderr)
+            return 2
+        res = director.run_autonomous_research(
+            conn,
+            topic,
+            mode=str(args.mode),
+            online_prior_art=not bool(args.offline),
+            max_researchers=int(args.max_researchers),
+            parallel=parallel,
+        )
+
+    zip_path = getattr(args, "export_zip", None)
+    if zip_path and res.get("id"):
+        zbytes, zmeta = director.export_director_bundle_zip(conn, int(res["id"]))
+        out_p = Path(zip_path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_bytes(zbytes)
+        res["exported_zip"] = {**zmeta, "path": str(out_p)}
+
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
     else:
         print(res.get("final_report_md") or "")
+        if zip_path and res.get("exported_zip"):
+            ez = res["exported_zip"]
+            print(f"\n📦 科研交付包已导出：{ez['path']}（{ez['files_count']} 文件 · {ez['bytes']} bytes · SHA-256={ez['sha256'][:16]}…）")
     return 0 if res.get("ok") else 1
+
+
+def cmd_recommend_topics(args: argparse.Namespace) -> int:
+    from . import prior_art
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    res = prior_art.recommend_research_topics(conn, family=args.family, limit=int(args.limit))
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(f"=== 🎯 AI 自动选题推荐（family={res['family']} · {res['count']} 项高价值空白）===")
+        for idx, rec in enumerate(res["recommendations"], 1):
+            print(
+                f"{idx:2d}. [{rec['opportunity_score']:4.1f}分] {rec['cipher_name']} ({rec['cipher_slug']}) · "
+                f"{rec['recommended_method']} | 边际={rec.get('security_margin_pct')}% | "
+                f"同类KB={rec['same_method_kb_records']} | 工具={rec['tooling_readiness']}\n"
+                f"    理由：{rec['rationale']}\n"
+                f"    一键开研：symagent director \"{rec['suggested_topic']}\""
+            )
+    return 0
+
+
+def cmd_watch(args: argparse.Namespace) -> int:
+    from . import watchlist as watchlist_lib
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    act = str(args.action or "list").strip().lower()
+    raw_target = " ".join(args.target or []).strip()
+
+    if act == "add":
+        if not raw_target:
+            print("error: watch add requires a topic", file=sys.stderr)
+            return 2
+        item = watchlist_lib.add_watch(
+            conn, raw_target, cipher=args.cipher, method=args.method, since=str(args.since)
+        )
+        if args.json:
+            print(json.dumps({"ok": True, "item": item}, ensure_ascii=False, indent=2))
+        else:
+            print(f"🔔 已加入防撞车监控 #{item['id']}: {item['topic']} (cipher={item.get('cipher_slug')}, method={item.get('method')})")
+        return 0
+
+    if act == "remove":
+        wid = args.watch_id or (int(raw_target) if raw_target.isdigit() else None)
+        if wid is None:
+            print("error: watch remove requires --id <n> or positional id", file=sys.stderr)
+            return 2
+        ok = watchlist_lib.remove_watch(conn, wid)
+        if args.json:
+            print(json.dumps({"ok": ok, "watch_id": wid}, ensure_ascii=False, indent=2))
+        else:
+            print(f"{'✅ 已移除' if ok else '❌ 未找到'} 监控 #{wid}")
+        return 0 if ok else 1
+
+    if act == "check":
+        wid = args.watch_id or (int(raw_target) if raw_target.isdigit() else None)
+        res = watchlist_lib.check_watchlist(
+            conn,
+            watch_id=wid,
+            online=not bool(args.offline),
+            auto_ingest_drafts=bool(args.auto_ingest_drafts),
+        )
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+        else:
+            print(
+                f"=== 🔔 课题防撞车巡检完成：检查 {res['checked_count']} 项 · "
+                f"新文献预警 {res['total_new_alerts']} 篇 · 暂存草稿 {res['total_drafts_added']} 篇 ==="
+            )
+            for it in res["items"]:
+                print(f"  #{it['watch_id']} [{it['online_status']}] {it['topic']} -> {it['new_alerts_count']} 篇未收录新文献")
+                for al in it.get("new_alerts") or []:
+                    print(f"     🆕 ({al.get('year') or '-'} · {al.get('source')}) {al.get('title')} {al.get('url') or ''}")
+        return 0
+
+    items = watchlist_lib.list_watches(conn)
+    if args.json:
+        print(json.dumps({"ok": True, "count": len(items), "items": items}, ensure_ascii=False, indent=2))
+    else:
+        if not items:
+            print("防撞车监控列表为空。使用 `symagent watch add \"Ascon differential-linear\"` 添加。")
+            return 0
+        for w in items:
+            print(
+                f"#{w['id']} {w['topic']} | cipher={w.get('cipher_slug') or '-'} method={w.get('method') or '-'} "
+                f"| 上次巡检={w.get('last_checked_at') or '未巡检'} | 新预警={w.get('last_new_count', 0)}"
+            )
+    return 0
 
 
 def main(argv: Optional[list[str]] = None) -> int:

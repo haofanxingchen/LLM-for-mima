@@ -15,7 +15,7 @@ from .. import skills as skills_lib
 from ..agent import sessions as agent_session_lib
 from ..analysis import paper_repro_suite
 from ..analysis.registry import methods
-from ..config import ROOT, load_config
+from ..config import DB_PATH, ROOT, load_config
 from ..db import connect, init_db, jload, query
 from ..research import context as context_lib
 from ..research import pipeline
@@ -2873,8 +2873,9 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/director")
     def director_page():
-        from .. import director
+        from .. import director, prior_art
 
+        conn = get_db()
         presets = [
             {
                 "label": "🛡️ Ascon-AEAD128 差分-线性与密钥承诺",
@@ -2893,11 +2894,14 @@ def create_app(db_path: Path | None = None) -> Flask:
                 "topic": "我想对 PRESENT-80 做 5 轮差分特征搜索并评估是否值得当新攻击发表，请 AI 首席研究员统筹判断并动态调整方向",
             },
         ]
+        recs = prior_art.recommend_research_topics(conn, limit=6).get("recommendations") or []
         return render_template(
             "director.html",
             presets=presets,
+            recommendations=recs,
             default_topic=request.args.get("topic", presets[0]["topic"]),
-            history=director.list_director_runs(get_db(), limit=20),
+            autorun=(request.args.get("autorun", "") in ("1", "true", "yes")),
+            history=director.list_director_runs(conn, limit=20),
         )
 
     @app.route("/api/director/run", methods=["POST"])
@@ -2908,13 +2912,29 @@ def create_app(db_path: Path | None = None) -> Flask:
         topic = str(body.get("topic") or "").strip()
         if not topic:
             return jsonify({"ok": False, "error": "topic is required"}), 400
+        mode = str(body.get("mode") or "auto")
+        online_pa = bool(body.get("online_prior_art", True))
+        max_res = int(body.get("max_researchers") or 5)
+        parallel = bool(body.get("parallel", True))
+        background = bool(body.get("background", False))
         try:
+            if background:
+                res = director.start_director_background(
+                    db_path if db_path is not None else DB_PATH,
+                    topic,
+                    mode=mode,
+                    online_prior_art=online_pa,
+                    max_researchers=max_res,
+                    parallel=parallel,
+                )
+                return jsonify(res)
             res = director.run_autonomous_research(
                 get_db(),
                 topic,
-                mode=str(body.get("mode") or "auto"),
-                online_prior_art=bool(body.get("online_prior_art", True)),
-                max_researchers=int(body.get("max_researchers") or 5),
+                mode=mode,
+                online_prior_art=online_pa,
+                max_researchers=max_res,
+                parallel=parallel,
             )
             return jsonify(res)
         except Exception as exc:
@@ -2929,11 +2949,36 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         body = request.get_json(silent=True) or {}
         topic = str(body.get("topic") or "").strip()
-        if not topic:
-            return jsonify({"ok": False, "error": "topic is required"}), 400
+        parent_run_id = body.get("parent_run_id")
+        followup_instruction = str(body.get("followup_instruction") or "").strip()
+        if not topic and not (parent_run_id and followup_instruction):
+            return jsonify({"ok": False, "error": "topic (or parent_run_id + followup_instruction) is required"}), 400
         mode = str(body.get("mode") or "auto")
-        online_pa = bool(body.get("online_prior_art", True))
-        max_res = int(body.get("max_researchers") or 5)
+        online_pa = bool(body.get("online_prior_art", True if not parent_run_id else False))
+        max_res = int(body.get("max_researchers") or (4 if parent_run_id else 5))
+        parallel = bool(body.get("parallel", True))
+
+        def _invoke(wconn, cb):
+            if parent_run_id and followup_instruction:
+                return director.continue_autonomous_research(
+                    wconn,
+                    int(parent_run_id),
+                    followup_instruction,
+                    mode=mode,
+                    online_prior_art=online_pa,
+                    max_researchers=max_res,
+                    parallel=parallel,
+                    on_event=cb,
+                )
+            return director.run_autonomous_research(
+                wconn,
+                topic,
+                mode=mode,
+                online_prior_art=online_pa,
+                max_researchers=max_res,
+                parallel=parallel,
+                on_event=cb,
+            )
 
         def _generate():
             sconn = init_db(db_path) if db_path is not None else init_db()
@@ -2946,10 +2991,7 @@ def create_app(db_path: Path | None = None) -> Flask:
                     def _worker() -> None:
                         wconn = init_db(Path(db_file))
                         try:
-                            director.run_autonomous_research(
-                                wconn, topic, mode=mode, online_prior_art=online_pa,
-                                max_researchers=max_res, on_event=ev_q.put,
-                            )
+                            _invoke(wconn, ev_q.put)
                         except Exception as exc:
                             ev_q.put({"type": "error", "error": str(exc)})
                         finally:
@@ -2966,10 +3008,7 @@ def create_app(db_path: Path | None = None) -> Flask:
                     th.join(timeout=5.0)
                 else:
                     events: list = []
-                    director.run_autonomous_research(
-                        sconn, topic, mode=mode, online_prior_art=online_pa,
-                        max_researchers=max_res, on_event=events.append,
-                    )
+                    _invoke(sconn, events.append)
                     for ev in events:
                         yield f"data: {json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
             except Exception as exc:
@@ -2999,9 +3038,68 @@ def create_app(db_path: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "director run not found"}), 404
         return jsonify(item)
 
+    @app.route("/api/director/runs/<int:run_id>/stop", methods=["POST"])
+    def api_director_run_stop(run_id: int):
+        from .. import director
+
+        res = director.stop_director_run(get_db(), run_id)
+        return jsonify(res), (200 if res.get("ok") else 404)
+
+    @app.route("/api/director/runs/<int:run_id>/continue", methods=["POST"])
+    def api_director_run_continue(run_id: int):
+        from .. import director
+
+        body = request.get_json(silent=True) or {}
+        instr = str(body.get("followup_instruction") or body.get("instruction") or "").strip()
+        if not instr:
+            return jsonify({"ok": False, "error": "followup_instruction is required"}), 400
+        try:
+            res = director.continue_autonomous_research(
+                get_db(),
+                run_id,
+                instr,
+                mode=str(body.get("mode") or "") or None,
+                online_prior_art=bool(body.get("online_prior_art", False)),
+                max_researchers=int(body.get("max_researchers") or 4),
+                parallel=bool(body.get("parallel", True)),
+            )
+            return jsonify(res)
+        except KeyError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/director/runs/<int:run_id>/report.md")
+    def api_director_run_report_md(run_id: int):
+        from .. import director
+
+        item = director.get_director_run(get_db(), run_id)
+        if not item:
+            return jsonify({"ok": False, "error": "director run not found"}), 404
+        md = str(item.get("final_report_md") or "")
+        return Response(
+            md,
+            mimetype="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="symagent-director-{run_id}.md"'},
+        )
+
+    @app.route("/api/director/runs/<int:run_id>/bundle.zip")
+    def api_director_run_bundle_zip(run_id: int):
+        from .. import director
+
+        try:
+            zbytes, _meta = director.export_director_bundle_zip(get_db(), run_id)
+        except KeyError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        return Response(
+            zbytes,
+            mimetype="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="symagent-director-{run_id}-bundle.zip"'},
+        )
+
     @app.route("/research-gate")
     def research_gate_page():
-        from .. import prior_art
+        from .. import prior_art, watchlist as watchlist_lib
 
         conn = get_db()
         presets = [
@@ -3034,12 +3132,97 @@ def create_app(db_path: Path | None = None) -> Flask:
                 "rounds": "",
             },
         ]
+        recs = prior_art.recommend_research_topics(conn, limit=6).get("recommendations") or []
         return render_template(
             "research_gate.html",
             presets=presets,
+            recommendations=recs,
+            watches=watchlist_lib.list_watches(conn, limit=30),
+            inbox_drafts=prior_art.list_inbox_drafts(limit=30),
             default_goal=request.args.get("goal", presets[0]["goal"]),
+            autorun=(request.args.get("autorun", "") in ("1", "true", "yes")),
             history=prior_art.list_recent_checks(conn, limit=15),
         )
+
+    @app.route("/api/research-gate/recommendations")
+    def api_research_gate_recommendations():
+        from .. import prior_art
+
+        family = (request.args.get("family") or "").strip() or None
+        limit = max(1, min(20, int(request.args.get("limit", "8") or 8)))
+        return jsonify(prior_art.recommend_research_topics(get_db(), family=family, limit=limit))
+
+    @app.route("/api/watchlist", methods=["GET", "POST"])
+    def api_watchlist():
+        from .. import watchlist as watchlist_lib
+
+        conn = get_db()
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            topic = str(body.get("topic") or "").strip()
+            if not topic:
+                return jsonify({"ok": False, "error": "topic is required"}), 400
+            try:
+                item = watchlist_lib.add_watch(
+                    conn,
+                    topic,
+                    cipher=(str(body.get("cipher") or "").strip() or None),
+                    method=(str(body.get("method") or "").strip() or None),
+                    since=str(body.get("since") or "2024-01-01"),
+                )
+                return jsonify({"ok": True, "item": item})
+            except Exception as exc:
+                return jsonify({"ok": False, "error": str(exc)}), 400
+        limit = max(1, min(100, int(request.args.get("limit", "50") or 50)))
+        items = watchlist_lib.list_watches(conn, limit=limit)
+        return jsonify({"ok": True, "count": len(items), "items": items})
+
+    @app.route("/api/watchlist/<int:watch_id>", methods=["DELETE"])
+    @app.route("/api/watchlist/<int:watch_id>/delete", methods=["POST"])
+    def api_watchlist_delete(watch_id: int):
+        from .. import watchlist as watchlist_lib
+
+        ok = watchlist_lib.remove_watch(get_db(), watch_id)
+        return jsonify({"ok": ok, "watch_id": watch_id}), (200 if ok else 404)
+
+    @app.route("/api/watchlist/check", methods=["POST"])
+    def api_watchlist_check():
+        from .. import watchlist as watchlist_lib
+
+        body = request.get_json(silent=True) or {}
+        wid = body.get("watch_id")
+        res = watchlist_lib.check_watchlist(
+            get_db(),
+            watch_id=int(wid) if wid not in (None, "") else None,
+            online=bool(body.get("online", True)),
+            auto_ingest_drafts=bool(body.get("auto_ingest_drafts", False)),
+        )
+        return jsonify(res)
+
+    @app.route("/api/literature/inbox")
+    def api_literature_inbox():
+        from .. import prior_art
+
+        limit = max(1, min(100, int(request.args.get("limit", "50") or 50)))
+        items = prior_art.list_inbox_drafts(limit=limit)
+        return jsonify({"ok": True, "count": len(items), "items": items})
+
+    @app.route("/api/literature/inbox/action", methods=["POST"])
+    def api_literature_inbox_action():
+        from .. import prior_art
+
+        body = request.get_json(silent=True) or {}
+        action = str(body.get("action") or "").strip().lower()
+        slug = str(body.get("slug") or "").strip()
+        if not slug:
+            return jsonify({"ok": False, "error": "slug is required"}), 400
+        if action == "approve":
+            res = prior_art.approve_inbox_draft(get_db(), slug)
+            return jsonify(res), (200 if res.get("ok") else 404)
+        if action == "dismiss":
+            res = prior_art.dismiss_inbox_draft(slug)
+            return jsonify(res), (200 if res.get("ok") else 404)
+        return jsonify({"ok": False, "error": "action must be 'approve' or 'dismiss'"}), 400
 
     @app.route("/api/research-gate/assess", methods=["POST"])
     def api_research_gate_assess():
@@ -3129,12 +3312,21 @@ def run_server(
     import threading
     import webbrowser
 
+    # Zero-config auto-bootstrap: if SQLite KB is empty on first launch, ingest automatically
+    _boot_conn = init_db()
+    try:
+        kb.ensure_kb_initialized(_boot_conn, verbose=True)
+    finally:
+        _boot_conn.close()
+
     app = create_app()
     url = f"http://{host}:{port}"
     print(f"SymAgent Web 工作台已启动: {url}")
-    print(f"  ✨ 智能副驾:       {url}/copilot")
-    print(f"  🎛️ 可视化工作台:   {url}/workbench")
-    print(f"  ⌨️ 网页命令行:     {url}/console")
+    print(f"  🏛️ AI 科研团队统筹: {url}/director")
+    print(f"  🧭 查重推荐与监控:  {url}/research-gate")
+    print(f"  ✨ 智能副驾:        {url}/copilot")
+    print(f"  🎛️ 可视化工作台:    {url}/workbench")
+    print(f"  ⌨️ 网页命令行:      {url}/console")
     print("  （按 Ctrl+C 停止服务）")
     if open_browser:
         t = threading.Timer(0.9, lambda: webbrowser.open(url))

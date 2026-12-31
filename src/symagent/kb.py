@@ -1169,3 +1169,20 @@ def stats(conn: sqlite3.Connection) -> Dict[str, int]:
         conn.execute("SELECT COUNT(*) AS n FROM test_vectors WHERE verified=1").fetchone()["n"]
     )
     return out
+
+
+def ensure_kb_initialized(conn: sqlite3.Connection, *, verbose: bool = False) -> bool:
+    """Zero-friction auto-bootstrap: if the SQLite KB has 0 ciphers, run ``ingest_all`` once.
+
+    Returns ``True`` if auto-ingestion ran, ``False`` if the DB was already populated.
+    """
+    try:
+        row = conn.execute("SELECT COUNT(*) AS n FROM ciphers").fetchone()
+        if row and int(row["n"]) > 0:
+            return False
+    except Exception:
+        return False
+    if verbose:
+        print("[SymAgent] 检测到首次运行（空知识库），正在自动初始化 356 算法 / 1,050 文献 / 691 攻击基准…", flush=True)
+    ingest_all(conn)
+    return True

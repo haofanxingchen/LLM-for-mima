@@ -35,11 +35,16 @@ Chief Research Director autonomously manages the entire research organization:
 
 from __future__ import annotations
 
+import concurrent.futures
 import datetime as dt
+import hashlib
+import io
 import json
 import re
 import sqlite3
+import threading
 import time
+import zipfile
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -48,7 +53,11 @@ from .agent import loop as loop_lib
 from .agent import tools as tools_lib
 from .agent.llm import LLMClient, LLMError, chat_json_safe, create_llm_client
 from .config import DATA_DIR, load_config
-from .db import jdump, jload, query, query_one, utcnow
+from .db import init_db, jdump, jload, query, query_one, utcnow
+
+_DIR_LOCK = threading.Lock()
+_STOP_EVENTS: Dict[int, threading.Event] = {}
+_ACTIVE_THREADS: Dict[int, threading.Thread] = {}
 
 # ---------------------------------------------------------------------------
 # Constants & Director LLM Prompts
@@ -195,7 +204,31 @@ def get_director_run(conn: sqlite3.Connection, ident: Any) -> Optional[Dict[str,
     item["roster"] = jload(item.pop("roster_json", None), []) or []
     item["decisions"] = jload(item.pop("decisions_json", None), []) or []
     item["blackboard"] = jload(item.pop("blackboard_json", None), []) or []
+    item["diagrams"] = list((item.get("charter") or {}).get("_diagrams") or [])
+    with _DIR_LOCK:
+        th = _ACTIVE_THREADS.get(int(item["id"]))
+        item["is_running_thread"] = bool(th and th.is_alive())
     return item
+
+
+def stop_director_run(conn: sqlite3.Connection, run_id: int) -> Dict[str, Any]:
+    """Signal a running AI Research Director session to stop gracefully after current step."""
+    ensure_tables(conn)
+    with _DIR_LOCK:
+        ev = _STOP_EVENTS.get(int(run_id))
+        if ev is not None:
+            ev.set()
+    row = get_director_run(conn, int(run_id))
+    if not row:
+        raise KeyError(f"director run not found: {run_id}")
+    if row["status"] == "running" and not row.get("is_running_thread"):
+        conn.execute(
+            "UPDATE director_runs SET status='stopped', updated_at=?, finished_at=? WHERE id=?",
+            (utcnow(), utcnow(), int(run_id)),
+        )
+        conn.commit()
+        row = get_director_run(conn, int(run_id)) or row
+    return {"ok": True, "run_id": int(run_id), "status": row["status"], "signaled": ev is not None}
 
 
 def _save_run(
@@ -355,7 +388,7 @@ def _build_local_research_plan(
             "model_tier": "fast",
             "assigned_task": "对标经典轻量级/标准原语（PRESENT / GIFT），量化设计方案的差分均匀度、非线性度与外围密钥恢复安全边际。",
             "deliverable": "对标原语实测数据与安全边际对照结论",
-            "depends_on": ["res_2"],
+            "depends_on": ["res_1"],
             "tool_plan": [
                 {"tool": "analyze_sbox", "arguments": {"cipher": "present"}},
                 {"tool": "joint_key_recovery", "arguments": {"cipher": "present", "attack_mode": "differential", "total_rounds": 5, "r_in": 1, "r_out": 1, "include_diagrams": True}},
@@ -390,7 +423,7 @@ def _build_local_research_plan(
             "model_tier": "fast",
             "assigned_task": f"运行海绵/ZK 密码分析实验室与后量子资源评估，补充 `{zk_c}` 在经典与量子模型下的综合抗性分析。",
             "deliverable": "海绵/ZK 实验室验证结果与后量子资源表",
-            "depends_on": ["res_2"],
+            "depends_on": ["res_1"],
             "tool_plan": [
                 {"tool": "run_advanced_primitive", "arguments": {"primitive": "sponge_zk_cryptanalysis_lab", "cipher": zk_c, "params": {"mode": "all"}}},
             ],
@@ -431,7 +464,7 @@ def _build_local_research_plan(
             "model_tier": "fast",
             "assigned_task": "运行互补的物理/量子安全组合对照实验，验证经典边际与物理/量子实现安全性的差距。",
             "deliverable": "多原语物理/量子对照实测指标",
-            "depends_on": ["res_2"],
+            "depends_on": ["res_1"],
             "tool_plan": [
                 {
                     "tool": "run_advanced_primitive",
@@ -480,7 +513,7 @@ def _build_local_research_plan(
             "model_tier": "fast",
             "assigned_task": f"在 `{ae_c}` 真实参考实现上执行缩减轮统计/立方/模式攻防实验并收集可复核数值。",
             "deliverable": "实测区分器/攻防验证收据与边界参数",
-            "depends_on": ["res_2"],
+            "depends_on": ["res_1"],
             "tool_plan": exp3_tools,
             "status": "spawned",
             "dynamically_spawned": False,
@@ -553,7 +586,7 @@ def _build_local_research_plan(
             "model_tier": "fast",
             "assigned_task": f"基于建模研究员的区分器线索，对 `{target_c.upper()}` 执行前后加轮密钥恢复缝合、数据/时间/存储复杂度核算与论文级 SVG/TikZ 传播图绘制。",
             "deliverable": "密钥恢复复杂度表、硬边界守卫结果与 SVG/LaTeX TikZ 传播图",
-            "depends_on": ["res_2"],
+            "depends_on": ["res_1"],
             "tool_plan": exp_tools,
             "status": "spawned",
             "dynamically_spawned": False,
@@ -1008,14 +1041,16 @@ def run_autonomous_research(
     mode: str = "auto",
     online_prior_art: bool = True,
     max_researchers: int = 5,
+    parallel: bool = True,
     max_tool_rounds_per_researcher: int = 6,
     max_seconds_per_researcher: float = 120.0,
     workspace: Optional[Path] = None,
+    parent_context: Optional[Dict[str, Any]] = None,
     on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> Dict[str, Any]:
     """Give ONLY a research topic; the AI Chief Director autonomously checks prior art,
-    spawns specialist researchers, assigns tasks, reviews deliverables, spawns follow-up
-    specialists if needed, and synthesizes a verified final research report."""
+    spawns specialist researchers, assigns tasks in parallel DAG waves, reviews deliverables,
+    spawns follow-up specialists if needed, and synthesizes a verified final research report."""
     t0 = time.perf_counter()
     ensure_tables(conn)
     clean_topic = (topic or "").strip()
@@ -1047,6 +1082,10 @@ def run_autonomous_research(
     conn.commit()
     run_id = int(cur.lastrowid)
 
+    stop_ev = threading.Event()
+    with _DIR_LOCK:
+        _STOP_EVENTS[run_id] = stop_ev
+
     _emit({
         "type": "director_started",
         "run_id": run_id,
@@ -1054,6 +1093,8 @@ def run_autonomous_research(
         "topic": clean_topic,
         "mode": req_mode,
         "use_llm": use_llm,
+        "parallel": bool(parallel),
+        "parent_run_id": (parent_context or {}).get("parent_run_id"),
     })
 
     # Phase 0: Autonomous Prior-Art & Feasibility Gate
@@ -1091,8 +1132,12 @@ def run_autonomous_research(
     else:
         charter, roster = _build_local_research_plan(conn, clean_topic, prior_gate, max_researchers=max_researchers)
 
+    if parent_context:
+        charter["parent_run_id"] = parent_context.get("parent_run_id")
+        charter["followup_instruction"] = parent_context.get("followup_instruction")
+
     decisions: List[Dict[str, Any]] = []
-    blackboard: List[Dict[str, Any]] = []
+    blackboard: List[Dict[str, Any]] = list((parent_context or {}).get("seed_blackboard") or [])
     diagrams_all: List[Dict[str, str]] = []
 
     _save_run(
@@ -1118,40 +1163,30 @@ def run_autonomous_research(
         ],
     })
 
-    # Phase 2: Autonomous Execution + Mid-Flight Director Review + Dynamic Specialist Spawning
+    # Phase 2: Dependency-Aware Parallel DAG Wave Execution + Director Review + Dynamic Specialist Spawning
     ws = workspace or (director_root() / slug / "workspace")
     ws.mkdir(parents=True, exist_ok=True)
     specialists_spawned = 0
-    idx = 0
-    while idx < len(roster):
-        res_obj = roster[idx]
-        idx += 1
-        res_obj["status"] = "working"
-        _emit({
-            "type": "researcher_assigned",
-            "run_id": run_id,
-            "researcher_id": res_obj["id"],
-            "name": res_obj["name"],
-            "specialty": res_obj["specialty"],
-            "base_role": res_obj["base_role"],
-            "isolation": res_obj["isolation"],
-            "assigned_task": res_obj["assigned_task"],
-            "step_index": idx,
-            "total_researchers": len(roster),
-        })
+    parallel_waves_run = 0
+    stopped_early = False
 
+    db_row = conn.execute("PRAGMA database_list").fetchone()
+    db_file = str(db_row[2] if db_row and len(db_row) >= 3 else "")
+    can_parallel_db = bool(parallel and db_file and db_file != ":memory:")
+
+    def _run_one_researcher(res_obj: Dict[str, Any], use_own_conn: bool) -> Dict[str, Any]:
+        rconn = init_db(Path(db_file)) if use_own_conn else conn
         try:
             if use_llm:
-                outcome = _execute_researcher_llm(
-                    conn, clean_topic, charter, prior_gate, res_obj, blackboard, llm_cfg,
+                return _execute_researcher_llm(
+                    rconn, clean_topic, charter, prior_gate, res_obj, list(blackboard), llm_cfg,
                     max_tool_rounds=max_tool_rounds_per_researcher,
                     max_seconds=max_seconds_per_researcher,
                     on_event=_emit,
                 )
-            else:
-                outcome = _execute_researcher_local(conn, res_obj, ws, _emit)
+            return _execute_researcher_local(rconn, res_obj, ws, _emit)
         except Exception as exc:
-            outcome = {
+            return {
                 "status": "error",
                 "model": "error",
                 "session_id": None,
@@ -1160,97 +1195,178 @@ def run_autonomous_research(
                 "diagrams": [],
                 "elapsed_seconds": 0.0,
             }
+        finally:
+            if use_own_conn:
+                rconn.close()
 
-        res_obj["status"] = outcome["status"]
-        res_obj["model"] = outcome.get("model")
-        res_obj["session_id"] = outcome.get("session_id")
-        res_obj["elapsed_seconds"] = outcome.get("elapsed_seconds")
-        res_obj["tool_outputs"] = outcome.get("tool_outputs") or []
-        res_obj["summary"] = outcome.get("summary") or ""
-        if outcome.get("diagrams"):
-            diagrams_all.extend(outcome["diagrams"])
+    completed_ids: set[str] = set()
+    step_counter = 0
 
-        bb_entry = {
-            "researcher_id": res_obj["id"],
-            "researcher_name": res_obj["name"],
-            "base_role": res_obj["base_role"],
-            "isolation": res_obj["isolation"],
-            "status": outcome["status"],
-            "summary": outcome.get("summary") or "",
-            "elapsed_seconds": outcome.get("elapsed_seconds"),
-            "timestamp": utcnow(),
-        }
-        blackboard.append(bb_entry)
-        _emit({
-            "type": "researcher_completed",
-            "run_id": run_id,
-            "researcher_id": res_obj["id"],
-            "name": res_obj["name"],
-            "status": outcome["status"],
-            "elapsed_seconds": outcome.get("elapsed_seconds"),
-            "summary_preview": str(outcome.get("summary") or "")[:450],
-            "has_diagrams": bool(outcome.get("diagrams")),
-        })
+    try:
+        while True:
+            if stop_ev.is_set():
+                stopped_early = True
+                break
+            pending = [r for r in roster if r.get("status") == "spawned"]
+            if not pending:
+                break
+            roster_ids = {r["id"] for r in roster}
+            ready = [
+                r for r in pending
+                if all((dep not in roster_ids) or (dep in completed_ids) for dep in (r.get("depends_on") or []))
+            ]
+            if not ready:
+                ready = [pending[0]]
 
-        # Director mid-flight review gate
-        rev = _director_review_step(
-            conn, clean_topic, prior_gate, res_obj, outcome, roster,
-            use_llm=use_llm, llm_cfg=llm_cfg,
-            specialists_spawned=specialists_spawned, max_specialists=1,
-        )
-        decision_rec = {
-            "after_researcher": res_obj["name"],
-            "after_researcher_id": res_obj["id"],
-            "decision": str(rev.get("decision") or "ACCEPT"),
-            "rationale": str(rev.get("rationale") or ""),
-            "timestamp": utcnow(),
-        }
-        decisions.append(decision_rec)
-        _emit({"type": "director_review", "run_id": run_id, **decision_rec})
+            wave = ready[:3] if (can_parallel_db and len(ready) >= 2) else [ready[0]]
+            if len(wave) >= 2:
+                parallel_waves_run += 1
+                _emit({
+                    "type": "parallel_wave_started",
+                    "run_id": run_id,
+                    "wave_index": parallel_waves_run,
+                    "researchers": [{"id": r["id"], "name": r["name"]} for r in wave],
+                })
 
-        if rev.get("decision") == "SPAWN_SPECIALIST" and isinstance(rev.get("specialist"), dict) and specialists_spawned < 1:
-            sp = rev["specialist"]
-            specialists_spawned += 1
-            brole = _sanitize_base_role(sp.get("base_role") or "critic")
-            iso = str(sp.get("isolation") or "standard").lower()
-            new_r = {
-                "id": f"res_sp_{specialists_spawned}",
-                "name": str(sp.get("name") or f"动态增派专家 #{specialists_spawned}"),
-                "specialty": str(sp.get("specialty") or "针对阶段缺口补充专项分析"),
-                "base_role": brole,
-                "isolation": iso if iso in ("standard", "clean_room") else "standard",
-                "model_tier": roles.route_role_model(brole, llm_cfg)["tier"],
-                "assigned_task": str(sp.get("assigned_task") or "补充验证阶段关键缺口"),
-                "deliverable": str(sp.get("deliverable") or "补充验证证据"),
-                "depends_on": [res_obj["id"]],
-                "tool_plan": list(sp.get("tool_plan") or [{"tool": "get_capabilities", "arguments": {}}]),
-                "status": "spawned",
-                "dynamically_spawned": True,
-            }
-            # Insert specialist BEFORE final verifier if verifier hasn't run yet, else append
-            insert_pos = len(roster)
-            for k in range(idx, len(roster)):
-                if roster[k].get("isolation") == "clean_room":
-                    insert_pos = k
+            for res_obj in wave:
+                step_counter += 1
+                res_obj["status"] = "working"
+                _emit({
+                    "type": "researcher_assigned",
+                    "run_id": run_id,
+                    "researcher_id": res_obj["id"],
+                    "name": res_obj["name"],
+                    "specialty": res_obj["specialty"],
+                    "base_role": res_obj["base_role"],
+                    "isolation": res_obj["isolation"],
+                    "assigned_task": res_obj["assigned_task"],
+                    "step_index": step_counter,
+                    "total_researchers": len(roster),
+                    "parallel_wave": len(wave) >= 2,
+                })
+
+            wave_outcomes: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
+            if len(wave) >= 2 and can_parallel_db:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=len(wave)) as pool:
+                    futs = {pool.submit(_run_one_researcher, r, True): r for r in wave}
+                    for fut in concurrent.futures.as_completed(futs):
+                        r_item = futs[fut]
+                        try:
+                            out = fut.result()
+                        except Exception as exc:
+                            out = {
+                                "status": "error", "model": "error", "session_id": None,
+                                "summary": f"并行执行异常：{type(exc).__name__}: {exc}",
+                                "tool_outputs": [], "diagrams": [], "elapsed_seconds": 0.0,
+                            }
+                        wave_outcomes.append((r_item, out))
+                order_map = {r["id"]: i for i, r in enumerate(wave)}
+                wave_outcomes.sort(key=lambda pair: order_map.get(pair[0]["id"], 0))
+            else:
+                r_item = wave[0]
+                wave_outcomes.append((r_item, _run_one_researcher(r_item, False)))
+
+            for res_obj, outcome in wave_outcomes:
+                res_obj["status"] = outcome["status"]
+                res_obj["model"] = outcome.get("model")
+                res_obj["session_id"] = outcome.get("session_id")
+                res_obj["elapsed_seconds"] = outcome.get("elapsed_seconds")
+                res_obj["tool_outputs"] = outcome.get("tool_outputs") or []
+                res_obj["summary"] = outcome.get("summary") or ""
+                completed_ids.add(res_obj["id"])
+                if outcome.get("diagrams"):
+                    diagrams_all.extend(outcome["diagrams"])
+
+                bb_entry = {
+                    "researcher_id": res_obj["id"],
+                    "researcher_name": res_obj["name"],
+                    "base_role": res_obj["base_role"],
+                    "isolation": res_obj["isolation"],
+                    "status": outcome["status"],
+                    "summary": outcome.get("summary") or "",
+                    "elapsed_seconds": outcome.get("elapsed_seconds"),
+                    "timestamp": utcnow(),
+                }
+                blackboard.append(bb_entry)
+                _emit({
+                    "type": "researcher_completed",
+                    "run_id": run_id,
+                    "researcher_id": res_obj["id"],
+                    "name": res_obj["name"],
+                    "status": outcome["status"],
+                    "elapsed_seconds": outcome.get("elapsed_seconds"),
+                    "summary_preview": str(outcome.get("summary") or "")[:450],
+                    "has_diagrams": bool(outcome.get("diagrams")),
+                })
+
+                if stop_ev.is_set():
+                    stopped_early = True
                     break
-            roster.insert(insert_pos, new_r)
-            _emit({"type": "specialist_spawned", "run_id": run_id, "researcher": new_r})
 
-        _save_run(
-            conn, run_id,
-            status="running", engine_used=engine_used,
-            charter=charter, prior_art_gate=prior_gate,
-            roster=roster, decisions=decisions, blackboard=blackboard,
-        )
+                # Director mid-flight review gate
+                rev = _director_review_step(
+                    conn, clean_topic, prior_gate, res_obj, outcome, roster,
+                    use_llm=use_llm, llm_cfg=llm_cfg,
+                    specialists_spawned=specialists_spawned, max_specialists=1,
+                )
+                decision_rec = {
+                    "after_researcher": res_obj["name"],
+                    "after_researcher_id": res_obj["id"],
+                    "decision": str(rev.get("decision") or "ACCEPT"),
+                    "rationale": str(rev.get("rationale") or ""),
+                    "timestamp": utcnow(),
+                }
+                decisions.append(decision_rec)
+                _emit({"type": "director_review", "run_id": run_id, **decision_rec})
+
+                if rev.get("decision") == "SPAWN_SPECIALIST" and isinstance(rev.get("specialist"), dict) and specialists_spawned < 1:
+                    sp = rev["specialist"]
+                    specialists_spawned += 1
+                    brole = _sanitize_base_role(sp.get("base_role") or "critic")
+                    iso = str(sp.get("isolation") or "standard").lower()
+                    new_r = {
+                        "id": f"res_sp_{specialists_spawned}",
+                        "name": str(sp.get("name") or f"动态增派专家 #{specialists_spawned}"),
+                        "specialty": str(sp.get("specialty") or "针对阶段缺口补充专项分析"),
+                        "base_role": brole,
+                        "isolation": iso if iso in ("standard", "clean_room") else "standard",
+                        "model_tier": roles.route_role_model(brole, llm_cfg)["tier"],
+                        "assigned_task": str(sp.get("assigned_task") or "补充验证阶段关键缺口"),
+                        "deliverable": str(sp.get("deliverable") or "补充验证证据"),
+                        "depends_on": [res_obj["id"]],
+                        "tool_plan": list(sp.get("tool_plan") or [{"tool": "get_capabilities", "arguments": {}}]),
+                        "status": "spawned",
+                        "dynamically_spawned": True,
+                    }
+                    insert_pos = len(roster)
+                    for k, existing_r in enumerate(roster):
+                        if existing_r.get("status") == "spawned" and existing_r.get("isolation") == "clean_room":
+                            insert_pos = k
+                            existing_r.setdefault("depends_on", []).append(new_r["id"])
+                            break
+                    roster.insert(insert_pos, new_r)
+                    _emit({"type": "specialist_spawned", "run_id": run_id, "researcher": new_r})
+
+            charter["_diagrams"] = diagrams_all
+            charter["parallel_waves_run"] = parallel_waves_run
+            _save_run(
+                conn, run_id,
+                status="running", engine_used=engine_used,
+                charter=charter, prior_art_gate=prior_gate,
+                roster=roster, decisions=decisions, blackboard=blackboard,
+            )
+    finally:
+        with _DIR_LOCK:
+            _STOP_EVENTS.pop(run_id, None)
 
     # Phase 3: Executive Research Report Synthesis
     final_md = _render_executive_report(clean_topic, charter, prior_gate, roster, decisions, blackboard, engine_used)
-    if use_llm:
+    if use_llm and not stopped_early:
         try:
             client, used_m = create_llm_client(LLMClient, llm_cfg, tier="reasoning", timeout=60)
             synth_ctx = {
                 "topic": clean_topic,
-                "charter": charter,
+                "charter": {k: v for k, v in charter.items() if k != "_diagrams"},
                 "prior_art_verdict": prior_gate.get("verdict"),
                 "prior_art_score": prior_gate.get("overall_score"),
                 "decisions": decisions,
@@ -1275,9 +1391,14 @@ def run_autonomous_research(
             pass
 
     elapsed = round(time.perf_counter() - t0, 3)
-    all_completed = all(r.get("status") == "completed" for r in roster)
-    final_status = "completed" if all_completed else "partial"
+    if stopped_early:
+        final_status = "stopped"
+    else:
+        all_completed = all(r.get("status") == "completed" for r in roster)
+        final_status = "completed" if all_completed else "partial"
 
+    charter["_diagrams"] = diagrams_all
+    charter["parallel_waves_run"] = parallel_waves_run
     _save_run(
         conn, run_id,
         status=final_status, engine_used=engine_used,
@@ -1297,7 +1418,7 @@ def run_autonomous_research(
             kind="decision",
             title=f"AI 首席研究员自主建组研究：{clean_topic[:70]}",
             summary=(
-                f"模式={engine_used}，组建 {len(roster)} 名研究员（动态增派 {specialists_spawned} 名），"
+                f"模式={engine_used}，组建 {len(roster)} 名研究员（动态增派 {specialists_spawned} 名，并行波次 {parallel_waves_run}），"
                 f"立项查重结论={prior_gate.get('verdict')} ({prior_gate.get('overall_score')}/100)，状态={final_status}"
             ),
             cipher_slug=c0,
@@ -1314,7 +1435,8 @@ def run_autonomous_research(
         "mode": req_mode,
         "engine_used": engine_used,
         "status": final_status,
-        "charter": charter,
+        "parallel_waves_run": parallel_waves_run,
+        "charter": {k: v for k, v in charter.items() if k != "_diagrams"},
         "prior_art_gate": prior_gate,
         "roster": roster,
         "decisions": decisions,
@@ -1325,13 +1447,189 @@ def run_autonomous_research(
         "verified": final_status == "completed",
     }
     _emit({
-        "type": "director_completed",
+        "type": "director_stopped" if stopped_early else "director_completed",
         "run_id": run_id,
         "slug": slug,
         "status": final_status,
         "researcher_count": len(roster),
         "specialists_spawned": specialists_spawned,
+        "parallel_waves_run": parallel_waves_run,
         "elapsed_seconds": elapsed,
         "result": result,
     })
     return result
+
+
+def continue_autonomous_research(
+    conn: sqlite3.Connection,
+    parent_run_id: int,
+    followup_instruction: str,
+    *,
+    mode: Optional[str] = None,
+    online_prior_art: bool = False,
+    max_researchers: int = 4,
+    parallel: bool = True,
+    workspace: Optional[Path] = None,
+    on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
+) -> Dict[str, Any]:
+    """Continue an existing Director run with a Round-2 follow-up instruction, carrying forward
+    the parent run's verified blackboard findings so researchers build directly on Round 1."""
+    parent = get_director_run(conn, int(parent_run_id))
+    if not parent:
+        raise KeyError(f"parent director run not found: {parent_run_id}")
+    instr = (followup_instruction or "").strip()
+    if not instr:
+        raise ValueError("followup_instruction is required")
+    combined_topic = f"【续研 #{parent['id']}】{instr}（承接前序主题：{parent['topic'][:60]}）"
+    seed_bb = [
+        {
+            "researcher_id": f"prev_{b.get('researcher_id', i)}",
+            "researcher_name": f"[前轮 #{parent['id']}] {b.get('researcher_name')}",
+            "base_role": b.get("base_role", "scout"),
+            "isolation": "standard",
+            "status": b.get("status", "completed"),
+            "summary": str(b.get("summary") or "")[:900],
+            "elapsed_seconds": b.get("elapsed_seconds"),
+            "timestamp": b.get("timestamp"),
+        }
+        for i, b in enumerate((parent.get("blackboard") or [])[-4:], start=1)
+    ]
+    return run_autonomous_research(
+        conn,
+        combined_topic,
+        mode=str(mode or parent.get("mode") or "auto"),
+        online_prior_art=online_prior_art,
+        max_researchers=max_researchers,
+        parallel=parallel,
+        workspace=workspace,
+        parent_context={
+            "parent_run_id": int(parent["id"]),
+            "followup_instruction": instr,
+            "seed_blackboard": seed_bb,
+        },
+        on_event=on_event,
+    )
+
+
+def start_director_background(
+    db_path: Path,
+    topic: str,
+    *,
+    mode: str = "auto",
+    online_prior_art: bool = True,
+    max_researchers: int = 5,
+    parallel: bool = True,
+) -> Dict[str, Any]:
+    """Launch an autonomous AI Research Director run in a background thread and return immediately."""
+    result_holder: Dict[str, Any] = {}
+    started_ev = threading.Event()
+
+    def _on_ev(ev: Dict[str, Any]) -> None:
+        if ev.get("type") == "director_started":
+            result_holder["run_id"] = ev.get("run_id")
+            result_holder["slug"] = ev.get("slug")
+            started_ev.set()
+
+    def _worker() -> None:
+        wconn = init_db(db_path)
+        try:
+            run_autonomous_research(
+                wconn,
+                topic,
+                mode=mode,
+                online_prior_art=online_prior_art,
+                max_researchers=max_researchers,
+                parallel=parallel,
+                on_event=_on_ev,
+            )
+        finally:
+            started_ev.set()
+            wconn.close()
+
+    th = threading.Thread(target=_worker, name="symagent-director-bg", daemon=True)
+    th.start()
+    started_ev.wait(timeout=5.0)
+    rid = result_holder.get("run_id")
+    if rid is not None:
+        with _DIR_LOCK:
+            _ACTIVE_THREADS[int(rid)] = th
+    return {
+        "ok": True,
+        "background": True,
+        "run_id": rid,
+        "slug": result_holder.get("slug"),
+        "topic": topic,
+        "status": "running",
+    }
+
+
+def export_director_bundle_zip(conn: sqlite3.Connection, ident: Any) -> Tuple[bytes, Dict[str, Any]]:
+    """Build a publication-ready reproducible ZIP bundle for one AI Research Director run."""
+    run = get_director_run(conn, ident)
+    if not run:
+        raise KeyError(f"director run not found: {ident}")
+
+    files: Dict[str, bytes] = {}
+    files["report.md"] = str(run.get("final_report_md") or "").encode("utf-8")
+    files["prior_art_gate.json"] = (json.dumps(run.get("prior_art_gate") or {}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    files["team_roster_and_decisions.json"] = (
+        json.dumps(
+            {
+                "id": run["id"],
+                "slug": run["slug"],
+                "topic": run["topic"],
+                "engine_used": run["engine_used"],
+                "status": run["status"],
+                "charter": {k: v for k, v in (run.get("charter") or {}).items() if k != "_diagrams"},
+                "roster": run.get("roster") or [],
+                "decisions": run.get("decisions") or [],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ) + "\n"
+    ).encode("utf-8")
+
+    bb_lines = [f"# Organizational Blackboard — Director Run #{run['id']} ({run['slug']})", ""]
+    for b in run.get("blackboard") or []:
+        bb_lines.append(f"## {b.get('researcher_name')} [{b.get('status')}] ({b.get('isolation')})")
+        bb_lines.append("")
+        bb_lines.append(str(b.get("summary") or ""))
+        bb_lines.append("")
+    files["blackboard.md"] = "\n".join(bb_lines).encode("utf-8")
+
+    for idx, dg in enumerate(run.get("diagrams") or [], start=1):
+        base = re.sub(r"[^a-zA-Z0-9_-]+", "_", f"{idx}_{dg.get('researcher_id', 'res')}_{dg.get('tool', 'fig')}").strip("_")
+        if dg.get("svg"):
+            files[f"diagrams/{base}.svg"] = str(dg["svg"]).encode("utf-8")
+        if dg.get("tikz"):
+            files[f"diagrams/{base}.tex"] = str(dg["tikz"]).encode("utf-8")
+
+    manifest_lines = [
+        f"# SymAgent AI Research Director Bundle — #{run['id']} `{run['slug']}`",
+        "",
+        f"- Topic: {run['topic']}",
+        f"- Engine: `{run['engine_used']}` · Status: `{run['status']}` · Generated: `{run.get('finished_at') or run.get('updated_at')}`",
+        "",
+        "| File | Bytes | SHA-256 |",
+        "| --- | ---: | --- |",
+    ]
+    for fname in sorted(files.keys()):
+        data = files[fname]
+        manifest_lines.append(f"| `{fname}` | {len(data)} | `{hashlib.sha256(data).hexdigest()[:16]}…` |")
+    files["MANIFEST.md"] = ("\n".join(manifest_lines) + "\n").encode("utf-8")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for fname in sorted(files.keys()):
+            zf.writestr(fname, files[fname])
+    zbytes = buf.getvalue()
+    meta = {
+        "ok": True,
+        "run_id": run["id"],
+        "slug": run["slug"],
+        "files_count": len(files),
+        "files": sorted(files.keys()),
+        "bytes": len(zbytes),
+        "sha256": hashlib.sha256(zbytes).hexdigest(),
+    }
+    return zbytes, meta

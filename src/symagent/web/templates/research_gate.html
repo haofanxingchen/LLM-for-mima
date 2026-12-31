@@ -13,12 +13,42 @@
       </p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary small" href="{{ url_for('director_page') }}">🏛️ AI 科研团队</a>
       <a class="btn-secondary small" href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>
       <a class="btn-secondary small" href="{{ url_for('missions_page') }}">🔭 长程探索</a>
       <a class="btn-secondary small" href="{{ url_for('team_page') }}">👥 多角色团队</a>
     </div>
   </div>
 </section>
+
+{% if recommendations %}
+<section class="card">
+  <h2 style="margin-top:0">🎯 AI 智能选题推荐（今天最值得研究什么？——自动挖掘 356 算法 × 691 攻击空白）</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px">
+    {% for rec in recommendations %}
+      <div style="padding:12px;border:1px solid var(--border,#334155);border-left:4px solid #22c55e;border-radius:8px;background:rgba(15,23,42,0.45)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <strong>{{ rec.cipher_name }} · <code>{{ rec.recommended_method }}</code></strong>
+          <span class="badge good">机会分 {{ rec.opportunity_score }}</span>
+        </div>
+        <div class="small muted" style="margin:6px 0">{{ rec.rationale }}</div>
+        <div class="small" style="margin-bottom:8px">
+          安全边际 <strong>{{ rec.security_margin_pct if rec.security_margin_pct is not none else '-' }}%</strong> ·
+          同类 KB 记录 <strong>{{ rec.same_method_kb_records }}</strong> ·
+          工具就绪 <code>{{ rec.tooling_readiness }}</code>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn-secondary small" href="{{ url_for('director_page', topic=rec.suggested_topic, autorun=1) }}">🏛️ 交给 AI 团队研究</a>
+          <button type="button" class="btn-secondary small rec-assess-btn"
+                  data-goal="{{ rec.suggested_topic }}"
+                  data-cipher="{{ rec.cipher_slug }}"
+                  data-method="{{ rec.recommended_method }}">🧭 立即查重</button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 <section class="card">
   <h2 style="margin-top:0">1. 输入研究想法 / 选题目标</h2>
@@ -116,6 +146,76 @@
 </section>
 
 <section class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <h2 style="margin:0">🔔 课题防撞车监控列表（Watchlist · 持续跟踪 5 大在线学术源新论文）</h2>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <label class="small"><input id="wl-auto-draft" type="checkbox" checked> 发现新论文自动暂存草稿箱</label>
+      <button type="button" id="wl-check-all" class="btn-secondary small">🔄 立即巡检全部监控课题</button>
+    </div>
+  </div>
+  <form id="wl-add-form" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+    <input id="wl-topic" type="text" style="flex:1;min-width:240px" placeholder="输入在研课题加入监控，例如：Ascon differential-linear 或 Poseidon2 CICO">
+    <input id="wl-since" type="text" value="2024-01-01" style="width:120px" title="起始日期 YYYY-MM-DD">
+    <button type="submit" class="btn-secondary">➕ 加入监控</button>
+  </form>
+  <div id="wl-msg" class="small muted" style="margin-bottom:8px"></div>
+  <div id="wl-table-wrap" style="overflow:auto">
+    {% if watches %}
+      <table>
+        <thead>
+          <tr><th>#</th><th>监控课题</th><th>解析算法 / 方法</th><th>上次巡检</th><th>新文献预警</th><th>操作</th></tr>
+        </thead>
+        <tbody id="wl-tbody">
+          {% for w in watches %}
+            <tr data-watch-id="{{ w.id }}">
+              <td>#{{ w.id }}</td>
+              <td>{{ w.topic }}</td>
+              <td class="small"><code>{{ w.cipher_slug or '-' }}</code> / <code>{{ w.method or '-' }}</code></td>
+              <td class="small muted">{{ w.last_checked_at or '未巡检' }} ({{ w.last_online_status or '-' }})</td>
+              <td>
+                <span class="badge {{ 'warn' if w.last_new_count else 'good' }}">{{ w.last_new_count }} 篇未收录</span>
+              </td>
+              <td><button type="button" class="btn-secondary small wl-del-btn" data-id="{{ w.id }}">🗑 移除</button></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="small muted" id="wl-empty">尚无防撞车监控课题；添加您正在研究的课题后，可一键巡检或配合作业定时巡检（<code>symagent watch check</code>）。</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">📥 在线新文献草稿箱（<code>kb/literature/inbox.yaml</code> 一键审核入库）</h2>
+  <div id="inbox-msg" class="small muted" style="margin-bottom:8px"></div>
+  {% if inbox_drafts %}
+    <div style="overflow:auto">
+      <table>
+        <thead><tr><th>年份 / 来源</th><th>论文标题</th><th>操作</th></tr></thead>
+        <tbody id="inbox-tbody">
+          {% for d in inbox_drafts %}
+            <tr data-slug="{{ d.slug }}">
+              <td class="small muted">{{ d.year or '-' }} · <code>{{ d.venue or 'online' }}</code></td>
+              <td>
+                {% if d.url %}<a href="{{ d.url }}" target="_blank"><strong>{{ d.title }}</strong></a>{% else %}<strong>{{ d.title }}</strong>{% endif %}
+                <div class="small muted">{{ d.authors[:90] }}</div>
+              </td>
+              <td style="white-space:nowrap">
+                <button type="button" class="btn-secondary small inbox-act-btn" data-action="approve" data-slug="{{ d.slug }}">✅ 转正入库</button>
+                <button type="button" class="btn-secondary small inbox-act-btn" data-action="dismiss" data-slug="{{ d.slug }}">🗑 忽略</button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="small muted">当前草稿箱为空。勾选「自动暂存新文献」完成查重或 Watchlist 巡检后，未收录的新论文将汇总至此供一键审核入库。</p>
+  {% endif %}
+</section>
+
+<section class="card">
   <h2 style="margin-top:0">3. 历史自主查重与价值评估记录</h2>
   {% if history %}
     <div style="overflow:auto">
@@ -153,6 +253,7 @@
 
 <script>
 (function() {
+  const AUTORUN = {{ 'true' if autorun else 'false' }};
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const form = document.getElementById('rg-form');
   const loading = document.getElementById('rg-loading');
@@ -164,6 +265,16 @@
       document.getElementById('rg-cipher').value = btn.dataset.cipher || '';
       document.getElementById('rg-method').value = btn.dataset.method || '';
       document.getElementById('rg-rounds').value = btn.dataset.rounds || '';
+    });
+  });
+
+  document.querySelectorAll('.rec-assess-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('rg-goal').value = btn.dataset.goal || '';
+      document.getElementById('rg-cipher').value = btn.dataset.cipher || '';
+      document.getElementById('rg-method').value = btn.dataset.method || '';
+      document.getElementById('rg-rounds').value = '';
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
     });
   });
 
@@ -191,7 +302,26 @@
       `<h2 style="margin:4px 0;color:${col}">${esc(r.verdict)} — ${esc(r.verdict_label_zh)}</h2>` +
       `<div class="small">算法=<code>${esc(tgt.cipher_slug || '未指定')}</code> · 方法=<code>${esc(tgt.method || '未指定')}</code> · 轮数=<code>${esc(tgt.target_rounds || '未指定')}</code> · 模型=<code>${esc(tgt.attack_model || 'single-key')}</code></div></div>` +
       `<div style="text-align:right"><div style="font-size:2rem;font-weight:700;color:${col}">${esc(r.overall_score)}<span class="small muted">/100</span></div>` +
-      `<a class="btn-secondary small" href="/copilot?prompt=${encodeURIComponent(tgt.goal || '')}&autorun=1">✨ 携带此目标进入智能副驾</a></div></div>`;
+      `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">` +
+      `<a class="btn-secondary small" href="/director?topic=${encodeURIComponent(tgt.goal || '')}&autorun=1">🏛️ 交给 AI 团队研究</a>` +
+      `<a class="btn-secondary small" href="/copilot?prompt=${encodeURIComponent(tgt.goal || '')}&autorun=1">✨ 进入智能副驾</a>` +
+      `<button type="button" class="btn-secondary small" id="rg-watch-this">🔔 加入防撞车监控</button></div></div></div>`;
+
+    const watchThisBtn = document.getElementById('rg-watch-this');
+    if (watchThisBtn) {
+      watchThisBtn.addEventListener('click', async () => {
+        const resp = await fetch('/api/watchlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: tgt.goal || '', cipher: tgt.cipher_slug || null, method: tgt.method || null }),
+        });
+        const d = await resp.json();
+        if (d && d.ok) {
+          watchThisBtn.textContent = '✅ 已加入监控 #' + d.item.id;
+          watchThisBtn.disabled = true;
+        }
+      });
+    }
 
     const axes = [
       ['原创/未重叠空间 (30%)', (r.scores || {}).originality_headroom],
@@ -320,6 +450,92 @@
       }
     });
   });
+
+  // Watchlist add / check / delete
+  const wlMsg = document.getElementById('wl-msg');
+  const wlForm = document.getElementById('wl-add-form');
+  if (wlForm) {
+    wlForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const topic = document.getElementById('wl-topic').value.trim();
+      if (!topic) return;
+      wlMsg.textContent = '正在添加监控课题…';
+      const resp = await fetch('/api/watchlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, since: document.getElementById('wl-since').value.trim() || '2024-01-01' }),
+      });
+      const data = await resp.json();
+      if (data && data.ok) {
+        wlMsg.textContent = `✅ 已添加监控 #${data.item.id}（${data.item.topic}），刷新页面或点击「立即巡检」查看最新预警。`;
+        document.getElementById('wl-topic').value = '';
+      } else {
+        wlMsg.textContent = '❌ 添加失败：' + (data.error || resp.status);
+      }
+    });
+  }
+  const wlCheckBtn = document.getElementById('wl-check-all');
+  if (wlCheckBtn) {
+    wlCheckBtn.addEventListener('click', async () => {
+      wlCheckBtn.disabled = true;
+      wlMsg.textContent = '⏳ 正在联网巡检全部监控课题（ePrint/OpenAlex/Crossref/arXiv/DBLP）…';
+      try {
+        const resp = await fetch('/api/watchlist/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ online: true, auto_ingest_drafts: document.getElementById('wl-auto-draft').checked }),
+        });
+        const data = await resp.json();
+        wlMsg.textContent = `✅ 巡检完成：共检查 ${data.checked_count} 个课题，发现 ${data.total_new_alerts} 篇未收录新文献（暂存草稿 ${data.total_drafts_added} 篇）。刷新即可查看更新。`;
+      } catch (err) {
+        wlMsg.textContent = '❌ 巡检异常：' + err;
+      } finally {
+        wlCheckBtn.disabled = false;
+      }
+    });
+  }
+  document.querySelectorAll('.wl-del-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const resp = await fetch('/api/watchlist/' + encodeURIComponent(id) + '/delete', { method: 'POST' });
+      const data = await resp.json();
+      if (data && data.ok) {
+        const tr = btn.closest('tr');
+        if (tr) tr.remove();
+        wlMsg.textContent = `✅ 已移除监控 #${id}`;
+      }
+    });
+  });
+
+  // 1-Click Inbox Draft Triage
+  const inboxMsg = document.getElementById('inbox-msg');
+  document.querySelectorAll('.inbox-act-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const slug = btn.dataset.slug;
+      const action = btn.dataset.action;
+      btn.disabled = true;
+      const resp = await fetch('/api/literature/inbox/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, action }),
+      });
+      const data = await resp.json();
+      if (data && data.ok) {
+        const tr = btn.closest('tr');
+        if (tr) tr.remove();
+        inboxMsg.textContent = action === 'approve'
+          ? `✅ 已将《${data.title}》一键转正写入 kb/literature/user.yaml 并同步入库 SQLite（剩余草稿 ${data.remaining_drafts} 篇）。`
+          : `🗑 已忽略草稿 ${slug}（剩余 ${data.remaining_drafts} 篇）。`;
+      } else {
+        inboxMsg.textContent = '❌ 操作失败：' + (data.error || resp.status);
+        btn.disabled = false;
+      }
+    });
+  });
+
+  if (AUTORUN && document.getElementById('rg-goal').value.trim()) {
+    setTimeout(() => form.dispatchEvent(new Event('submit', { cancelable: true })), 150);
+  }
 })();
 </script>
 {% endblock %}

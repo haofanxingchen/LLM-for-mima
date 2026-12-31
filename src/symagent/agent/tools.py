@@ -1404,7 +1404,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "run_autonomous_research_team",
-            "description": "AI Chief Research Director: given ONLY a single research topic, autonomously checks prior art & research value (local KB + online 5 sources + GRAVEYARD), dynamically spawns 3-6 topic-tailored specialist AI researchers (with mandatory clean_room independent verifier), assigns tasks, executes & reviews deliverables, dynamically spawns follow-up specialists if gaps/pivots arise, and synthesizes a verified executive Chinese research report.",
+            "description": "AI Chief Research Director: given ONLY a single research topic, autonomously checks prior art & research value (local KB + online 5 sources + GRAVEYARD), dynamically spawns 3-6 topic-tailored specialist AI researchers (with mandatory clean_room independent verifier), assigns tasks in parallel DAG waves, executes & reviews deliverables, dynamically spawns follow-up specialists if gaps/pivots arise, and synthesizes a verified executive Chinese research report.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1412,8 +1412,23 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
                     "mode": {"type": "string", "enum": ["auto", "local", "llm"], "default": "auto"},
                     "online_prior_art": {"type": "boolean", "default": True},
                     "max_researchers": {"type": "integer", "default": 5},
+                    "parallel": {"type": "boolean", "default": True},
                 },
                 "required": ["topic"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "recommend_research_topics",
+            "description": "Autonomously mine the 356-cipher / 691-attack KB to recommend the highest-value, unexplored, platform-executable research topics today (automatically excluding deprecated or full-round standard-broken ciphers).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "family": {"type": "string", "description": "Optional family filter (block, aead, hash, stream, permutation, mode)"},
+                    "limit": {"type": "integer", "default": 8},
+                },
             },
         },
     },
@@ -1474,6 +1489,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "assess_research_value",
         "search_online_literature",
         "run_autonomous_research_team",
+        "recommend_research_topics",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -1552,6 +1568,7 @@ _GROUP_TRIGGER_KEYWORDS: Dict[str, tuple[str, ...]] = {
         "有没有人做过", "有人做过", "值不值得", "有没有意义", "选题", "立项", "查重", "前人",
         "prior art", "worth doing", "feasibility", "novelty", "在线文献", "eprint", "arxiv",
         "组建团队", "分配任务", "产生研究员", "统筹", "研究团队", "首席研究员", "director", "spawn researchers",
+        "推荐选题", "今天研究什么", "做什么好", "recommend topics", "watchlist", "防撞车",
     ),
     "library_memory": (
         "pdf", "全文", "文献库", "知识卡", "活记忆", "library", "card", "memory", "摘录", "页码",
@@ -3280,7 +3297,20 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 mode=str(arguments.get("mode") or "auto"),
                 online_prior_art=bool(arguments.get("online_prior_art", True)),
                 max_researchers=int(arguments.get("max_researchers") or 5),
+                parallel=bool(arguments.get("parallel", True)),
                 workspace=ctx.workspace,
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "recommend_research_topics":
+        from .. import prior_art
+
+        try:
+            res = prior_art.recommend_research_topics(
+                ctx.conn,
+                family=(str(arguments.get("family") or "").strip() or None),
+                limit=int(arguments.get("limit") or 8),
             )
             return {"ok": bool(res.get("ok")), "result": res}
         except Exception as exc:

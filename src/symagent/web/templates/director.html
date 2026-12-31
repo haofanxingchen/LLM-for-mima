@@ -22,7 +22,19 @@
 </section>
 
 <section class="card">
-  <h2 style="margin-top:0">1. 提出您的研究主题（零配置启动）</h2>
+  <h2 style="margin-top:0">1. 提出您的研究主题（零配置 · 支持并行 DAG 加速与多轮续研）</h2>
+  {% if recommendations %}
+  <div style="margin-bottom:12px;padding:10px;border-radius:8px;background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.22)">
+    <div class="small" style="margin-bottom:6px"><strong>🎯 AI 自动选题推荐（从 356 算法 × 691 攻击中挖掘高安全边际方法空白，点击一键填入）：</strong></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      {% for rec in recommendations %}
+        <button type="button" class="btn-secondary small dir-preset-btn" data-topic="{{ rec.suggested_topic }}" title="{{ rec.rationale }}">
+          🌟 {{ rec.cipher_name }} · {{ rec.recommended_method }} ({{ rec.opportunity_score }}分)
+        </button>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
     {% for p in presets %}
       <button type="button" class="btn-secondary small dir-preset-btn" data-topic="{{ p.topic }}">{{ p.label }}</button>
@@ -39,9 +51,14 @@
             <option value="llm">llm（强制调用已配置大模型 ReAct 研究员团队）</option>
           </select>
         </label>
-        <label class="small"><input id="dir-online" type="checkbox" checked> 立项前联网查重（ePrint/OpenAlex/Crossref/arXiv/DBLP）</label>
+        <label class="small"><input id="dir-online" type="checkbox" checked> 立项前联网查重（5 源文献）</label>
+        <label class="small"><input id="dir-parallel" type="checkbox" checked> ⚡ 并行 DAG 波次加速</label>
       </div>
-      <button id="dir-start" type="submit">🏛️ 交给 AI 首席研究员全权统筹</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="dir-stop" type="button" class="btn-secondary" style="display:none;border-color:#f43f5e;color:#f43f5e">⏹ 停止统筹</button>
+        <button id="dir-bg" type="button" class="btn-secondary">🌙 后台长程执行</button>
+        <button id="dir-start" type="submit">🏛️ 交给 AI 首席研究员全权统筹</button>
+      </div>
     </div>
   </form>
   <div id="dir-status-bar" class="small muted" style="margin-top:10px"></div>
@@ -67,10 +84,22 @@
 
   <div id="dir-report-card" class="card" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <h2 style="margin:0">4. 最终统筹研究报告</h2>
-      <button type="button" id="dir-copy-md" class="btn-secondary small">📋 复制完整 Markdown 报告</button>
+      <h2 style="margin:0">4. 最终统筹研究报告与一键交付</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a id="dir-dl-zip" class="btn-secondary small" href="#" style="display:none">📦 下载完整研究包 (.zip)</a>
+        <a id="dir-dl-md" class="btn-secondary small" href="#" style="display:none">📄 下载 report.md</a>
+        <button type="button" id="dir-copy-md" class="btn-secondary small">📋 复制完整 Markdown 报告</button>
+      </div>
     </div>
     <pre id="dir-report-pre" style="white-space:pre-wrap;margin-top:10px;max-height:560px;overflow:auto"></pre>
+
+    <div id="dir-followup-box" style="display:none;margin-top:14px;padding-top:12px;border-top:1px dashed var(--border,#334155)">
+      <h3 style="margin:0 0 8px 0">💬 追问 / 启动下一轮 AI 团队续研（自动继承本轮共享黑板成果）</h3>
+      <form id="dir-followup-form" style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="dir-followup-input" type="text" style="flex:1;min-width:260px" placeholder="例如：把区分器进一步向前扩展 1 轮并重点评估多密钥承诺与量子深度开销">
+        <button type="submit" id="dir-followup-btn">🔁 携带本轮黑板继续下一轮研究</button>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -89,6 +118,7 @@
             <th>研究员人数</th>
             <th>状态</th>
             <th>耗时</th>
+            <th>交付包</th>
           </tr>
         </thead>
         <tbody>
@@ -102,6 +132,7 @@
               <td class="small">{{ h.completed_count }}/{{ h.researcher_count }} 人{% if h.spawned_specialists %} (+{{ h.spawned_specialists }}增派){% endif %}</td>
               <td><span class="badge {{ 'good' if h.status == 'completed' else 'warn' }}">{{ h.status }}</span></td>
               <td class="small muted">{{ h.elapsed_seconds }}s</td>
+              <td><a class="btn-secondary small" href="/api/director/runs/{{ h.id }}/bundle.zip">📦 ZIP</a></td>
             </tr>
           {% endfor %}
         </tbody>
@@ -114,6 +145,7 @@
 
 <script>
 (function() {
+  const AUTORUN = {{ 'true' if autorun else 'false' }};
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sanitizeSvg = (raw) => {
     const s = String(raw || '').trim();
@@ -130,16 +162,36 @@
   const reportCard = document.getElementById('dir-report-card');
   const reportPre = document.getElementById('dir-report-pre');
   const statusBar = document.getElementById('dir-status-bar');
+  const stopBtn = document.getElementById('dir-stop');
+  const dlZip = document.getElementById('dir-dl-zip');
+  const dlMd = document.getElementById('dir-dl-md');
+  const followupBox = document.getElementById('dir-followup-box');
 
   let currentRoster = [];
   let currentDecisions = [];
   let currentReportMd = '';
+  let currentRunId = null;
 
   document.querySelectorAll('.dir-preset-btn').forEach(b => {
     b.addEventListener('click', () => {
       document.getElementById('dir-topic').value = b.dataset.topic || '';
     });
   });
+
+  function setRunLinks(runId) {
+    currentRunId = runId;
+    if (runId) {
+      dlZip.href = '/api/director/runs/' + encodeURIComponent(runId) + '/bundle.zip';
+      dlMd.href = '/api/director/runs/' + encodeURIComponent(runId) + '/report.md';
+      dlZip.style.display = 'inline-block';
+      dlMd.style.display = 'inline-block';
+      followupBox.style.display = 'block';
+    } else {
+      dlZip.style.display = 'none';
+      dlMd.style.display = 'none';
+      followupBox.style.display = 'none';
+    }
+  }
 
   function renderRoster() {
     const done = currentRoster.filter(r => r.status === 'completed').length;
@@ -183,13 +235,15 @@
 
   function renderFullResult(res) {
     liveArea.style.display = 'block';
+    setRunLinks(res.id);
     const pa = res.prior_art_gate || {};
     const ch = res.charter || {};
+    const pWaves = res.parallel_waves_run != null ? res.parallel_waves_run : (ch.parallel_waves_run || 0);
     charterCard.innerHTML =
-      `<h2 style="margin-top:0">0. 立项前自主查重与研究章程校准</h2>` +
+      `<h2 style="margin-top:0">0. 立项前自主查重与研究章程校准（#${esc(res.id)}）</h2>` +
       `<p class="small"><strong>查重结论</strong>：<span class="badge info">${esc(pa.verdict || '-')}</span> ${esc(pa.verdict_label_zh || '')}（综合评分 <strong>${esc(pa.overall_score || '-')}/100</strong> · 在线状态 <code>${esc((pa.online_literature || {}).online_status || '-')}</code>）</p>` +
       `<p class="small"><strong>首席研究员范围校准</strong>：${esc(ch.scope_adjustment || '')}</p>` +
-      `<p class="small muted">统筹引擎：<code>${esc(res.engine_used)}</code> · 总耗时 <code>${esc(res.elapsed_seconds)}s</code></p>`;
+      `<p class="small muted">统筹引擎：<code>${esc(res.engine_used)}</code> · 状态：<code>${esc(res.status)}</code> · 并行波次：<code>${esc(pWaves)}</code> · 总耗时 <code>${esc(res.elapsed_seconds)}s</code></p>`;
     currentRoster = res.roster || [];
     currentDecisions = res.decisions || [];
     renderRoster();
@@ -221,19 +275,34 @@
     statusBar.textContent = '✅ 已复制完整 Markdown 研究报告到剪贴板';
   });
 
-  document.getElementById('dir-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const topic = document.getElementById('dir-topic').value.trim();
-    if (!topic) return;
+  stopBtn.addEventListener('click', async () => {
+    if (!currentRunId) return;
+    stopBtn.disabled = true;
+    try {
+      const resp = await fetch('/api/director/runs/' + encodeURIComponent(currentRunId) + '/stop', { method: 'POST' });
+      const data = await resp.json();
+      statusBar.textContent = data.ok ? `⏹ 已发送停止信号给任务 #${currentRunId}，当前研究员收尾后将保存阶段报告…` : ('⚠️ 停止失败：' + (data.error || ''));
+    } catch (err) {
+      statusBar.textContent = '⚠️ 停止请求异常：' + err;
+    } finally {
+      stopBtn.disabled = false;
+    }
+  });
+
+  async function runStream(payload, labelPrefix) {
     const btn = document.getElementById('dir-start');
+    const bgBtn = document.getElementById('dir-bg');
     btn.disabled = true;
+    bgBtn.disabled = true;
+    stopBtn.style.display = 'inline-block';
     liveArea.style.display = 'block';
     diagramsCard.style.display = 'none';
     reportCard.style.display = 'none';
+    setRunLinks(null);
     currentRoster = [];
     currentDecisions = [];
     currentReportMd = '';
-    charterCard.innerHTML = '<strong>⏳ Phase 0：AI 首席研究员正在自主查重（本地 KB + 在线 5 源文献 + GRAVEYARD 死路）…</strong>';
+    charterCard.innerHTML = `<strong>⏳ ${esc(labelPrefix)}：AI 首席研究员正在自主查重（本地 KB + 在线 5 源文献 + GRAVEYARD 死路）…</strong>`;
     rosterGrid.innerHTML = '';
     renderDecisions();
     statusBar.textContent = '🏛️ 正在连接 AI 首席研究员实时统筹流…';
@@ -242,11 +311,7 @@
       const resp = await fetch('/api/director/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          topic,
-          mode: document.getElementById('dir-mode').value,
-          online_prior_art: document.getElementById('dir-online').checked,
-        }),
+        body: JSON.stringify(payload),
       });
       const reader = resp.body.getReader();
       const dec = new TextDecoder('utf-8');
@@ -263,7 +328,9 @@
           let ev = null;
           try { ev = JSON.parse(ln.slice(5).trim()); } catch (_) { continue; }
           if (!ev) continue;
-          if (ev.type === 'prior_art_checked') {
+          if (ev.type === 'director_started' && ev.run_id) {
+            currentRunId = ev.run_id;
+          } else if (ev.type === 'prior_art_checked') {
             charterCard.innerHTML =
               `<h2 style="margin-top:0">0. 立项前自主查重完成</h2>` +
               `<p class="small"><span class="badge info">${esc(ev.verdict)}</span> ${esc(ev.verdict_label_zh)}（综合分 <strong>${esc(ev.overall_score)}/100</strong> · 在线 <code>${esc(ev.online_status)}</code> · 命中 ${esc(ev.online_hits)} 篇 / 新文献 ${esc(ev.new_papers)} 篇）</p>` +
@@ -274,6 +341,11 @@
             charterCard.innerHTML += `<p class="small"><strong>范围校准</strong>：${esc((ev.charter || {}).scope_adjustment || '')}</p>`;
             renderRoster();
             statusBar.textContent = `👥 AI 首席研究员已自主组建 ${currentRoster.length} 名专业研究员并下发任务！`;
+          } else if (ev.type === 'parallel_wave_started') {
+            const ids = ev.researcher_ids || [];
+            ids.forEach(id => { const r = currentRoster.find(x => x.id === id); if (r) r.status = 'working'; });
+            renderRoster();
+            statusBar.textContent = `⚡ 并行波次 #${ev.wave} 启动：${(ev.names || []).join(' + ')} 同步并行求解中…`;
           } else if (ev.type === 'researcher_assigned') {
             const r = currentRoster.find(x => x.id === ev.researcher_id);
             if (r) { r.status = 'working'; renderRoster(); }
@@ -291,9 +363,11 @@
             currentRoster.push(ev.researcher);
             renderRoster();
             statusBar.textContent = `🆕 首席研究员动态增派专家：${ev.researcher.name}！`;
-          } else if (ev.type === 'director_completed' && ev.result) {
+          } else if ((ev.type === 'director_completed' || ev.type === 'director_stopped') && ev.result) {
             renderFullResult(ev.result);
-            statusBar.textContent = `✅ AI 首席研究员全流程统筹完成！共组建 ${ev.researcher_count} 名研究员（含动态增派 ${ev.specialists_spawned} 名），总耗时 ${ev.elapsed_seconds}s。`;
+            statusBar.textContent = ev.type === 'director_stopped'
+              ? `⏹ 统筹已在用户请求下安全停止（#${ev.run_id}），已保存阶段研究报告。`
+              : `✅ AI 首席研究员全流程统筹完成（#${ev.run_id}）！共组建 ${ev.researcher_count} 名研究员（增派 ${ev.specialists_spawned} 名 · 并行波次 ${ev.parallel_waves_run || 0}），总耗时 ${ev.elapsed_seconds}s。`;
           } else if (ev.type === 'error') {
             statusBar.textContent = '❌ 统筹异常：' + (ev.error || '');
           }
@@ -303,7 +377,60 @@
       statusBar.textContent = '❌ 请求失败：' + (err && err.message ? err.message : err);
     } finally {
       btn.disabled = false;
+      bgBtn.disabled = false;
+      stopBtn.style.display = 'none';
     }
+  }
+
+  document.getElementById('dir-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const topic = document.getElementById('dir-topic').value.trim();
+    if (!topic) return;
+    await runStream({
+      topic,
+      mode: document.getElementById('dir-mode').value,
+      online_prior_art: document.getElementById('dir-online').checked,
+      parallel: document.getElementById('dir-parallel').checked,
+    }, 'Phase 0');
+  });
+
+  document.getElementById('dir-bg').addEventListener('click', async () => {
+    const topic = document.getElementById('dir-topic').value.trim();
+    if (!topic) return;
+    statusBar.textContent = '🌙 正在提交后台长程统筹任务…';
+    try {
+      const resp = await fetch('/api/director/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic,
+          mode: document.getElementById('dir-mode').value,
+          online_prior_art: document.getElementById('dir-online').checked,
+          parallel: document.getElementById('dir-parallel').checked,
+          background: true,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+      statusBar.textContent = `🌙 后台研究任务 #${data.run_id} 已启动（slug=${data.slug}），您可以关闭页面或稍后刷新下方历史记录查看并下载 ZIP！`;
+    } catch (err) {
+      statusBar.textContent = '❌ 后台启动失败：' + (err && err.message ? err.message : err);
+    }
+  });
+
+  document.getElementById('dir-followup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const instr = document.getElementById('dir-followup-input').value.trim();
+    if (!currentRunId || !instr) return;
+    const pid = currentRunId;
+    document.getElementById('dir-followup-input').value = '';
+    await runStream({
+      parent_run_id: pid,
+      followup_instruction: instr,
+      mode: document.getElementById('dir-mode').value,
+      online_prior_art: false,
+      parallel: document.getElementById('dir-parallel').checked,
+    }, `续研 #${pid}`);
   });
 
   document.querySelectorAll('.dir-load-btn').forEach(btn => {
@@ -320,6 +447,10 @@
       }
     });
   });
+
+  if (AUTORUN && document.getElementById('dir-topic').value.trim()) {
+    setTimeout(() => document.getElementById('dir-form').dispatchEvent(new Event('submit', { cancelable: true })), 150);
+  }
 })();
 </script>
 {% endblock %}

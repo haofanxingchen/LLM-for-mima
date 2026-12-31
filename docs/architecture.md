@@ -1,10 +1,10 @@
 # 平台架构设计
 
-> **2026-12-31 最新同步（Wave-21）**：平台已从早期原型演进为全栈对称密码分析与设计自主科研平台：
-> - **数据与知识层**：**356/356 算法（774/774 官方 KAT 全过）**、**1,050 篇唯一结构化文献与 1,050 篇 3 级深度可运行复现（Tier-1+2 深度占比 83.3%）**、**245 项标准**、**691 条 100% 已核验带出处攻击基准**、**56/56 全部已实现方法卡**、**175 模板**、**1,116 `SKILL.md`**、**15 份全文 PDF/30 张核准卡**（支持 PDF 全文攻击抽取与 KB 最优轮数 Diff）、**17 维 `kb-audit`（已入 CI）** 与 **0 孤立知识图谱**；
-> - **AI 首席研究员统筹与立项查重层（`director.py` · `prior_art.py` · `/director` · `/research-gate`）**：用户只需提出一个研究主题，AI 首席研究员先自动联动本地 KB + 在线 5 源（ePrint/OpenAlex/Crossref/arXiv/DBLP）+ GRAVEYARD 死路做 5 维查重与价值预审，再按主题领域动态生成 3–6 名专属 AI 研究员（强制配齐 `clean_room` 独立核查员）、下发任务、实时审阅交付物并在出现重复风险/缺口时动态增派专家，最终综合产出带实测证据与 SVG/TikZ 图表的中文研究报告（支持 `auto` 大模型统筹与 `local` 离线零 Key 确定性统筹双模式）；
+> **2026-12-31 最新同步（Wave-22）**：平台已从早期原型演进为全栈零门槛对称密码分析与自主科研平台：
+> - **数据与知识层**：**356/356 算法（774/774 官方 KAT 全过）**、**1,050 篇唯一结构化文献与 1,050 篇 3 级深度可运行复现（Tier-1+2 深度占比 83.3%）**、**245 项标准**、**691 条 100% 已核验带出处攻击基准**、**56/56 全部已实现方法卡**、**175 模板**、**1,116 `SKILL.md`**、**15 份全文 PDF/60 张核准卡**（支持 PDF 全文攻击抽取与 KB 最优轮数 Diff）、**首启零配置自动建库（`kb.ensure_kb_initialized`）**、**17 维 `kb-audit`（已入 CI）** 与 **0 孤立知识图谱**；
+> - **AI 首席研究员统筹、选题推荐与防撞车自动化层（`director.py` · `prior_art.py` · `watchlist.py` · `/director` · `/research-gate`）**：用户只需提出一个研究主题（或点击 AI 自动选题推荐 `recommend_research_topics`），AI 首席研究员先自动联动本地 KB + 在线 5 源（ePrint/OpenAlex/Crossref/arXiv/DBLP）+ GRAVEYARD 死路做 5 维查重与价值预审，再按主题领域动态生成 3–6 名专属 AI 研究员（强制配齐 `clean_room` 独立核查员）、按依赖 DAG **并行波次调度执行**（支持实时停止、后台长程执行、多轮共享黑板续研与一键导出含 `report.md`/JSON/SVG/TikZ/`MANIFEST.md` 的科研 `.zip` 包），并在出现重复风险/缺口时动态增派专家；同时配套 **Watchlist 课题防撞车持续监控** 与 **在线新文献草稿箱一键审核转正入库**；
 > - **求解与分析层**：**20 SPN / 40 `CipherDAG` 统一 IR**、**4 格式导出（CNF/SMT2/LP/MZN）**、**24 算法跨家族自动化密钥恢复缝合 + ToSC 级差分/线性 Joint CP-SAT + SVG/LaTeX TikZ 传播图**、**自定义新密码 4 架构零代码安全体检（`/designer`：4-bit SPN / ARX / Feistel / 8-bit S-box）**、**ZK 素域 Gröbner/CICO**、**51 高级分析引擎**、**九大实时攻防实验室**与 **21 大科学基准评测**；
-> - **智能体与交互层**：**DeepSeek V3/R1 双模型路由 + `hybrid-deepseek` 混合编排 + 多供应商 Failover 容灾链 + 保 KV 缓存上下文压缩 + 统一 `chat_json()`**、**86 Agent 工具（动态意图路由）**、**50 原生 MCP 2.7 工具**、**`/director` 实时 SSE 自主科研组织统筹台**、**`/copilot` 多轮续聊 + 内联 SVG/LaTeX TikZ 卡片 + SSE 模型切换/压缩事件**、**`/team` SSE 实时流 + 单步重试**、**`/settings` 脱敏配置中心**、**可选 `SYMAGENT_WEB_TOKEN` 鉴权 + 全局 `Ctrl+K` 速跳**、**一键论文附录包 `.zip`（`export-thesis-pack`）** 与 **Docker 一键部署**。
+> - **智能体与交互层**：**DeepSeek V3/R1 双模型路由 + `hybrid-deepseek` 混合编排 + 多供应商 Failover 容灾链 + 保 KV 缓存上下文压缩 + 统一 `chat_json()`**、**87 Agent 工具（动态意图路由）**、**52 原生 MCP 2.8 工具**、**首页 One-Box 三合一智启器**、**`/director` 实时 SSE 自主科研组织统筹台（支持 `?autorun=1`）**、**`/copilot` 多轮续聊 + 内联 SVG/LaTeX TikZ 卡片 + SSE 模型切换/压缩事件**、**`/team` SSE 实时流 + 单步重试**、**`/settings` 一键 DeepSeek 配置中心**、**可选 `SYMAGENT_WEB_TOKEN` 鉴权 + 全局 `Ctrl+K` 速跳**、**一键论文附录包 `.zip`（`export-thesis-pack`）** 与 **Docker 一键部署**。
 
 ## 1. 设计目标
 

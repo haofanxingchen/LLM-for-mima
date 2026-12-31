@@ -46,7 +46,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["literature-scout"],
         "tools": [
-            "assess_research_value", "search_online_literature",
+            "assess_research_value", "search_online_literature", "recommend_research_topics",
             "search_kb", "semantic_kb_search", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
             "get_research_context", "get_knowledge_graph", "get_research_memory",
             "frontier_scan", "list_hypotheses", "propose_hypothesis", "propose_task",
@@ -68,7 +68,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["cryptanalytic-hypothesis"],
         "tools": [
-            "assess_research_value", "search_online_literature",
+            "assess_research_value", "search_online_literature", "recommend_research_topics",
             "search_kb", "semantic_kb_search", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
             "get_research_context", "get_knowledge_graph", "get_research_memory",
             "list_experiments", "get_experiment", "search_differential", "run_hull",
@@ -172,7 +172,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["cryptanalytic-hypothesis", "zero-import-verification"],
         "tools": [
-            "assess_research_value", "search_online_literature",
+            "assess_research_value", "search_online_literature", "recommend_research_topics",
             "get_research_context", "get_research_memory", "get_cipher", "get_method_card",
             "list_experiments", "get_experiment", "list_evidence", "verify_evidence",
             "check_claim_contract", "search_kb", "semantic_kb_search", "propose_task", "search_skills", "load_skill", "finish",
