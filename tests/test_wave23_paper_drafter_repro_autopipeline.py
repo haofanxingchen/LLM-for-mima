@@ -165,7 +165,7 @@ def test_web_overleaf_repro_cross_page_cli_agent_88_and_mcp_54(tmp_path: Path, s
     assert r_dir.status_code == 200 and "dir-dl-overleaf" in r_dir.get_data(as_text=True) and "dir-dl-repro" in r_dir.get_data(as_text=True)
 
     r_set = client.get("/settings")
-    assert r_set.status_code == 200 and "88 工具" in r_set.get_data(as_text=True)
+    assert r_set.status_code == 200 and "工具动态意图路由" in r_set.get_data(as_text=True)
 
     r_qj = client.get("/api/quick-jump?q=ascon")
     assert r_qj.status_code == 200

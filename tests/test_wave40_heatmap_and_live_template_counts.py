@@ -40,12 +40,14 @@ def test_wave40_security_heatmap_and_live_template_counts(tmp_path: Path):
         conn.close()
 
     client = create_app(db_path=db_path).test_client()
+    live_c = str(client.get("/api/heatmap").get_json()["total_ciphers"])
+    assert int(live_c) >= 372
+
     r_hm = client.get("/heatmap")
     assert r_hm.status_code == 200
     hm_html = r_hm.get_data(as_text=True)
-    assert "security-heatmap-table" in hm_html and "372" in hm_html
+    assert "security-heatmap-table" in hm_html and live_c in hm_html
 
-    assert client.get("/api/heatmap").get_json()["total_ciphers"] >= 372
     assert "family,ciphers" in client.get("/api/heatmap.csv").get_data(as_text=True)
     assert "\\begin{table*}" in client.get("/api/heatmap.tex").get_data(as_text=True)
 
@@ -54,4 +56,4 @@ def test_wave40_security_heatmap_and_live_template_counts(tmp_path: Path):
         html = client.get(route).get_data(as_text=True)
         assert "356 算法" not in html, f"stale '356 算法' found in {route}"
         assert "691" not in html, f"stale '691' found in {route}"
-        assert "372" in html, f"live cipher count missing from {route}"
+        assert live_c in html, f"live cipher count ({live_c}) missing from {route}"

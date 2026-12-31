@@ -47,7 +47,7 @@ def test_wave43_60_method_cards_cli_agent94_mcp62(tmp_path: Path):
         assert "get_security_heatmap" not in tools_lib.CORE_TOOL_NAMES
         routed, _ = tools_lib.route_tool_schemas("分析 PRESENT 的差分和 S 盒", tools_lib.TOOL_SCHEMAS)
         assert len(routed) <= 35
-        assert "372/372" in loop_lib.SYSTEM_PROMPT and "60/60" in loop_lib.SYSTEM_PROMPT
+        assert "get_security_heatmap" in loop_lib.SYSTEM_PROMPT and "可执行方法卡" in loop_lib.SYSTEM_PROMPT
 
         ctx = tools_lib.ToolContext(conn=conn, workspace=tmp_path)
         tres = tools_lib.execute_tool("get_security_heatmap", {"include_latex": True, "include_csv": True}, ctx)
