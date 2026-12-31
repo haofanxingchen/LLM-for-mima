@@ -184,10 +184,11 @@ def generate_reproduce_script(run: Dict[str, Any]) -> str:
             })
 
     payload_json = json.dumps(calls, ensure_ascii=False, indent=2)
+    safe_topic = str(run.get("topic") or "").replace('"""', "'''")
     return f'''#!/usr/bin/env python3
 """Standalone Offline Reproducibility Script for SymAgent Director Run #{run.get("id")} ({run.get("slug")}).
 
-Topic: {str(run.get("topic") or "").replace('"""', "'''")}
+Topic: {safe_topic}
 Generated: {utcnow()}
 
 Usage (inside the SymAgent repository virtualenv):

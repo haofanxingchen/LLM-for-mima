@@ -1,14 +1,19 @@
-"""Permanent Python 3.11 CI Syntax & PEP-701 Compatibility Guard.
+"""Permanent Python 3.11 CI Syntax & Pre-PEP-701 Lexer Compatibility Guard.
 
 GitHub Actions CI runs Python 3.11 while local development may run Python 3.12/3.13+.
-This fast guard parses every `.py` file under `src/` and `tests/` with Python 3.11 grammar
-and rejects PEP-701-only f-string constructs (backslashes or same-quote nesting inside `{...}`)
-as well as UTF-8 BOM prefixes so CI syntax errors are caught locally before pushing.
+This guard parses every `.py` file under `src/` and `tests/` with Python 3.11 AST grammar
+AND runs a strict token-level pre-PEP-701 f-string lexer check rejecting:
+  - ANY enclosing quote delimiter (', ", ''', or \"\"\") appearing inside `{...}` expressions;
+  - ANY backslash `\\` inside `{...}` expressions;
+  - Comments `#` or raw newlines inside single-quoted f-string `{...}` expressions;
+  - UTF-8 BOM prefixes (`U+FEFF`).
 """
 
 from __future__ import annotations
 
 import ast
+import io
+import tokenize
 from pathlib import Path
 
 import pytest
@@ -29,28 +34,42 @@ def test_all_python_files_compatible_with_python_311_ci():
             issues.append(f"{rel}:1 UTF-8 BOM detected")
         src = raw.decode("utf-8-sig")
         try:
-            tree = ast.parse(src, filename=rel, feature_version=(3, 11))
+            ast.parse(src, filename=rel, feature_version=(3, 11))
         except SyntaxError as exc:
             issues.append(f"{rel}:{exc.lineno} Python 3.11 SyntaxError: {exc.msg}")
             continue
 
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.JoinedStr):
-                continue
-            seg = ast.get_source_segment(src, node) or ""
-            q1 = seg.lstrip("fFrRuUbB")
-            is_triple = q1.startswith('"""') or q1.startswith("'''")
-            for val in node.values:
-                if not isinstance(val, ast.FormattedValue):
-                    continue
-                vseg = ast.get_source_segment(src, val) or ""
-                if "\\" in vseg:
-                    issues.append(f"{rel}:{val.lineno} backslash inside f-string expression: {vseg[:100]}")
-                if not is_triple and q1.startswith('"') and '"' in vseg:
-                    issues.append(f"{rel}:{val.lineno} double-quote inside double-quoted f-string: {vseg[:100]}")
-                if not is_triple and q1.startswith("'") and "'" in vseg:
-                    issues.append(f"{rel}:{val.lineno} single-quote inside single-quoted f-string: {vseg[:100]}")
-                if not is_triple and "\n" in vseg:
-                    issues.append(f"{rel}:{val.lineno} newline inside single-line f-string: {vseg[:100]}")
+        # Strict pre-PEP-701 token-level f-string lexer check
+        toks = list(tokenize.generate_tokens(io.StringIO(src).readline))
+        stack: list[list] = []  # [outer_delim, is_triple, start_line, brace_depth]
+        for tok in toks:
+            if tok.type == tokenize.FSTRING_START:
+                q = tok.string.lstrip("fFrRuUbB")
+                is_tri = q in ('"""', "'''")
+                for eq, etri, eln, _ in stack:
+                    if eq in tok.string or (not etri and eq in q):
+                        issues.append(f"{rel}:{tok.start[0]} nested f-string reuses outer delimiter {eq!r} from line {eln}")
+                stack.append([q, is_tri, tok.start[0], 0])
+            elif tok.type == tokenize.FSTRING_END:
+                if stack:
+                    stack.pop()
+            elif stack:
+                cur = stack[-1]
+                if tok.type == tokenize.OP and tok.string == "{":
+                    cur[3] += 1
+                elif tok.type == tokenize.OP and tok.string == "}":
+                    cur[3] = max(0, cur[3] - 1)
+                elif cur[3] > 0:
+                    if tok.type in (tokenize.NL, tokenize.NEWLINE) and not cur[1]:
+                        issues.append(f"{rel}:{tok.start[0]} multiline expression inside single-line f-string (opened line {cur[2]})")
+                    if tok.type == tokenize.COMMENT:
+                        issues.append(f"{rel}:{tok.start[0]} comment inside f-string expression")
+                    if "\\" in tok.string:
+                        issues.append(f"{rel}:{tok.start[0]} backslash inside f-string expression: {tok.string!r}")
+                    for eq, _, eln, _ in stack:
+                        if eq in tok.string:
+                            issues.append(
+                                f"{rel}:{tok.start[0]} outer f-string delimiter {eq!r} (line {eln}) reused in token {tok.string!r}"
+                            )
 
     assert issues == [], "Python 3.11 CI compatibility issues found:\n" + "\n".join(issues)
