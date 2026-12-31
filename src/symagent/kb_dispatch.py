@@ -1542,6 +1542,11 @@ def auto_analyze_cipher(
     c_info = manifest["cipher"]
     status = str(c_info["lifecycle_status"])
     margin_val = frontier_summary.get("security_margin_pct")
+    best_type_l = str(frontier_summary.get("best_attack_type") or "").lower()
+    is_impl_only = any(
+        tok in best_type_l
+        for tok in ("white-box", "whitebox", "fault", "side-channel", "dfa", "dpa", "cpa", "cache", "timing")
+    )
     if status == "deprecated":
         verdict = {
             "risk_level": "critical",
@@ -1563,19 +1568,20 @@ def auto_analyze_cipher(
             "badge": "⚠️ KAT 向量存在待核查项",
             "summary": f"KAT 核验 {kat_summary['passed']}/{kat_summary['total']}，请检查参考实现参数。",
         }
-    elif margin_val is not None and float(margin_val) < 20.0:
+    elif margin_val is not None and float(margin_val) < 20.0 and not is_impl_only:
         verdict = {
             "risk_level": "warn",
             "css": "warn",
-            "badge": f"⚠️ 安全裕度偏低 ({margin_val}%)",
-            "summary": "已知攻击已逼近全轮，适合作为密码分析热点研究对象，生产部署需审慎。",
+            "badge": f"⚠️ 黑盒安全裕度偏低 ({margin_val}%)",
+            "summary": "已知攻击已逼近全轮，适合作为密码分析热点研究对象，生产部署需结合最新攻击模型审慎评估。",
         }
     else:
+        impl_note = "（注：最高轮数记录属于白盒/侧信道实现层攻击，需采用掩码/防护实现，黑盒标准仍有效）" if is_impl_only else ""
         verdict = {
             "risk_level": "good",
             "css": "good",
             "badge": f"✅ 体检通过 · {c_info['lifecycle_badge']}",
-            "summary": f"官方 KAT 全部通过（{kat_summary['passed']}/{kat_summary['total']}），已自动运行 {len(engines_executed)} 项实时验证与求解引擎。",
+            "summary": f"官方 KAT 全部通过（{kat_summary['passed']}/{kat_summary['total']}），已自动运行 {len(engines_executed)} 项实时验证与求解引擎。{impl_note}",
         }
 
     unexplored = ((dos_res.get("literature_review") or {}).get("unexplored_methods") or []) if dos_res.get("ok") else []
