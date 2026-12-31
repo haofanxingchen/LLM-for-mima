@@ -243,6 +243,7 @@ def create_app(db_path: Path | None = None) -> Flask:
             {"title": "🧬 自定义密码零代码体检 (Designer)", "url": "/designer", "kind": "page", "desc": "4 架构（SPN4/ARX/Feistel/8-bit S 盒）一键 S 盒/雪崩/CP-SAT/TikZ 体检"},
             {"title": "🔑 自动化密钥恢复缝合 & BCT/DLCT 三明治实验室", "url": "/key-recovery-lab", "kind": "page", "desc": "36 算法（全 24 SPN）× 3 范式 + 精确 BCT/DLCT 三明治 + SVG/TikZ 论文图"},
             {"title": "⚡ 380 算法实时加解密与雪崩调试器 (/playground)", "url": "/playground", "kind": "page", "desc": "零配置运行全库 380 参考实现、KAT 自动载入、加解密往返与单比特翻转 SAC 雪崩热区"},
+            {"title": "📊 一键密码组合安全评估与标准选型 (/portfolio)", "url": "/portfolio", "kind": "page", "desc": "NIST LWC / 国密 GM / ZK / 后量子 256-bit / 5G 等 8 大组合与自定义列表审计（CSV/LaTeX）"},
             {"title": "⚙️ 模型与系统配置中心 (/settings)", "url": "/settings", "kind": "page", "desc": "DeepSeek 路由、Failover 容灾链、连通性测试"},
             {"title": "👥 多角色研究团队 (/team)", "url": "/team", "kind": "page", "desc": "立项前自动查重预审 + SSE 实时多角色协同与失败单步重试"},
             {"title": "📚 全文 PDF 文献库 (/library)", "url": "/library", "kind": "page", "desc": "拖放 PDF 上传、知识卡蒸馏、攻击轮数 KB Diff 抽取"},
@@ -4003,6 +4004,80 @@ def create_app(db_path: Path | None = None) -> Flask:
             sweep_bits=int(body.get("sweep_bits") or 0),
         )
         return jsonify(res), (200 if res.get("ok") else 400)
+
+    @app.route("/portfolio")
+    def portfolio_page():
+        from .. import portfolio as _pf
+
+        conn = get_db()
+        preset_param = (request.args.get("preset") or "").strip().lower()
+        ciphers_param = (request.args.get("ciphers") or "").strip()
+        rep = _pf.assess_cipher_portfolio(
+            conn,
+            portfolio=preset_param or None,
+            ciphers=ciphers_param or None,
+            run_kats=True,
+        )
+        selected_csv = ",".join(it["slug"] for it in rep["items"][:4])
+        return render_template(
+            "portfolio.html",
+            report=rep,
+            portfolios=_pf.list_portfolios(),
+            preset_param=preset_param or rep["portfolio"]["id"],
+            ciphers_param=ciphers_param,
+            selected_csv=selected_csv,
+        )
+
+    @app.route("/api/portfolio")
+    def api_portfolio():
+        from .. import portfolio as _pf
+
+        conn = get_db()
+        preset_param = (request.args.get("preset") or "").strip().lower()
+        ciphers_param = (request.args.get("ciphers") or "").strip()
+        run_kats = (request.args.get("run_kats") or "1").strip().lower() not in ("0", "false", "no")
+        rep = _pf.assess_cipher_portfolio(
+            conn,
+            portfolio=preset_param or None,
+            ciphers=ciphers_param or None,
+            run_kats=run_kats,
+        )
+        rep["available_portfolios"] = _pf.list_portfolios()
+        return jsonify(rep)
+
+    @app.route("/api/portfolio.csv")
+    def api_portfolio_csv():
+        from .. import portfolio as _pf
+
+        conn = get_db()
+        rep = _pf.assess_cipher_portfolio(
+            conn,
+            portfolio=(request.args.get("preset") or "").strip().lower() or None,
+            ciphers=(request.args.get("ciphers") or "").strip() or None,
+            run_kats=True,
+        )
+        return Response(
+            _pf.to_csv(rep),
+            mimetype="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="symagent_portfolio_{rep["portfolio"]["id"]}.csv"'},
+        )
+
+    @app.route("/api/portfolio.tex")
+    def api_portfolio_tex():
+        from .. import portfolio as _pf
+
+        conn = get_db()
+        rep = _pf.assess_cipher_portfolio(
+            conn,
+            portfolio=(request.args.get("preset") or "").strip().lower() or None,
+            ciphers=(request.args.get("ciphers") or "").strip() or None,
+            run_kats=True,
+        )
+        return Response(
+            _pf.to_latex_table(rep),
+            mimetype="application/x-tex; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="symagent_portfolio_{rep["portfolio"]["id"]}.tex"'},
+        )
 
     @app.route("/health")
     def health():

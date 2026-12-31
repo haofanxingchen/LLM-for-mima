@@ -31,7 +31,7 @@ READ_ONLY_TOOLS = {
     "estimate_attack_cost", "search_skills", "list_paper_reproductions", "semantic_kb_search",
     "assess_research_value", "search_online_literature", "recommend_research_topics", "draft_research_paper",
     "generate_literature_review", "hunt_kb_and_research_gaps", "get_budget_and_scorecard",
-    "generate_cipher_dossier", "get_security_heatmap", "run_cipher_playground",
+    "generate_cipher_dossier", "get_security_heatmap", "run_cipher_playground", "assess_cipher_portfolio",
 }
 
 SYSTEM_PROMPT = """你是 SymAgent 的自主科研规划与执行智能体，服务对象是对称密码分析与设计研究用户。

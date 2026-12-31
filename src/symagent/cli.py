@@ -4747,6 +4747,15 @@ def build_parser() -> argparse.ArgumentParser:
     pg_p.add_argument("--json", action="store_true")
     pg_p.set_defaults(func=cmd_playground)
 
+    pf_p = sub.add_parser("portfolio", help="📊 一键评估权威预置或自定义对称密码组合的 KAT、安全裕度与后量子就绪度")
+    pf_p.add_argument("--preset", default="nist-lwc-finalists", help="预置组合 ID（nist-lwc-finalists / china-gm / zk-stark-hashes / pqc-256bit / low-latency-tbc / aead-standards / 5g-telecom / caesar-finalists）")
+    pf_p.add_argument("--ciphers", default="", help="自定义逗号分隔算法 slug（覆盖 --preset）")
+    pf_p.add_argument("--no-kats", action="store_true", help="跳过实时 KAT 执行（使用库内已核验状态）")
+    pf_p.add_argument("--out-csv", default="", help="导出组合审计 CSV 到指定路径")
+    pf_p.add_argument("--out-tex", default="", help="导出 Overleaf LaTeX booktabs 表格到指定路径")
+    pf_p.add_argument("--json", action="store_true")
+    pf_p.set_defaults(func=cmd_portfolio)
+
     return p
 
 
@@ -6127,6 +6136,42 @@ def cmd_playground(args: argparse.Namespace) -> int:
         sw = res["sac_sweep"]
         print(f"  SAC Sweep ({sw['bits_tested']}b): mean={sw['mean_avalanche_pct']}% [min={sw['min_avalanche_pct']}%, max={sw['max_avalanche_pct']}%]")
     print(f"  Elapsed        : {res['elapsed_ms']} ms")
+    return 0
+
+
+def cmd_portfolio(args: argparse.Namespace) -> int:
+    from . import portfolio as _pf
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    rep = _pf.assess_cipher_portfolio(
+        conn,
+        portfolio=args.preset or None,
+        ciphers=args.ciphers or None,
+        run_kats=not bool(args.no_kats),
+    )
+    if args.out_csv:
+        Path(args.out_csv).write_text(_pf.to_csv(rep), encoding="utf-8")
+    if args.out_tex:
+        Path(args.out_tex).write_text(_pf.to_latex_table(rep), encoding="utf-8")
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return 0
+    s = rep["summary"]
+    print(f"=== 📊 SymAgent 密码组合安全评估：{rep['portfolio']['title']} ===")
+    print(
+        f"  算法数: {s['cipher_count']} | KAT 通过率: {s['kat_pass_rate_pct']}% ({s['kat_passed_vectors']}/{s['kat_total_vectors']}) "
+        f"| 平均安全裕度: {s['avg_security_margin_pct']}% | 后量子就绪: {s['pq_ready_count']}/{s['cipher_count']} | 耗时: {rep['elapsed_ms']}ms"
+    )
+    for it in rep["items"]:
+        m_txt = f"{it['security_margin_pct']}%" if it["security_margin_pct"] is not None else "-"
+        print(
+            f"  - {it['slug']:20s} | KAT {it['kat_passed']}/{it['kat_total']} | "
+            f"SOTA {str(it['best_rounds_reached'] or '-'):>3s}/{str(it['total_rounds'] or '-'):<4s} (余量 {m_txt:>6s}) | "
+            f"{it['pq_grade']:13s} | {it['best_attack_type']}"
+        )
+    if args.out_csv or args.out_tex:
+        print(f"  已写出：csv={args.out_csv or '-'} | tex={args.out_tex or '-'}")
     return 0
 
 

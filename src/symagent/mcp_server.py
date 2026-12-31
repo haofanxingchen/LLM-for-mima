@@ -850,6 +850,20 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["cipher"],
         },
     },
+    {
+        "name": "symagent_portfolio_audit",
+        "description": "Audit a curated standards portfolio (nist-lwc-finalists, china-gm, zk-stark-hashes, pqc-256bit, low-latency-tbc, aead-standards, 5g-telecom, caesar-finalists) or custom cipher list: live KAT verification, SOTA margins, post-quantum readiness, and optional CSV / Overleaf LaTeX booktabs table.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "portfolio": {"type": "string", "default": "nist-lwc-finalists"},
+                "ciphers": {"type": "string", "description": "Optional comma-separated custom cipher slugs"},
+                "run_kats": {"type": "boolean", "default": True},
+                "include_latex": {"type": "boolean", "default": False},
+                "include_csv": {"type": "boolean", "default": False},
+            },
+        },
+    },
 ]
 
 
@@ -1555,6 +1569,22 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 flip_bit=int(args.get("flip_bit") or 0),
                 sweep_bits=int(args.get("sweep_bits") or 0),
             )
+
+        if name == "symagent_portfolio_audit":
+            from . import portfolio as _pf
+
+            rep = _pf.assess_cipher_portfolio(
+                conn,
+                portfolio=args.get("portfolio"),
+                ciphers=args.get("ciphers"),
+                run_kats=bool(args.get("run_kats", True)),
+            )
+            out = dict(rep)
+            if bool(args.get("include_latex", False)):
+                out["latex_table"] = _pf.to_latex_table(rep)
+            if bool(args.get("include_csv", False)):
+                out["csv"] = _pf.to_csv(rep)
+            return out
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

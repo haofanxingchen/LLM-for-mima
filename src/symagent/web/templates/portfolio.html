@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}📊 一键密码组合安全评估与标准选型审计 · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>📊 一键对称密码组合安全评估引擎</h1>
+      <p>
+        面向标准选型、合规评估与论文实验对比：选择 <strong>8 大权威预置密码组合</strong>（NIST LWC / 国密 GM / ZK-STARK / 后量子 256-bit / 低延迟 TBC / 现代 AEAD / 3GPP 5G / CAESAR）或输入任意自定义算法列表，一键执行实时 KAT 核验、SOTA 安全裕度审计、后量子就绪度评级，并导出 <strong>CSV / Overleaf LaTeX 表格</strong>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary small" href="{{ url_for('api_portfolio_csv', preset=preset_param, ciphers=ciphers_param) }}">⬇️ 导出 CSV</a>
+      <a class="btn-secondary small" href="{{ url_for('api_portfolio_tex', preset=preset_param, ciphers=ciphers_param) }}">📐 导出 Overleaf LaTeX 表</a>
+      <a class="btn-secondary small" href="{{ url_for('api_portfolio', preset=preset_param, ciphers=ciphers_param) }}" target="_blank">JSON API</a>
+      <a class="btn-secondary small" href="{{ url_for('compare_page', ciphers=selected_csv) }}">⚖️ 横向对比前 4 项</a>
+      <a class="btn-secondary small" href="{{ url_for('lit_review_page', ciphers=selected_csv) }}">📚 一键生成综述</a>
+    </div>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    {% for p in portfolios %}
+      <a class="badge {{ 'good' if (not ciphers_param and report.portfolio.id == p.id) else 'info' }}" href="{{ url_for('portfolio_page', preset=p.id) }}" style="padding:6px 10px;text-decoration:none">
+        {{ p.title }} ({{ p.count }})
+      </a>
+    {% endfor %}
+  </div>
+  <form method="get" action="{{ url_for('portfolio_page') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input name="ciphers" value="{{ ciphers_param }}" style="flex:1;min-width:260px" placeholder="或输入自定义逗号分隔算法 slug（例如：aes,sm4,ascon-aead128,chilow,vistrutah,poseidon2-babybear）">
+    <button type="submit" class="btn primary">🛡️ 评估自定义组合</button>
+    {% if ciphers_param %}
+      <a class="btn-secondary" href="{{ url_for('portfolio_page') }}">重置为预置组合</a>
+    {% endif %}
+  </form>
+</section>
+
+<div class="grid cols-4" style="margin-bottom:14px">
+  <div class="card stat">
+    <div class="value">{{ report.summary.cipher_count }}</div>
+    <div class="label">组合算法总数（{{ report.summary.standards_backed_count }} 项关联标准）</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.summary.kat_pass_rate_pct }}%</div>
+    <div class="label">实时 KAT 通过率（{{ report.summary.kat_passed_vectors }}/{{ report.summary.kat_total_vectors }} 向量）</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.summary.avg_security_margin_pct if report.summary.avg_security_margin_pct is not none else '-' }}%</div>
+    <div class="label">平均剩余安全裕度（最低：{{ report.summary.min_security_margin_cipher or '-' }} {{ report.summary.min_security_margin_pct if report.summary.min_security_margin_pct is not none else '-' }}%）</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ report.summary.pq_ready_count }} / {{ report.summary.cipher_count }}</div>
+    <div class="label">后量子就绪算法（256-bit 级：{{ report.summary.pq_256_count }} · 耗时 {{ report.elapsed_ms }}ms）</div>
+  </div>
+</div>
+
+{% if report.recommendations %}
+<section class="card" style="margin-bottom:14px;border-left:4px solid var(--accent)">
+  <h2 style="margin-top:0;font-size:1.02rem">🎯 自动化安全选型与研究洞察：{{ report.portfolio.title }}</h2>
+  <p class="small muted" style="margin:0 0 8px">{{ report.portfolio.description }}</p>
+  <ul class="small" style="margin:0;padding-left:18px">
+    {% for rec in report.recommendations %}
+      <li style="margin:4px 0">{{ rec }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="table-wrap">
+    <table style="font-size:0.86rem">
+      <thead>
+        <tr>
+          <th>算法</th>
+          <th>家族 / 参数</th>
+          <th>实时 KAT</th>
+          <th>SOTA 触及轮数 &amp; 安全裕度</th>
+          <th>最佳公开攻击与模型</th>
+          <th>后量子分级</th>
+          <th>内置求解器</th>
+          <th>快捷操作</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for it in report['items'] %}
+        <tr>
+          <td>
+            <a href="{{ url_for('cipher_detail', slug=it.slug) }}"><strong>{{ it.name }}</strong></a>
+            <div class="small muted"><code>{{ it.slug }}</code> · {{ it.verified_attacks }} 条核验攻击</div>
+          </td>
+          <td class="small">
+            <span class="badge">{{ it.family }}</span><br>
+            <code>{{ it.block_bits or '-' }}b / {{ it.key_bits or '-' }}b / {{ it.rounds or '-' }}r</code>
+          </td>
+          <td>
+            <span class="badge {{ 'good' if it.kat_ok else 'warn' }}">{{ '✅' if it.kat_ok else '⚠️' }} {{ it.kat_passed }}/{{ it.kat_total }}</span>
+          </td>
+          <td style="min-width:170px">
+            <strong>{{ it.best_rounds_reached or '-' }} / {{ it.total_rounds or '-' }} 轮</strong>
+            {% if it.security_margin_pct is not none %}
+              {% set cls = 'good' if it.security_margin_pct >= 40 else ('info' if it.security_margin_pct >= 20 else 'warn') %}
+              <div style="margin-top:4px;display:flex;align-items:center;gap:6px">
+                <span class="badge {{ cls }}">{{ it.security_margin_pct }}%</span>
+                <div class="bar-track" style="flex:1;height:7px"><div class="bar-fill" style="width:{{ it.security_margin_pct }}%"></div></div>
+              </div>
+            {% endif %}
+          </td>
+          <td class="small">
+            <code>{{ it.best_attack_type or '-' }}</code>
+            <div class="muted">{{ it.best_model or '-' }}{% if it.best_time_log2 is not none %} · T=2^{{ it.best_time_log2 }}{% endif %}</div>
+          </td>
+          <td><span class="badge {{ 'good' if it.pq_grade.startswith('PQ-') else 'info' }}">{{ it.pq_grade }}</span></td>
+          <td class="small">
+            {% if it.solvers.spn %}<span class="badge info">SPN</span> {% endif %}
+            {% if it.solvers.key_recovery %}<span class="badge info">KR</span> {% endif %}
+            {% if it.solvers.cipher_dag %}<span class="badge info">DAG</span> {% endif %}
+            {% if it.solvers.quantum %}<span class="badge info">PQ</span> {% endif %}
+            {% if not (it.solvers.spn or it.solvers.key_recovery or it.solvers.cipher_dag or it.solvers.quantum) %}<span class="muted">KAT/KB</span>{% endif %}
+          </td>
+          <td class="small" style="white-space:nowrap">
+            <a class="badge info" href="{{ url_for('cipher_dossier_page', slug=it.slug) }}">🛡️ 档案</a>
+            <a class="badge info" href="{{ url_for('playground_page', cipher=it.slug) }}">⚡ 调试</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
