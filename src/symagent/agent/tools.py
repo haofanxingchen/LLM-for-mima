@@ -1545,6 +1545,28 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "run_cipher_playground",
+            "description": "Live-execute any of SymAgent's 380 implemented symmetric ciphers or hashes with auto-loaded official KAT defaults or custom hex inputs, verify decryption round-trip, and run single-bit / multi-bit Strict Avalanche Criterion (SAC 50%) bit-flip diffusion analysis.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "description": "Cipher slug, e.g. 'aes', 'present', 'ascon-aead128', 'sm4', 'sha3', 'chilow'"},
+                    "key_hex": {"type": "string"},
+                    "iv_hex": {"type": "string"},
+                    "plaintext_hex": {"type": "string"},
+                    "variant": {"type": "string"},
+                    "counter": {"type": "integer"},
+                    "flip_target": {"type": "string", "enum": ["plaintext", "key", "iv"], "default": "plaintext"},
+                    "flip_bit": {"type": "integer", "default": 0},
+                    "sweep_bits": {"type": "integer", "default": 0, "description": "Optional number of bits (0-64) to sweep for multi-bit SAC statistics"},
+                },
+                "required": ["cipher"],
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1610,6 +1632,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "get_budget_and_scorecard",
         "generate_cipher_dossier",
         "get_security_heatmap",
+        "run_cipher_playground",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -3558,6 +3581,25 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             if bool(arguments.get("include_csv", False)):
                 out["csv"] = _heatmap.to_csv(rep)
             return {"ok": True, "result": out}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "run_cipher_playground":
+        from .. import playground as _pg
+
+        try:
+            res = _pg.run_cipher_playground(
+                ctx.conn,
+                str(arguments.get("cipher") or "present"),
+                key_hex=arguments.get("key_hex"),
+                iv_hex=arguments.get("iv_hex"),
+                plaintext_hex=arguments.get("plaintext_hex"),
+                variant=arguments.get("variant"),
+                counter=arguments.get("counter"),
+                flip_target=str(arguments.get("flip_target") or "plaintext"),
+                flip_bit=int(arguments.get("flip_bit") or 0),
+                sweep_bits=int(arguments.get("sweep_bits") or 0),
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":

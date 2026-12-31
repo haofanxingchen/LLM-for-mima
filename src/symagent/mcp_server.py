@@ -831,6 +831,25 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_cipher_playground",
+        "description": "Live-execute any of SymAgent's 380 implemented symmetric ciphers/hashes with auto-seeded official KAT defaults or custom hex inputs, verify encryption/decryption round-trip, and run single-bit or multi-bit Strict Avalanche Criterion (SAC 50%) bit-flip diffusion analysis.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cipher": {"type": "string", "description": "Cipher slug, e.g. 'aes', 'present', 'ascon-aead128', 'sm4', 'sha3', 'chilow'"},
+                "key_hex": {"type": "string"},
+                "iv_hex": {"type": "string"},
+                "plaintext_hex": {"type": "string"},
+                "variant": {"type": "string"},
+                "counter": {"type": "integer"},
+                "flip_target": {"type": "string", "enum": ["plaintext", "key", "iv"], "default": "plaintext"},
+                "flip_bit": {"type": "integer", "default": 0},
+                "sweep_bits": {"type": "integer", "default": 0},
+            },
+            "required": ["cipher"],
+        },
+    },
 ]
 
 
@@ -1520,6 +1539,22 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if bool(args.get("include_csv", False)):
                 out["csv"] = _heatmap.to_csv(rep)
             return out
+
+        if name == "symagent_cipher_playground":
+            from . import playground as _pg
+
+            return _pg.run_cipher_playground(
+                conn,
+                str(args.get("cipher") or "present"),
+                key_hex=args.get("key_hex"),
+                iv_hex=args.get("iv_hex"),
+                plaintext_hex=args.get("plaintext_hex"),
+                variant=args.get("variant"),
+                counter=args.get("counter"),
+                flip_target=str(args.get("flip_target") or "plaintext"),
+                flip_bit=int(args.get("flip_bit") or 0),
+                sweep_bits=int(args.get("sweep_bits") or 0),
+            )
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

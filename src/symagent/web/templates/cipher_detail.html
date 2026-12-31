@@ -12,6 +12,7 @@
     <a class="btn-secondary" href="{{ url_for('research_gate_page', goal='评估对 ' ~ cipher.name ~ ' (' ~ cipher.slug ~ ') 开展新密码分析方向有没有人做过、值不值得做', autorun=1) }}">🧭 查重与价值评估</a>
     <a class="btn-secondary" href="{{ url_for('lit_review_page', ciphers=cipher.slug) }}">📚 综述 &amp; LaTeX 表</a>
     <a class="btn-secondary" href="{{ url_for('cipher_dossier_page', slug=cipher.slug) }}">🛡️ 一键安全体检档案</a>
+    <a class="btn-secondary" href="{{ url_for('playground_page', cipher=cipher.slug) }}">⚡ 实时加解密与雪崩调试</a>
     <a class="btn-secondary" href="{{ url_for('missions_page', cipher=cipher.slug) }}">🔭 启动长程探索</a>
     <a class="btn-secondary" href="{{ url_for('copilot_page', prompt='请全面分析 ' ~ cipher.name ~ ' 的密码学性质、可执行实验与最新文献', autorun=1) }}">✨ 用副驾分析 {{ cipher.name }}</a>
     <button type="button" class="btn-secondary" id="live-kat-btn" data-slug="{{ cipher.slug }}">✅ 现场校验测试向量</button>

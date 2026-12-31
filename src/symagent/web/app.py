@@ -241,7 +241,8 @@ def create_app(db_path: Path | None = None) -> Flask:
             {"title": "📚 自动化多论文综述与 LaTeX 对比表 (/lit-review)", "url": "/lit-review", "kind": "page", "desc": "生成带 1-to-1 对齐 BibTeX 与 Overleaf booktabs 表的 Related Work"},
             {"title": "🧭 研究查重与价值雷达 (/research-gate)", "url": "/research-gate", "kind": "page", "desc": "立项前自主查资料（本地 KB + 5 源在线文献 + GRAVEYARD）判断有没有人做过、值不值得做"},
             {"title": "🧬 自定义密码零代码体检 (Designer)", "url": "/designer", "kind": "page", "desc": "4 架构（SPN4/ARX/Feistel/8-bit S 盒）一键 S 盒/雪崩/CP-SAT/TikZ 体检"},
-            {"title": "🔑 自动化密钥恢复缝合 & Joint CP-SAT 实验室", "url": "/key-recovery-lab", "kind": "page", "desc": "28 算法 × 3 范式 + SVG/LaTeX TikZ 论文传播图"},
+            {"title": "🔑 自动化密钥恢复缝合 & BCT/DLCT 三明治实验室", "url": "/key-recovery-lab", "kind": "page", "desc": "36 算法（全 24 SPN）× 3 范式 + 精确 BCT/DLCT 三明治 + SVG/TikZ 论文图"},
+            {"title": "⚡ 380 算法实时加解密与雪崩调试器 (/playground)", "url": "/playground", "kind": "page", "desc": "零配置运行全库 380 参考实现、KAT 自动载入、加解密往返与单比特翻转 SAC 雪崩热区"},
             {"title": "⚙️ 模型与系统配置中心 (/settings)", "url": "/settings", "kind": "page", "desc": "DeepSeek 路由、Failover 容灾链、连通性测试"},
             {"title": "👥 多角色研究团队 (/team)", "url": "/team", "kind": "page", "desc": "立项前自动查重预审 + SSE 实时多角色协同与失败单步重试"},
             {"title": "📚 全文 PDF 文献库 (/library)", "url": "/library", "kind": "page", "desc": "拖放 PDF 上传、知识卡蒸馏、攻击轮数 KB Diff 抽取"},
@@ -3961,6 +3962,47 @@ def create_app(db_path: Path | None = None) -> Flask:
             mimetype="application/x-tex; charset=utf-8",
             headers={"Content-Disposition": 'attachment; filename="symagent_security_heatmap.tex"'},
         )
+
+    @app.route("/playground")
+    def playground_page():
+        from .. import playground as _pg
+
+        conn = get_db()
+        all_ciphers = _pg.list_playground_ciphers(conn)
+        sel = (request.args.get("cipher") or "present").strip().lower()
+        valid_slugs = {c["slug"] for c in all_ciphers}
+        if sel not in valid_slugs and all_ciphers:
+            sel = all_ciphers[0]["slug"]
+        return render_template("playground.html", all_ciphers=all_ciphers, selected_slug=sel)
+
+    @app.route("/api/playground/defaults/<slug>")
+    def api_playground_defaults(slug: str):
+        from .. import playground as _pg
+
+        conn = get_db()
+        res = _pg.get_cipher_playground_defaults(conn, slug)
+        return jsonify(res), (200 if res.get("ok") else 404)
+
+    @app.route("/api/playground/run", methods=["POST"])
+    def api_playground_run():
+        from .. import playground as _pg
+
+        body = request.get_json(silent=True) or {}
+        slug = str(body.get("cipher") or request.args.get("cipher") or "present").strip().lower()
+        conn = get_db()
+        res = _pg.run_cipher_playground(
+            conn,
+            slug,
+            key_hex=body.get("key_hex"),
+            iv_hex=body.get("iv_hex"),
+            plaintext_hex=body.get("plaintext_hex"),
+            variant=body.get("variant"),
+            counter=body.get("counter"),
+            flip_target=str(body.get("flip_target") or "plaintext"),
+            flip_bit=int(body.get("flip_bit") or 0),
+            sweep_bits=int(body.get("sweep_bits") or 0),
+        )
+        return jsonify(res), (200 if res.get("ok") else 400)
 
     @app.route("/health")
     def health():

@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}⚡ 380 算法实时加解密与比特翻转雪崩调试器 · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>⚡ {{ all_ciphers|length }} 算法实时加解密与比特翻转雪崩调试器</h1>
+      <p>
+        零配置、毫秒级调用 SymAgent 全部 <strong>{{ all_ciphers|length }}</strong> 个内置密码参考实现（分组 / TWEAKEY / AEAD / 流密码 / 哈希 / MAC / KDF / ZK 原语）。自动载入官方核验测试向量（KAT），支持任意修改密钥 / Nonce / 明文、现场验证加解密可逆往返，并一键翻转单比特实时观测 <strong>XOR 差异热区</strong>、<strong>汉明距离</strong> 与 <strong>严格雪崩准则（SAC 50%）</strong>。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary" id="pg-detail-link" href="{{ url_for('cipher_detail', slug=selected_slug) }}">🔍 算法详情</a>
+      <a class="btn-secondary" id="pg-dossier-link" href="{{ url_for('cipher_dossier_page', slug=selected_slug) }}">🛡️ 一键安全体检档案</a>
+      <a class="btn-secondary" href="{{ url_for('designer_page') }}">🧬 自定义密码体检</a>
+    </div>
+  </div>
+</section>
+
+<div class="grid cols-2" style="gap:16px;align-items:start">
+  <section class="card">
+    <h2 style="margin-top:0">🎛️ 算法与输入向量配置</h2>
+    <div class="form-grid">
+      <label class="full">选择目标算法（支持全部 {{ all_ciphers|length }} 种参考实现）
+        <select id="pg-cipher" style="width:100%">
+          {% for c in all_ciphers %}
+            <option value="{{ c.slug }}" {{ 'selected' if c.slug == selected_slug else '' }}>{{ c.name }} ({{ c.slug }} · {{ c.family }} · {{ c.block_bits or '-' }}b/{{ c.key_bits or '-' }}b)</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="full">官方 / 参考 KAT 预设（自动填入合法长度的十六进制向量）
+        <select id="pg-preset" style="width:100%"></select>
+      </label>
+      <label>变体（Variant，可选）
+        <input id="pg-variant" type="text" placeholder="自动使用默认变体">
+      </label>
+      <label>计数器（Counter，流密码/CTR 可选）
+        <input id="pg-counter" type="number" value="0">
+      </label>
+      <label class="full">密钥 Key (Hex)
+        <input id="pg-key" class="mono" type="text" placeholder="无密钥哈希/置换可留空">
+      </label>
+      <label class="full">Nonce / IV / Tweak (Hex)
+        <input id="pg-iv" class="mono" type="text" placeholder="无 Nonce/Tweak 算法可留空">
+      </label>
+      <label class="full">明文 / 消息输入 Plaintext / Message (Hex)
+        <textarea id="pg-pt" class="mono" rows="2" placeholder="输入十六进制字节串，例如 0000000000000000"></textarea>
+      </label>
+    </div>
+
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <label style="flex:1;min-width:140px">翻转目标（Bit-Flip Target）
+        <select id="pg-flip-target" style="width:100%">
+          <option value="plaintext">明文 / 消息 (Plaintext)</option>
+          <option value="key">密钥 (Key)</option>
+          <option value="iv">Nonce / IV / Tweak</option>
+        </select>
+      </label>
+      <label style="width:120px">翻转比特位 (Bit #)
+        <input id="pg-flip-bit" type="number" min="0" value="0">
+      </label>
+      <label style="width:130px">SAC 扫描比特数
+        <select id="pg-sweep" style="width:100%">
+          <option value="16" selected>前 16 bit 扫描</option>
+          <option value="32">前 32 bit 扫描</option>
+          <option value="0">仅单比特翻转</option>
+        </select>
+      </label>
+      <button type="button" class="btn primary" id="pg-run-btn">⚡ 立即运行并测雪崩</button>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <span class="small muted">快捷体验：</span>
+      {% for qs in ['aes', 'present', 'ascon-aead128', 'sm4', 'chacha20', 'sha3', 'qarmav2-128', 'chilow', 'vistrutah', 'poseidon2-babybear'] %}
+        <button type="button" class="badge info pg-quick" data-slug="{{ qs }}" style="cursor:pointer;border:none">{{ qs }}</button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card" id="pg-result-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2 style="margin:0">📊 实时输出、可逆往返与雪崩扩散剖析</h2>
+      <span class="badge info" id="pg-elapsed">就绪</span>
+    </div>
+    <div id="pg-status-row" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div>
+
+    <div class="grid cols-3" style="margin:10px 0">
+      <div class="card stat" style="padding:10px"><div class="value" id="pg-av-pct">-</div><div class="label">单比特雪崩率（理想 50%）</div></div>
+      <div class="card stat" style="padding:10px"><div class="value" id="pg-av-hd">-</div><div class="label">汉明距离 / 总输出位</div></div>
+      <div class="card stat" style="padding:10px"><div class="value" id="pg-sweep-mean">-</div><div class="label">多比特 SAC 平均雪崩</div></div>
+    </div>
+
+    <div style="margin-top:10px">
+      <div class="small muted"><strong>原始输出（Ciphertext / Digest Hex）</strong></div>
+      <pre id="pg-out-hex" class="mono small" style="margin:4px 0 10px;white-space:pre-wrap;word-break:break-all">-</pre>
+
+      <div class="small muted"><strong>单比特翻转后输出（Flipped Output Hex）</strong></div>
+      <pre id="pg-flip-out-hex" class="mono small" style="margin:4px 0 10px;white-space:pre-wrap;word-break:break-all">-</pre>
+
+      <div class="small muted"><strong>逐字节 XOR 差异热区（高亮字节 = 发生翻转的字节）</strong></div>
+      <div id="pg-xor-bytes" style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px;font-family:monospace;font-size:0.84rem"></div>
+
+      <div id="pg-dec-wrap" style="display:none">
+        <div class="small muted"><strong>逆向解密往返输出（Round-Trip Decrypted Hex）</strong></div>
+        <pre id="pg-dec-hex" class="mono small" style="margin:4px 0 10px;white-space:pre-wrap;word-break:break-all">-</pre>
+      </div>
+
+      <div id="pg-sweep-wrap" style="display:none;margin-top:10px">
+        <div class="small muted" id="pg-sweep-title"><strong>多比特 SAC 扫描分布</strong></div>
+        <div id="pg-sweep-bars" style="display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:rgba(15,23,42,0.25)"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const selCipher = document.getElementById('pg-cipher');
+  const selPreset = document.getElementById('pg-preset');
+  const inVar = document.getElementById('pg-variant');
+  const inCnt = document.getElementById('pg-counter');
+  const inKey = document.getElementById('pg-key');
+  const inIv = document.getElementById('pg-iv');
+  const inPt = document.getElementById('pg-pt');
+  const selTarget = document.getElementById('pg-flip-target');
+  const inBit = document.getElementById('pg-flip-bit');
+  const selSweep = document.getElementById('pg-sweep');
+  const btnRun = document.getElementById('pg-run-btn');
+  let curPresets = [];
+
+  function applyPreset(idx) {
+    const p = curPresets[idx];
+    if (!p) return;
+    inVar.value = p.variant || '';
+    inCnt.value = p.counter || 0;
+    inKey.value = p.key_hex || '';
+    inIv.value = p.iv_hex || '';
+    inPt.value = p.plaintext_hex || '';
+  }
+
+  async function loadDefaults(slug, autoRun) {
+    document.getElementById('pg-detail-link').href = '/ciphers/' + encodeURIComponent(slug);
+    document.getElementById('pg-dossier-link').href = '/ciphers/' + encodeURIComponent(slug) + '/dossier';
+    const resp = await fetch('/api/playground/defaults/' + encodeURIComponent(slug));
+    const d = await resp.json();
+    if (!d || !d.ok) return;
+    curPresets = (d.presets && d.presets.length) ? d.presets : [d.defaults];
+    selPreset.innerHTML = '';
+    curPresets.forEach((p, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `#${idx + 1} ${p.variant || d.name} · ${p.source || 'KAT'} ${p.verified ? '✅' : ''}`;
+      selPreset.appendChild(opt);
+    });
+    applyPreset(0);
+    if (autoRun) await runPlayground();
+  }
+
+  async function runPlayground() {
+    btnRun.disabled = true;
+    document.getElementById('pg-elapsed').textContent = '运行中…';
+    try {
+      const payload = {
+        cipher: selCipher.value,
+        variant: inVar.value.trim(),
+        counter: Number(inCnt.value || 0),
+        key_hex: inKey.value.trim(),
+        iv_hex: inIv.value.trim(),
+        plaintext_hex: inPt.value.trim(),
+        flip_target: selTarget.value,
+        flip_bit: Number(inBit.value || 0),
+        sweep_bits: Number(selSweep.value || 0),
+      };
+      const resp = await fetch('/api/playground/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const r = await resp.json();
+      const statusRow = document.getElementById('pg-status-row');
+      if (!r || !r.ok) {
+        statusRow.innerHTML = `<span class="badge warn">❌ ${(r && r.error) || '执行失败'}</span>`;
+        document.getElementById('pg-elapsed').textContent = '错误';
+        return;
+      }
+      document.getElementById('pg-elapsed').textContent = `${r.elapsed_ms} ms`;
+      const badges = [];
+      badges.push(`<span class="badge info">模式：${r.mode === 'hash' ? 'Hash / Digest' : 'Encrypt + Decrypt'}</span>`);
+      if (r.mode === 'cipher') {
+        badges.push(`<span class="badge ${r.roundtrip_ok ? 'good' : 'warn'}">${r.roundtrip_ok ? '✅ 解密往返 100% 一致' : '⚠️ 解密不一致'}</span>`);
+      }
+      if (r.matches_official_kat) {
+        badges.push('<span class="badge good">🏆 匹配官方测试向量 (KAT)</span>');
+      }
+      const av = r.avalanche || {};
+      if (av.fallback_note) {
+        badges.push(`<span class="badge warn">ℹ️ ${av.fallback_note}</span>`);
+      }
+      statusRow.innerHTML = badges.join(' ');
+
+      document.getElementById('pg-av-pct').textContent = `${av.avalanche_pct ?? 0}%`;
+      document.getElementById('pg-av-hd').textContent = `${av.hamming_distance_bits ?? 0} / ${av.total_output_bits ?? 0}`;
+      document.getElementById('pg-out-hex').textContent = r.output_hex || '(empty)';
+      document.getElementById('pg-flip-out-hex').textContent = av.flipped_output_hex || '(empty)';
+
+      const xorBox = document.getElementById('pg-xor-bytes');
+      xorBox.innerHTML = '';
+      const xh = av.xor_diff_hex || '';
+      for (let i = 0; i < xh.length; i += 2) {
+        const b = xh.slice(i, i + 2);
+        const changed = b !== '00';
+        const span = document.createElement('span');
+        span.textContent = b;
+        span.title = `Byte #${i / 2}: 0x${b}`;
+        span.style.padding = '2px 5px';
+        span.style.borderRadius = '4px';
+        span.style.border = '1px solid var(--line)';
+        span.style.background = changed ? 'rgba(56,189,248,0.28)' : 'rgba(148,163,184,0.08)';
+        span.style.color = changed ? 'var(--accent)' : 'var(--muted)';
+        span.style.fontWeight = changed ? '700' : '400';
+        xorBox.appendChild(span);
+      }
+
+      const decWrap = document.getElementById('pg-dec-wrap');
+      if (r.mode === 'cipher' && r.decrypted_hex !== null && r.decrypted_hex !== undefined) {
+        decWrap.style.display = 'block';
+        document.getElementById('pg-dec-hex').textContent = r.decrypted_hex || '(empty)';
+      } else {
+        decWrap.style.display = 'none';
+      }
+
+      const sweepWrap = document.getElementById('pg-sweep-wrap');
+      if (r.sac_sweep && r.sac_sweep.per_bit_pcts && r.sac_sweep.per_bit_pcts.length) {
+        const sw = r.sac_sweep;
+        document.getElementById('pg-sweep-mean').textContent = `${sw.mean_avalanche_pct}%`;
+        sweepWrap.style.display = 'block';
+        document.getElementById('pg-sweep-title').innerHTML =
+          `<strong>多比特 SAC 扫描（${sw.target} 前 ${sw.bits_tested} 位）</strong>：均值 <code>${sw.mean_avalanche_pct}%</code> · 最小 <code>${sw.min_avalanche_pct}%</code> · 最大 <code>${sw.max_avalanche_pct}%</code> · 偏离 50% 仅 <code>${sw.sac_deviation_pct}%</code>`;
+        const bars = document.getElementById('pg-sweep-bars');
+        bars.innerHTML = '';
+        sw.per_bit_pcts.forEach((pct, idx) => {
+          const bar = document.createElement('div');
+          bar.title = `Bit #${idx}: ${pct}%`;
+          bar.style.flex = '1';
+          bar.style.height = Math.max(4, Math.min(100, pct)) + '%';
+          bar.style.borderRadius = '3px 3px 0 0';
+          bar.style.background = (pct >= 35 && pct <= 65) ? 'var(--good, #22c55e)' : 'var(--warn, #f59e0b)';
+          bars.appendChild(bar);
+        });
+      } else {
+        document.getElementById('pg-sweep-mean').textContent = '-';
+        sweepWrap.style.display = 'none';
+      }
+    } finally {
+      btnRun.disabled = false;
+    }
+  }
+
+  selCipher.addEventListener('change', () => loadDefaults(selCipher.value, true));
+  selPreset.addEventListener('change', () => { applyPreset(Number(selPreset.value || 0)); runPlayground(); });
+  btnRun.addEventListener('click', runPlayground);
+  document.querySelectorAll('.pg-quick').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const slug = btn.getAttribute('data-slug');
+      if (slug) {
+        selCipher.value = slug;
+        loadDefaults(slug, true);
+      }
+    });
+  });
+
+  loadDefaults(selCipher.value, true);
+})();
+</script>
+{% endblock %}

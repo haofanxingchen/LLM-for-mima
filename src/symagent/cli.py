@@ -4734,6 +4734,19 @@ def build_parser() -> argparse.ArgumentParser:
     hm_p.add_argument("--json", action="store_true")
     hm_p.set_defaults(func=cmd_heatmap)
 
+    pg_p = sub.add_parser("playground", help="⚡ 实时运行全库任意算法加解密/哈希与单比特翻转雪崩调试（SAC 50%）")
+    pg_p.add_argument("cipher", help="算法 slug，例如 aes / present / ascon-aead128 / sm4 / sha3 / chilow")
+    pg_p.add_argument("--key", default=None, help="自定义密钥十六进制（默认载入官方 KAT）")
+    pg_p.add_argument("--iv", default=None, help="自定义 Nonce/IV/Tweak 十六进制")
+    pg_p.add_argument("--pt", default=None, help="自定义明文/消息十六进制")
+    pg_p.add_argument("--variant", default=None, help="指定算法变体")
+    pg_p.add_argument("--counter", type=int, default=None, help="计数器（流密码/CTR 可选）")
+    pg_p.add_argument("--flip-target", choices=["plaintext", "key", "iv"], default="plaintext", help="单比特翻转目标")
+    pg_p.add_argument("--flip-bit", type=int, default=0, help="翻转比特位索引（默认 0）")
+    pg_p.add_argument("--sweep", type=int, default=0, help="可选多比特 SAC 扫描个数（如 16）")
+    pg_p.add_argument("--json", action="store_true")
+    pg_p.set_defaults(func=cmd_playground)
+
     return p
 
 
@@ -6076,6 +6089,44 @@ def cmd_heatmap(args: argparse.Namespace) -> int:
             print(f"    - {h['family']} ({h['family_total_ciphers']} ciphers) × {h['bucket_label']}")
     if args.out_csv or args.out_tex:
         print(f"  已写出：csv={args.out_csv or '-'} | tex={args.out_tex or '-'}")
+    return 0
+
+
+def cmd_playground(args: argparse.Namespace) -> int:
+    from . import playground as _pg
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    res = _pg.run_cipher_playground(
+        conn,
+        args.cipher,
+        key_hex=args.key,
+        iv_hex=args.iv,
+        plaintext_hex=args.pt,
+        variant=args.variant,
+        counter=args.counter,
+        flip_target=args.flip_target,
+        flip_bit=args.flip_bit,
+        sweep_bits=args.sweep,
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("ok") else 1
+    if not res.get("ok"):
+        print(f"[ERROR] {res.get('error')}")
+        return 1
+    av = res["avalanche"]
+    print(f"=== ⚡ SymAgent Live Playground: {res['name']} ({res['cipher']} · {res['mode']}) ===")
+    print(f"  Output Hex     : {res['output_hex']}")
+    if res["mode"] == "cipher":
+        print(f"  Round-Trip Dec : {'PASS' if res['roundtrip_ok'] else 'FAIL'} ({res['decrypted_hex']})")
+    print(f"  Matches KAT    : {'YES' if res['matches_official_kat'] else 'custom'}")
+    print(f"  Bit-Flip Target: {av['flip_target']}[bit {av['flip_bit']}] -> HD={av['hamming_distance_bits']}/{av['total_output_bits']} ({av['avalanche_pct']}%, SAC dev {av['sac_deviation_pct']}%)")
+    print(f"  XOR Diff Hex   : {av['xor_diff_hex']}")
+    if res.get("sac_sweep"):
+        sw = res["sac_sweep"]
+        print(f"  SAC Sweep ({sw['bits_tested']}b): mean={sw['mean_avalanche_pct']}% [min={sw['min_avalanche_pct']}%, max={sw['max_avalanche_pct']}%]")
+    print(f"  Elapsed        : {res['elapsed_ms']} ms")
     return 0
 
 
