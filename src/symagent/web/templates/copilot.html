@@ -46,6 +46,7 @@
       </span>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn-secondary" id="btn-escalate-director" title="把当前问题交给 AI 首席研究员自主建组、并行求解并生成 Overleaf 论文包">🏛️ 升级交给 AI 科研团队</button>
       <button type="button" class="btn-secondary" id="btn-plan">🗺️ 预览自主规划</button>
       <button type="button" id="btn-run">🚀 一键自主执行（SSE 流式）</button>
       <button type="button" class="btn-secondary" id="btn-cancel" style="display:none">⏹ 取消执行</button>
@@ -174,6 +175,13 @@
     }
   }
   if (btnClearSession) btnClearSession.addEventListener('click', () => setSession(null));
+  const btnEscDir = document.getElementById('btn-escalate-director');
+  if (btnEscDir) {
+    btnEscDir.addEventListener('click', () => {
+      const q = (promptEl && promptEl.value.trim()) || '研究 NIST 标准 Ascon-AEAD128 的差分-线性与密钥承诺安全边界';
+      window.location.href = '/director?topic=' + encodeURIComponent(q) + '&autorun=1';
+    });
+  }
 
   function sanitizeSvg(svgStr) {
     const s = String(svgStr || '').trim();

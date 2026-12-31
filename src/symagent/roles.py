@@ -157,7 +157,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
             "get_knowledge_graph", "get_research_memory", "list_experiments", "get_experiment",
             "list_evidence", "verify_evidence", "check_claim_contract", "living_memory_read",
             "living_memory_append", "living_memory_archive", "library_search", "library_read", "library_cards",
-            "library_card_add", "search_skills", "load_skill", "list_paper_reproductions", "read_file", "write_file", "finish",
+            "library_card_add", "draft_research_paper", "search_skills", "load_skill", "list_paper_reproductions", "read_file", "write_file", "finish",
         ],
         "prompt": (
             "你是知识整理员（@steward）。把本轮实验结果/核查结论提炼进有界活记忆："

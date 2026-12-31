@@ -8,9 +8,12 @@
     <p>{{ cipher.description }}</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a class="btn" href="{{ url_for('missions_page', cipher=cipher.slug) }}">🔭 启动长程探索</a>
+    <a class="btn" href="{{ url_for('director_page', topic='研究 ' ~ cipher.name ~ ' (' ~ cipher.slug ~ ') 的最新密码分析前沿、可验证区分器与安全边界', autorun=1) }}">🏛️ 交给 AI 研究团队</a>
+    <a class="btn-secondary" href="{{ url_for('research_gate_page', goal='评估对 ' ~ cipher.name ~ ' (' ~ cipher.slug ~ ') 开展新密码分析方向有没有人做过、值不值得做', autorun=1) }}">🧭 查重与价值评估</a>
+    <a class="btn-secondary" href="{{ url_for('missions_page', cipher=cipher.slug) }}">🔭 启动长程探索</a>
     <a class="btn-secondary" href="{{ url_for('copilot_page', prompt='请全面分析 ' ~ cipher.name ~ ' 的密码学性质、可执行实验与最新文献', autorun=1) }}">✨ 用副驾分析 {{ cipher.name }}</a>
     <button type="button" class="btn-secondary" id="live-kat-btn" data-slug="{{ cipher.slug }}">✅ 现场校验测试向量</button>
+    <button type="button" class="btn-secondary" id="watch-cipher-btn" data-slug="{{ cipher.slug }}" data-name="{{ cipher.name }}">🔔 加入防撞车监控</button>
     <button type="button" class="btn-secondary" onclick="window.symagentOpenTerminal('attack-frontier {{ cipher.slug }}')">⌨️ 攻击复杂度前沿</button>
   </div>
 </div>
@@ -40,6 +43,25 @@
       btn.disabled = false;
     }
   });
+  const watchBtn = document.getElementById('watch-cipher-btn');
+  if (watchBtn) {
+    watchBtn.addEventListener('click', async () => {
+      watchBtn.disabled = true;
+      const slug = watchBtn.getAttribute('data-slug');
+      const cname = watchBtn.getAttribute('data-name');
+      try {
+        const resp = await fetch('/api/watchlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: `${cname} (${slug}) cryptanalysis`, cipher: slug }),
+        });
+        const d = await resp.json();
+        watchBtn.textContent = d && d.ok ? (d.item && d.item.already_existed ? '🔔 已在监控中' : `✅ 已加入监控 #${d.item.id}`) : '⚠️ 添加失败';
+      } catch (_) {
+        watchBtn.disabled = false;
+      }
+    });
+  }
 })();
 </script>
 

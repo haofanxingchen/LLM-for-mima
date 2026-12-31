@@ -3170,13 +3170,18 @@ def cmd_quickstart(args: argparse.Namespace) -> int:
         print("⚡ 模型状态：离线自主副驾模式就绪（无需 API Key 即可自动规划并执行全部求解/验证）")
         print("   （可选：在 .env 配置 LLM API Key 后，auto 模式将自动升级为大模型 ReAct 自主规划）")
 
-    print("\n🚀 方式一：命令行一句话直接开始（复制即跑）")
-    for m in copilot.QUICK_MISSIONS[:5]:
+    print("\n🚀 方式一：AI 选题推荐 + 自主科研团队统筹 + 一键导出 Overleaf 论文包")
+    print('   symagent recommend-topics                              # AI 自动推荐高价值空白课题')
+    print('   symagent director "研究 Ascon-AEAD128 的差分-线性边界"  # 提主题自动建组并行求解')
+    print('   symagent draft-paper 1 --style zh_thesis --out paper.zip # 一键生成 Overleaf 论文包')
+    print('   symagent autopipeline --top 2 --mode local             # 全自动无人值守批量科研')
+    print('   symagent watch add "Ascon differential-linear"         # 课题防撞车监控')
+    print("\n💬 方式二：命令行一句话或交互式多轮副驾")
+    for m in copilot.QUICK_MISSIONS[:3]:
         print(f'   symagent ask "{m["prompt"]}"')
-    print("\n💬 方式二：进入多轮交互式副驾（支持输入 1/2/3 连续追问）")
     print("   symagent ask")
-    print("\n🌐 方式三：启动可视化 Web 智能副驾工作台")
-    print("   symagent web    # 浏览器打开 http://127.0.0.1:8000/copilot")
+    print("\n🌐 方式三：启动可视化 Web 工作台（首启自动零配置建库）")
+    print("   symagent web    # http://127.0.0.1:8000 (/director · /research-gate · /copilot)")
     return 0
 
 
@@ -4601,17 +4606,40 @@ def build_parser() -> argparse.ArgumentParser:
     rec_p.add_argument("--json", action="store_true")
     rec_p.set_defaults(func=cmd_recommend_topics)
 
-    wl_p = sub.add_parser("watch", help="🔔 课题防撞车监控列表（add / list / check / remove）")
-    wl_p.add_argument("action", nargs="?", choices=["list", "add", "check", "remove"], default="list")
+    wl_p = sub.add_parser("watch", help="🔔 课题防撞车监控列表（add / list / check / remove / schedule）")
+    wl_p.add_argument("action", nargs="?", choices=["list", "add", "check", "remove", "schedule"], default="list")
     wl_p.add_argument("target", nargs="*", help="add 时为课题文本；remove/check 可传监控 ID")
     wl_p.add_argument("--cipher", default=None)
     wl_p.add_argument("--method", default=None)
     wl_p.add_argument("--since", default="2024-01-01")
     wl_p.add_argument("--id", dest="watch_id", type=int, default=None)
+    wl_p.add_argument("--hour", type=int, default=8, help="schedule 每日定时巡检小时 (0-23)")
+    wl_p.add_argument("--minute", type=int, default=30, help="schedule 每日定时巡检分钟 (0-59)")
     wl_p.add_argument("--offline", action="store_true")
     wl_p.add_argument("--auto-ingest-drafts", action="store_true")
     wl_p.add_argument("--json", action="store_true")
     wl_p.set_defaults(func=cmd_watch)
+
+    dp2_p = sub.add_parser("draft-paper", help="📑 将任意 AI 研究团队统筹记录一键生成 Overleaf 可编译 LaTeX 论文草稿 (.tex / .zip)")
+    dp2_p.add_argument("run_id", type=int, help="AI 首席研究员统筹记录 ID（可在 /director 或 director_runs 查看）")
+    dp2_p.add_argument("--style", choices=["zh_thesis", "iacr_lncs", "ieee_trans"], default="zh_thesis")
+    dp2_p.add_argument("--author", default="SymAgent Autonomous Research Team")
+    dp2_p.add_argument("--title", default=None)
+    dp2_p.add_argument("--out", default=None, help="可选输出路径（.zip 导出完整 Overleaf 项目包，.tex 仅保存主文件）")
+    dp2_p.add_argument("--json", action="store_true")
+    dp2_p.set_defaults(func=cmd_draft_paper)
+
+    ap_p = sub.add_parser("autopipeline", help="🚀 全自动无人值守科研流水线：自动选题 → 加入防撞车监控 → AI 团队并行求解 → 导出复现包与 Overleaf 论文包")
+    ap_p.add_argument("--top", type=int, default=2, help="未指定 --topic 时自动选取最高价值空白课题数（1-6）")
+    ap_p.add_argument("--topic", action="append", default=None, help="可选：显式指定研究主题（可多次传入）")
+    ap_p.add_argument("--family", default=None, help="可选按算法家族筛选推荐选题")
+    ap_p.add_argument("--mode", choices=["auto", "local", "llm"], default="auto")
+    ap_p.add_argument("--online", action="store_true", help="立项查重阶段联网查询 5 大在线学术库（默认离线极速）")
+    ap_p.add_argument("--style", choices=["zh_thesis", "iacr_lncs", "ieee_trans"], default="zh_thesis")
+    ap_p.add_argument("--out-dir", default="data/autopipeline", help="产物输出目录")
+    ap_p.add_argument("--no-watchlist", action="store_true", help="不自动注册至课题防撞车监控列表")
+    ap_p.add_argument("--json", action="store_true")
+    ap_p.set_defaults(func=cmd_autopipeline)
 
     return p
 
@@ -5591,6 +5619,25 @@ def cmd_watch(args: argparse.Namespace) -> int:
     act = str(args.action or "list").strip().lower()
     raw_target = " ".join(args.target or []).strip()
 
+    if act == "schedule":
+        from .config import ROOT as _REPO_ROOT
+
+        sched = watchlist_lib.schedule_instructions(
+            hour=int(getattr(args, "hour", 8)),
+            minute=int(getattr(args, "minute", 30)),
+            auto_ingest_drafts=True,
+            repo_root=_REPO_ROOT,
+        )
+        if args.json:
+            print(json.dumps(sched, ensure_ascii=False, indent=2))
+        else:
+            print(f"=== ⏰ 每日 {sched['time']} 自动防撞车巡检定时配置 ===")
+            print("\n[Windows 任务计划程序（PowerShell / CMD 直接执行）]")
+            print(sched["windows_schtasks"])
+            print("\n[Linux / macOS Crontab（`crontab -e` 添加以下一行）]")
+            print(sched["linux_macos_crontab"])
+        return 0
+
     if act == "add":
         if not raw_target:
             print("error: watch add requires a topic", file=sys.stderr)
@@ -5650,6 +5697,74 @@ def cmd_watch(args: argparse.Namespace) -> int:
                 f"| 上次巡检={w.get('last_checked_at') or '未巡检'} | 新预警={w.get('last_new_count', 0)}"
             )
     return 0
+
+
+def cmd_draft_paper(args: argparse.Namespace) -> int:
+    from . import paper_drafter
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    out_raw = getattr(args, "out", None)
+    if out_raw and str(out_raw).lower().endswith(".zip"):
+        zbytes, meta = paper_drafter.build_overleaf_zip(
+            conn, args.run_id, style=args.style, author=args.author, title=args.title
+        )
+        out_p = Path(out_raw)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_bytes(zbytes)
+        meta["output_path"] = str(out_p)
+        if args.json:
+            print(json.dumps(meta, ensure_ascii=False, indent=2))
+        else:
+            print(
+                f"📑 Overleaf 论文项目包已导出：{out_p}\n"
+                f"   模板={meta['style']} | 核验引文={meta['citations_count']} | 图表={meta['figures_count']} | "
+                f"文件数={meta['files_count']} | 大小={meta['bytes']} bytes | SHA-256={meta['sha256'][:16]}…"
+            )
+        return 0
+
+    draft = paper_drafter.draft_paper_from_director_run(
+        conn, args.run_id, style=args.style, author=args.author, title=args.title
+    )
+    if out_raw:
+        out_p = Path(out_raw)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(draft["tex"], encoding="utf-8")
+        out_p.with_name("references.bib").write_text(draft["bib"], encoding="utf-8")
+        draft["output_path"] = str(out_p)
+    if args.json:
+        print(json.dumps(draft, ensure_ascii=False, indent=2))
+    elif out_raw:
+        print(
+            f"📑 LaTeX 论文草稿已保存：{out_raw}（配套 references.bib 共 {draft['verified_citations_count']} 条核验引文）"
+        )
+    else:
+        print(draft["tex"])
+    return 0
+
+
+def cmd_autopipeline(args: argparse.Namespace) -> int:
+    from . import autopipeline
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    res = autopipeline.run_autopipeline(
+        conn,
+        topics=args.topic,
+        top_n=int(args.top),
+        family=args.family,
+        mode=str(args.mode),
+        online_prior_art=bool(args.online),
+        paper_style=str(args.style),
+        register_watchlist=not bool(args.no_watchlist),
+        out_dir=Path(args.out_dir),
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(res.get("summary_md") or "")
+        print(f"📁 全部产物已归档至：{res.get('out_dir')}（汇总报告：{res.get('summary_path')}）")
+    return 0 if res.get("ok") else 1
 
 
 def main(argv: Optional[list[str]] = None) -> int:

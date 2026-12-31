@@ -693,11 +693,41 @@ MCP_TOOLS: List[Dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "enum": ["check", "list", "add", "remove"], "default": "check"},
+                "action": {"type": "string", "enum": ["check", "list", "add", "remove", "schedule"], "default": "check"},
                 "topic": {"type": "string", "description": "Topic to watch (when action='add')"},
                 "watch_id": {"type": "integer", "description": "Optional watch_id for check or remove"},
                 "online": {"type": "boolean", "default": True},
                 "auto_ingest_drafts": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "symagent_draft_research_paper",
+        "description": "Turn any AI Research Director run into an Overleaf-ready LaTeX manuscript (`zh_thesis`, `iacr_lncs`, or `ieee_trans`), 1-to-1 grounded `references.bib`, TikZ figures, and standalone offline `reproduce.py` verification script.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "run_id": {"type": "integer", "description": "AI Director run ID"},
+                "style": {"type": "string", "enum": ["zh_thesis", "iacr_lncs", "ieee_trans"], "default": "zh_thesis"},
+                "author": {"type": "string", "default": "SymAgent Autonomous Research Team"},
+                "title": {"type": "string"},
+            },
+            "required": ["run_id"],
+        },
+    },
+    {
+        "name": "symagent_autopipeline",
+        "description": "Run SymAgent's fully unattended end-to-end research pipeline: auto-select top unexplored topics (or explicit topics) -> register in anti-scoop watchlist -> run parallel AI Director teams -> export reproducible ZIP bundles (with reproduce.py) & Overleaf LaTeX paper ZIPs + SUMMARY.md.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topics": {"type": "array", "items": {"type": "string"}},
+                "top_n": {"type": "integer", "default": 1},
+                "family": {"type": "string"},
+                "mode": {"type": "string", "enum": ["auto", "local", "llm"], "default": "local"},
+                "online_prior_art": {"type": "boolean", "default": False},
+                "paper_style": {"type": "string", "enum": ["zh_thesis", "iacr_lncs", "ieee_trans"], "default": "zh_thesis"},
+                "register_watchlist": {"type": "boolean", "default": True},
             },
         },
     },
@@ -1237,6 +1267,8 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             from . import watchlist as watchlist_lib
 
             act = str(args.get("action") or "check").strip().lower()
+            if act == "schedule":
+                return watchlist_lib.schedule_instructions()
             if act == "list":
                 items = watchlist_lib.list_watches(conn)
                 return {"ok": True, "count": len(items), "items": items}
@@ -1252,6 +1284,33 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 watch_id=int(wid) if wid is not None else None,
                 online=bool(args.get("online", True)),
                 auto_ingest_drafts=bool(args.get("auto_ingest_drafts", False)),
+            )
+
+        if name == "symagent_draft_research_paper":
+            from . import paper_drafter
+
+            return paper_drafter.draft_paper_from_director_run(
+                conn,
+                int(args["run_id"]),
+                style=str(args.get("style") or "zh_thesis"),
+                author=str(args.get("author") or "SymAgent Autonomous Research Team"),
+                title=(str(args.get("title") or "").strip() or None),
+            )
+
+        if name == "symagent_autopipeline":
+            from . import autopipeline
+
+            raw_topics = args.get("topics")
+            topics = [str(x).strip() for x in raw_topics if str(x).strip()] if isinstance(raw_topics, list) else None
+            return autopipeline.run_autopipeline(
+                conn,
+                topics=topics,
+                top_n=max(1, min(4, int(args.get("top_n") or 1))),
+                family=(str(args.get("family") or "").strip() or None),
+                mode=str(args.get("mode") or "local"),
+                online_prior_art=bool(args.get("online_prior_art", False)),
+                paper_style=str(args.get("paper_style") or "zh_thesis"),
+                register_watchlist=bool(args.get("register_watchlist", True)),
             )
 
         raise KeyError(f"unknown MCP tool: {name}")

@@ -4,7 +4,7 @@
 <section class="hero">
   <h1>⚙️ 模型与系统配置中心（DeepSeek V3/R1 深适配）</h1>
   <p>
-    在线切换大模型提供商、配置 <strong>DeepSeek 双模型角色路由</strong>（<code>deepseek-reasoner</code> 负责推理规划与独立核查，<code>deepseek-chat</code> 负责高速工具执行）、开关 87 工具动态路由与 <strong>R1 规划 → V3 执行 → R1 复核</strong> 混合模式，并一键测试连通性与 KV 缓存状态。API Key 严格脱敏展示，绝不写入 Git 跟踪文件。
+    在线切换大模型提供商、配置 <strong>DeepSeek 双模型角色路由</strong>（<code>deepseek-reasoner</code> 负责推理规划与独立核查，<code>deepseek-chat</code> 负责高速工具执行）、开关 88 工具动态路由与 <strong>R1 规划 → V3 执行 → R1 复核</strong> 混合模式，并一键测试连通性与 KV 缓存状态。API Key 严格脱敏展示，绝不写入 Git 跟踪文件。
   </p>
   <div class="toolbar" style="margin-top:10px;margin-bottom:0">
     <span class="badge {{ 'good' if settings.key_present else 'warn' }}">API Key：{{ '已配置 (' + settings.key_masked + ')' if settings.key_present else '未配置' }}</span>
@@ -56,7 +56,7 @@
     </div>
 
     <div style="display:flex;gap:18px;flex-wrap:wrap;margin:14px 0">
-      <label class="small"><input id="s-dyn-tools" type="checkbox" {{ 'checked' if settings.dynamic_tool_routing else '' }}> 启用 87 工具动态意图路由（推荐 DeepSeek 开启，显著提升函数调用准确率与缓存命中）</label>
+      <label class="small"><input id="s-dyn-tools" type="checkbox" {{ 'checked' if settings.dynamic_tool_routing else '' }}> 启用 88 工具动态意图路由（推荐 DeepSeek 开启，显著提升函数调用准确率与缓存命中）</label>
       <label class="small"><input id="s-hybrid" type="checkbox" {{ 'checked' if settings.hybrid_deepseek else '' }}> 启用「R1 规划 → V3 执行 → R1 复核」混合双阶段编排（Hybrid DeepSeek）</label>
       <label class="small"><input id="s-stream" type="checkbox" {{ 'checked' if settings.stream else '' }}> 默认开启底层 SSE 流式保活（防止长思考超时）</label>
     </div>

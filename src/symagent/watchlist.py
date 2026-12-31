@@ -53,14 +53,36 @@ def add_watch(
     if not clean:
         raise ValueError("topic is required")
     parsed = prior_art.parse_research_target(conn, clean, cipher=cipher, method=method)
+    cslug = parsed.get("cipher_slug")
+    meth = parsed.get("method")
+
+    # Smart deduplication: avoid creating duplicate watch rows for the same topic or (cipher, method)
+    existing = query_one(
+        conn,
+        "SELECT id FROM research_watchlist WHERE LOWER(TRIM(topic)) = LOWER(?)",
+        (clean,),
+    )
+    if not existing and cslug and meth:
+        existing = query_one(
+            conn,
+            "SELECT id FROM research_watchlist WHERE cipher_slug=? AND method=?",
+            (cslug, meth),
+        )
+    if existing:
+        item = get_watch(conn, int(existing["id"])) or {}
+        item["already_existed"] = True
+        return item
+
     now = utcnow()
     cur = conn.execute(
         "INSERT INTO research_watchlist (topic, cipher_slug, method, since, created_at) "
         "VALUES (?, ?, ?, ?, ?)",
-        (clean, parsed.get("cipher_slug"), parsed.get("method"), str(since or "2024-01-01"), now),
+        (clean, cslug, meth, str(since or "2024-01-01"), now),
     )
     conn.commit()
-    return get_watch(conn, int(cur.lastrowid)) or {}
+    item = get_watch(conn, int(cur.lastrowid)) or {}
+    item["already_existed"] = False
+    return item
 
 
 def get_watch(conn: sqlite3.Connection, watch_id: int) -> Optional[Dict[str, Any]]:
@@ -185,4 +207,35 @@ def check_watchlist(
         "total_drafts_added": total_drafts_added,
         "checked_at": now,
         "items": checked_items,
+    }
+
+
+def schedule_instructions(
+    *,
+    hour: int = 8,
+    minute: int = 30,
+    auto_ingest_drafts: bool = True,
+    repo_root: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Generate copy-ready OS scheduler commands (Windows Task Scheduler & Linux/macOS cron)
+    for unattended daily anti-scoop watchlist monitoring."""
+    import sys
+
+    h = max(0, min(23, int(hour)))
+    m = max(0, min(59, int(minute)))
+    hhmm = f"{h:02d}:{m:02d}"
+    py_exe = sys.executable
+    flags = " --auto-ingest-drafts" if auto_ingest_drafts else ""
+    win_cmd = (
+        f'schtasks /Create /SC DAILY /TN "SymAgentWatchlistCheck" '
+        f'/TR "\\"{py_exe}\\" -m symagent watch check{flags}" /ST {hhmm} /F'
+    )
+    work_dir = str(repo_root) if repo_root else "."
+    cron_line = f"{m} {h} * * * cd \"{work_dir}\" && \"{py_exe}\" -m symagent watch check{flags} >> data/watchlist_cron.log 2>&1"
+    return {
+        "ok": True,
+        "time": hhmm,
+        "auto_ingest_drafts": auto_ingest_drafts,
+        "windows_schtasks": win_cmd,
+        "linux_macos_crontab": cron_line,
     }

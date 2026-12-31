@@ -26,6 +26,8 @@ data/compute_jobs/*
 data/copilot_workspace/
 data/team_runs/*
 data/director_runs/*
+data/autopipeline/*
+data/watchlist_cron.log
 data/memory/*
 data/evidence-signing.key
 !data/artifacts/.gitkeep

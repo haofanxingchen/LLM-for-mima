@@ -1604,6 +1604,20 @@ def export_director_bundle_zip(conn: sqlite3.Connection, ident: Any) -> Tuple[by
         if dg.get("tikz"):
             files[f"diagrams/{base}.tex"] = str(dg["tikz"]).encode("utf-8")
 
+    # Wave-23: Embed standalone offline reproduce.py + Overleaf-ready LaTeX manuscript draft
+    try:
+        from . import paper_drafter
+
+        draft = paper_drafter.draft_paper_from_director_run(conn, run["id"], style="zh_thesis")
+        files["reproduce.py"] = draft["reproduce_script"].encode("utf-8")
+        files["paper/main.tex"] = draft["tex"].encode("utf-8")
+        files["paper/references.bib"] = draft["bib"].encode("utf-8")
+        for fig in draft.get("figures") or []:
+            if fig.get("tex_path") and fig.get("tikz"):
+                files[f"paper/{fig['tex_path']}"] = (fig["tikz"] + "\n").encode("utf-8")
+    except Exception:
+        pass
+
     manifest_lines = [
         f"# SymAgent AI Research Director Bundle — #{run['id']} `{run['slug']}`",
         "",

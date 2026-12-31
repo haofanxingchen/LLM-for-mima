@@ -264,6 +264,18 @@ def create_app(db_path: Path | None = None) -> Flask:
                     "desc": f"{r['year'] or '-'} · {r['venue'] or '-'} · {r['slug']}",
                 })
             items.append({
+                "title": f"🏛️ 交给 AI 科研团队统筹研究：{q[:48]}",
+                "url": url_for("director_page", topic=q, autorun=1),
+                "kind": "director",
+                "desc": "AI 首席研究员自主查重、动态组建研究员并行求解、独立核查并生成论文包",
+            })
+            items.append({
+                "title": f"🧭 先查重评估值不值得做：{q[:48]}",
+                "url": url_for("research_gate_page", goal=q, autorun=1),
+                "kind": "research_gate",
+                "desc": "联动本地 KB + 在线 5 源学术库 + GRAVEYARD 评估原创空间与价值",
+            })
+            items.append({
                 "title": f"🚀 发给智能副驾分析：{q[:48]}",
                 "url": url_for("copilot_page", prompt=q, autorun=1),
                 "kind": "copilot",
@@ -3096,6 +3108,79 @@ def create_app(db_path: Path | None = None) -> Flask:
             mimetype="application/zip",
             headers={"Content-Disposition": f'attachment; filename="symagent-director-{run_id}-bundle.zip"'},
         )
+
+    @app.route("/api/director/runs/<int:run_id>/paper.tex")
+    def api_director_run_paper_tex(run_id: int):
+        from .. import paper_drafter
+
+        style = (request.args.get("style") or "zh_thesis").strip().lower()
+        author = (request.args.get("author") or "SymAgent Autonomous Research Team").strip()
+        try:
+            draft = paper_drafter.draft_paper_from_director_run(get_db(), run_id, style=style, author=author)
+        except KeyError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except ValueError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return Response(
+            draft["tex"],
+            mimetype="application/x-tex; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="symagent-director-{run_id}-{style}.tex"'},
+        )
+
+    @app.route("/api/director/runs/<int:run_id>/overleaf.zip")
+    def api_director_run_overleaf_zip(run_id: int):
+        from .. import paper_drafter
+
+        style = (request.args.get("style") or "zh_thesis").strip().lower()
+        author = (request.args.get("author") or "SymAgent Autonomous Research Team").strip()
+        try:
+            zbytes, _meta = paper_drafter.build_overleaf_zip(get_db(), run_id, style=style, author=author)
+        except KeyError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except ValueError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+        return Response(
+            zbytes,
+            mimetype="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="symagent-director-{run_id}-overleaf-{style}.zip"'},
+        )
+
+    @app.route("/api/director/runs/<int:run_id>/reproduce.py")
+    def api_director_run_reproduce_py(run_id: int):
+        from .. import director, paper_drafter
+
+        item = director.get_director_run(get_db(), run_id)
+        if not item:
+            return jsonify({"ok": False, "error": "director run not found"}), 404
+        script = paper_drafter.generate_reproduce_script(item)
+        return Response(
+            script,
+            mimetype="text/x-python; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="reproduce_director_{run_id}.py"'},
+        )
+
+    @app.route("/api/autopipeline/run", methods=["POST"])
+    def api_autopipeline_run():
+        from .. import autopipeline
+
+        body = request.get_json(silent=True) or {}
+        raw_topics = body.get("topics")
+        topics = [str(x).strip() for x in raw_topics if str(x).strip()] if isinstance(raw_topics, list) else None
+        try:
+            res = autopipeline.run_autopipeline(
+                get_db(),
+                topics=topics,
+                top_n=max(1, min(4, int(body.get("top_n") or 1))),
+                family=(str(body.get("family") or "").strip() or None),
+                mode=str(body.get("mode") or "local"),
+                online_prior_art=bool(body.get("online_prior_art", False)),
+                parallel=bool(body.get("parallel", True)),
+                paper_style=str(body.get("paper_style") or "zh_thesis"),
+                register_watchlist=bool(body.get("register_watchlist", True)),
+            )
+            return jsonify(res), (200 if res.get("ok") else 400)
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
 
     @app.route("/research-gate")
     def research_gate_page():

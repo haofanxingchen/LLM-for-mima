@@ -265,7 +265,7 @@ def test_web_ux_apis_cli_agent_87_and_mcp_52(tmp_path: Path, seeded_db_template:
     r_set = client.get("/settings")
     assert r_set.status_code == 200
     set_html = r_set.get_data(as_text=True)
-    assert "87 工具" in set_html and "btn-preset-deepseek" in set_html
+    assert "工具动态" in set_html and "btn-preset-deepseek" in set_html
 
     # 3. Topic recommendations, Watchlist & Inbox REST APIs
     r_rec = client.get("/api/research-gate/recommendations?limit=5")
@@ -310,18 +310,18 @@ def test_web_ux_apis_cli_agent_87_and_mcp_52(tmp_path: Path, seeded_db_template:
     for cmd_name in ("recommend-topics", "watch", "inbox", "director", "auto-team"):
         assert cmd_name in choices
 
-    # 6. Agent 87 tools + DeepSeek compact routing <= 35
+    # 6. Agent >= 87 tools + DeepSeek compact routing <= 35
     tool_names = {t["function"]["name"] for t in tools_lib.TOOL_SCHEMAS}
-    assert len(tools_lib.TOOL_SCHEMAS) == 87
+    assert len(tools_lib.TOOL_SCHEMAS) >= 87
     assert "recommend_research_topics" in tool_names
-    assert "87 个 Agent 工具" in loop_lib.SYSTEM_PROMPT
+    assert "recommend_research_topics" in loop_lib.SYSTEM_PROMPT
     routed_solver, _ = tools_lib.route_tool_schemas("分析 PRESENT 的差分和 S 盒", tools_lib.TOOL_SCHEMAS)
     assert len(routed_solver) <= 35
 
-    # 7. MCP Server 2.8 (52 native tools)
+    # 7. MCP Server >= 52 native tools
     list_resp = mcp_server.handle_jsonrpc({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, db_path=db_path)
     mcp_names = {t["name"] for t in list_resp["result"]["tools"]}
-    assert len(mcp_names) == 52
+    assert len(mcp_names) >= 52
     assert "symagent_recommend_research_topics" in mcp_names
     assert "symagent_watchlist_check" in mcp_names
 

@@ -1432,6 +1432,23 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "draft_research_paper",
+            "description": "Generate an Overleaf-ready LaTeX research manuscript (`main.tex`), 1-to-1 grounded BibTeX (`references.bib`, zero hallucinated keys), TikZ figures, and standalone offline `reproduce.py` script from any completed AI Research Director run.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "run_id": {"type": "integer", "description": "Director run ID from run_autonomous_research_team"},
+                    "style": {"type": "string", "enum": ["zh_thesis", "iacr_lncs", "ieee_trans"], "default": "zh_thesis"},
+                    "author": {"type": "string", "default": "SymAgent Autonomous Research Team"},
+                    "title": {"type": "string"},
+                },
+                "required": ["run_id"],
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1490,6 +1507,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "search_online_literature",
         "run_autonomous_research_team",
         "recommend_research_topics",
+        "draft_research_paper",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -1569,6 +1587,7 @@ _GROUP_TRIGGER_KEYWORDS: Dict[str, tuple[str, ...]] = {
         "prior art", "worth doing", "feasibility", "novelty", "在线文献", "eprint", "arxiv",
         "组建团队", "分配任务", "产生研究员", "统筹", "研究团队", "首席研究员", "director", "spawn researchers",
         "推荐选题", "今天研究什么", "做什么好", "recommend topics", "watchlist", "防撞车",
+        "论文草稿", "写论文", "overleaf", "latex", "bibtex", "draft paper", "毕设",
     ),
     "library_memory": (
         "pdf", "全文", "文献库", "知识卡", "活记忆", "library", "card", "memory", "摘录", "页码",
@@ -3311,6 +3330,20 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 ctx.conn,
                 family=(str(arguments.get("family") or "").strip() or None),
                 limit=int(arguments.get("limit") or 8),
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "draft_research_paper":
+        from .. import paper_drafter
+
+        try:
+            res = paper_drafter.draft_paper_from_director_run(
+                ctx.conn,
+                int(arguments["run_id"]),
+                style=str(arguments.get("style") or "zh_thesis"),
+                author=str(arguments.get("author") or "SymAgent Autonomous Research Team"),
+                title=(str(arguments.get("title") or "").strip() or None),
             )
             return {"ok": bool(res.get("ok")), "result": res}
         except Exception as exc:

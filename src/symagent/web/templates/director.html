@@ -85,10 +85,17 @@
   <div id="dir-report-card" class="card" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <h2 style="margin:0">4. 最终统筹研究报告与一键交付</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a id="dir-dl-zip" class="btn-secondary small" href="#" style="display:none">📦 下载完整研究包 (.zip)</a>
-        <a id="dir-dl-md" class="btn-secondary small" href="#" style="display:none">📄 下载 report.md</a>
-        <button type="button" id="dir-copy-md" class="btn-secondary small">📋 复制完整 Markdown 报告</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="dir-paper-style" style="width:auto;padding:4px 8px;font-size:0.82rem" title="选择 LaTeX 论文草稿模板">
+          <option value="zh_thesis">中文毕设/报告 (ctexart)</option>
+          <option value="iacr_lncs">IACR 英文会议 (LaTeX)</option>
+          <option value="ieee_trans">IEEE 双栏期刊 (IEEEtran)</option>
+        </select>
+        <a id="dir-dl-overleaf" class="btn-secondary small" href="#" style="display:none">📑 Overleaf 论文包 (.zip)</a>
+        <a id="dir-dl-repro" class="btn-secondary small" href="#" style="display:none">🔬 独立复现脚本 (.py)</a>
+        <a id="dir-dl-zip" class="btn-secondary small" href="#" style="display:none">📦 完整研究包 (.zip)</a>
+        <a id="dir-dl-md" class="btn-secondary small" href="#" style="display:none">📄 报告 (.md)</a>
+        <button type="button" id="dir-copy-md" class="btn-secondary small">📋 复制 Markdown</button>
       </div>
     </div>
     <pre id="dir-report-pre" style="white-space:pre-wrap;margin-top:10px;max-height:560px;overflow:auto"></pre>
@@ -132,7 +139,10 @@
               <td class="small">{{ h.completed_count }}/{{ h.researcher_count }} 人{% if h.spawned_specialists %} (+{{ h.spawned_specialists }}增派){% endif %}</td>
               <td><span class="badge {{ 'good' if h.status == 'completed' else 'warn' }}">{{ h.status }}</span></td>
               <td class="small muted">{{ h.elapsed_seconds }}s</td>
-              <td><a class="btn-secondary small" href="/api/director/runs/{{ h.id }}/bundle.zip">📦 ZIP</a></td>
+              <td style="white-space:nowrap">
+                <a class="btn-secondary small" href="/api/director/runs/{{ h.id }}/bundle.zip">📦 ZIP</a>
+                <a class="btn-secondary small" href="/api/director/runs/{{ h.id }}/overleaf.zip?style=zh_thesis">📑 Overleaf</a>
+              </td>
             </tr>
           {% endfor %}
         </tbody>
@@ -165,6 +175,9 @@
   const stopBtn = document.getElementById('dir-stop');
   const dlZip = document.getElementById('dir-dl-zip');
   const dlMd = document.getElementById('dir-dl-md');
+  const dlOverleaf = document.getElementById('dir-dl-overleaf');
+  const dlRepro = document.getElementById('dir-dl-repro');
+  const paperStyleSel = document.getElementById('dir-paper-style');
   const followupBox = document.getElementById('dir-followup-box');
 
   let currentRoster = [];
@@ -180,17 +193,28 @@
 
   function setRunLinks(runId) {
     currentRunId = runId;
+    const style = (paperStyleSel && paperStyleSel.value) || 'zh_thesis';
     if (runId) {
-      dlZip.href = '/api/director/runs/' + encodeURIComponent(runId) + '/bundle.zip';
-      dlMd.href = '/api/director/runs/' + encodeURIComponent(runId) + '/report.md';
+      const enc = encodeURIComponent(runId);
+      dlZip.href = '/api/director/runs/' + enc + '/bundle.zip';
+      dlMd.href = '/api/director/runs/' + enc + '/report.md';
+      dlOverleaf.href = '/api/director/runs/' + enc + '/overleaf.zip?style=' + encodeURIComponent(style);
+      dlRepro.href = '/api/director/runs/' + enc + '/reproduce.py';
       dlZip.style.display = 'inline-block';
       dlMd.style.display = 'inline-block';
+      dlOverleaf.style.display = 'inline-block';
+      dlRepro.style.display = 'inline-block';
       followupBox.style.display = 'block';
     } else {
       dlZip.style.display = 'none';
       dlMd.style.display = 'none';
+      dlOverleaf.style.display = 'none';
+      dlRepro.style.display = 'none';
       followupBox.style.display = 'none';
     }
+  }
+  if (paperStyleSel) {
+    paperStyleSel.addEventListener('change', () => { if (currentRunId) setRunLinks(currentRunId); });
   }
 
   function renderRoster() {
