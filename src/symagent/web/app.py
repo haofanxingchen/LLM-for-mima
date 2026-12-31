@@ -3037,7 +3037,7 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/director")
     def director_page():
-        from .. import director, prior_art
+        from .. import director, prior_art, projects as projects_lib
 
         conn = get_db()
         presets = [
@@ -3065,6 +3065,8 @@ def create_app(db_path: Path | None = None) -> Flask:
             recommendations=recs,
             default_topic=request.args.get("topic", presets[0]["topic"]),
             autorun=(request.args.get("autorun", "") in ("1", "true", "yes")),
+            initial_run_id=request.args.get("run_id", ""),
+            projects_list=projects_lib.list_projects(conn, limit=30),
             history=director.list_director_runs(conn, limit=20),
         )
 
@@ -3226,6 +3228,48 @@ def create_app(db_path: Path | None = None) -> Flask:
                 online_prior_art=bool(body.get("online_prior_art", False)),
                 max_researchers=int(body.get("max_researchers") or 4),
                 parallel=bool(body.get("parallel", True)),
+            )
+            return jsonify(res)
+        except KeyError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/director/runs/<int:run_id>/retry-researcher", methods=["POST"])
+    def api_director_run_retry_researcher(run_id: int):
+        from .. import director
+
+        body = request.get_json(silent=True) or {}
+        rid = str(body.get("researcher_id") or "").strip()
+        if not rid:
+            return jsonify({"ok": False, "error": "researcher_id is required"}), 400
+        try:
+            res = director.retry_director_researcher(
+                get_db(),
+                run_id,
+                rid,
+                mode=str(body.get("mode") or "") or None,
+            )
+            return jsonify(res)
+        except KeyError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/director/runs/<int:run_id>/attach-project", methods=["POST"])
+    def api_director_run_attach_project(run_id: int):
+        from .. import director
+
+        body = request.get_json(silent=True) or {}
+        raw_pid = body.get("project_id")
+        pid = int(raw_pid) if raw_pid not in (None, "", 0, "0") else None
+        ptitle = str(body.get("project_title") or "").strip() or None
+        try:
+            res = director.attach_director_run_to_project(
+                get_db(),
+                run_id,
+                project_id=pid,
+                project_title=ptitle,
             )
             return jsonify(res)
         except KeyError as exc:

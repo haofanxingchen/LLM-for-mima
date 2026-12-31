@@ -91,6 +91,13 @@
           <option value="iacr_lncs">IACR 英文会议 (LaTeX)</option>
           <option value="ieee_trans">IEEE 双栏期刊 (IEEEtran)</option>
         </select>
+        <select id="dir-project-select" style="width:auto;padding:4px 8px;font-size:0.82rem;display:none" title="选择归档目标课题（留空则自动新建）">
+          <option value="">＋ 自动新建课题归档</option>
+          {% for pr in projects_list or [] %}
+            <option value="{{ pr.id }}">📁 {{ pr.title[:28] }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" id="dir-attach-proj" class="btn-secondary small" style="display:none">📁 归档至课题</button>
         <a id="dir-dl-overleaf" class="btn-secondary small" href="#" style="display:none">📑 Overleaf 论文包 (.zip)</a>
         <a id="dir-dl-repro" class="btn-secondary small" href="#" style="display:none">🔬 独立复现脚本 (.py)</a>
         <a id="dir-dl-zip" class="btn-secondary small" href="#" style="display:none">📦 完整研究包 (.zip)</a>
@@ -209,6 +216,7 @@
 <script>
 (function() {
   const AUTORUN = {{ 'true' if autorun else 'false' }};
+  const INITIAL_RUN_ID = {{ (initial_run_id or '')|tojson }};
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sanitizeSvg = (raw) => {
     const s = String(raw || '').trim();
@@ -231,6 +239,8 @@
   const dlOverleaf = document.getElementById('dir-dl-overleaf');
   const dlRepro = document.getElementById('dir-dl-repro');
   const paperStyleSel = document.getElementById('dir-paper-style');
+  const projSel = document.getElementById('dir-project-select');
+  const attachProjBtn = document.getElementById('dir-attach-proj');
   const followupBox = document.getElementById('dir-followup-box');
 
   let currentRoster = [];
@@ -257,12 +267,16 @@
       dlMd.style.display = 'inline-block';
       dlOverleaf.style.display = 'inline-block';
       dlRepro.style.display = 'inline-block';
+      if (projSel) projSel.style.display = 'inline-block';
+      if (attachProjBtn) attachProjBtn.style.display = 'inline-block';
       followupBox.style.display = 'block';
     } else {
       dlZip.style.display = 'none';
       dlMd.style.display = 'none';
       dlOverleaf.style.display = 'none';
       dlRepro.style.display = 'none';
+      if (projSel) projSel.style.display = 'none';
+      if (attachProjBtn) attachProjBtn.style.display = 'none';
       followupBox.style.display = 'none';
     }
   }
@@ -286,6 +300,9 @@
       const sumDet = r.summary
         ? `<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">查看交付全文</summary><pre class="small" style="white-space:pre-wrap;max-height:200px;overflow:auto;margin-top:4px">${esc(r.summary)}</pre></details>`
         : '';
+      const retryBtn = (currentRunId && r.status !== 'working')
+        ? `<button type="button" class="btn-secondary small dir-retry-res-btn" data-rid="${esc(r.id)}" style="margin-top:8px">🔄 单独重试此员</button>`
+        : '';
       return `<div style="padding:12px;border:1px solid var(--border,#334155);border-left:4px solid ${stColor};border-radius:8px;background:rgba(15,23,42,0.45)">` +
         `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap">` +
         `<strong>${esc(r.name)}</strong>` +
@@ -294,8 +311,32 @@
         `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${isoBadge}<span class="badge info">${esc(r.base_role)} · ${esc(r.model_tier || 'fast')}</span>${dynBadge}</div>` +
         `<div class="small"><strong>分配任务：</strong>${esc(r.assigned_task)}</div>` +
         `<div class="small muted" style="margin-top:4px"><strong>预期交付：</strong>${esc(r.deliverable)}${r.elapsed_seconds != null ? ` · 耗时 ${esc(r.elapsed_seconds)}s` : ''}</div>` +
-        toolsTxt + sumDet + `</div>`;
+        toolsTxt + sumDet + retryBtn + `</div>`;
     }).join('');
+    rosterGrid.querySelectorAll('.dir-retry-res-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!currentRunId) return;
+        const rid = btn.dataset.rid;
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在重跑…';
+        try {
+          const resp = await fetch(`/api/director/runs/${encodeURIComponent(currentRunId)}/retry-researcher`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ researcher_id: rid, mode: 'local' }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+          renderFullResult(data.run);
+          statusBar.textContent = `✅ 已完成研究员 ${rid} 单独重试（保持隔离级别：${data.isolation_preserved}）并刷新最终报告。`;
+          window.symagentToast && window.symagentToast(`🔄 研究员 ${rid} 重试完成`, 'good');
+        } catch (err) {
+          statusBar.textContent = '❌ 单独重试失败：' + (err && err.message ? err.message : err);
+          btn.disabled = false;
+          btn.textContent = '🔄 单独重试此员';
+        }
+      });
+    });
   }
 
   function renderDecisions() {
@@ -352,6 +393,29 @@
     statusBar.textContent = '✅ 已复制完整 Markdown 研究报告到剪贴板';
     window.symagentToast && window.symagentToast('✅ 已复制完整 Markdown 研究报告', 'good');
   });
+
+  if (attachProjBtn) {
+    attachProjBtn.addEventListener('click', async () => {
+      if (!currentRunId) return;
+      attachProjBtn.disabled = true;
+      try {
+        const pid = projSel ? projSel.value : '';
+        const resp = await fetch(`/api/director/runs/${encodeURIComponent(currentRunId)}/attach-project`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pid ? { project_id: Number(pid) } : {}),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+        statusBar.innerHTML = `✅ 已一键归档至课题工作台：<a href="${esc(data.project_url)}"><strong>${esc(data.project.title)}</strong></a>（就绪度 ${esc(data.project.readiness.readiness_pct)}%）`;
+        window.symagentToast && window.symagentToast('📁 已归档至课题工作台', 'good');
+      } catch (err) {
+        statusBar.textContent = '❌ 归档失败：' + (err && err.message ? err.message : err);
+      } finally {
+        attachProjBtn.disabled = false;
+      }
+    });
+  }
 
   // Web AutoPipeline batch launcher
   const apBtn = document.getElementById('ap-run-btn');
@@ -594,7 +658,17 @@
     });
   }
 
-  if (AUTORUN && document.getElementById('dir-topic').value.trim()) {
+  if (INITIAL_RUN_ID) {
+    fetch('/api/director/runs/' + encodeURIComponent(INITIAL_RUN_ID))
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.id) {
+          renderFullResult(data);
+          statusBar.textContent = `已自动载入关联的 AI 统筹记录 #${data.id} (${data.slug})`;
+        }
+      })
+      .catch(() => {});
+  } else if (AUTORUN && document.getElementById('dir-topic').value.trim()) {
     setTimeout(() => document.getElementById('dir-form').dispatchEvent(new Event('submit', { cancelable: true })), 150);
   }
 })();

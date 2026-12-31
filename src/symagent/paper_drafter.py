@@ -23,7 +23,7 @@ import sqlite3
 import zipfile
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import bibtex_export, director
+from . import bibtex_export, director, kb
 from .db import query_one, utcnow
 
 SUPPORTED_STYLES = ("zh_thesis", "iacr_lncs", "ieee_trans")
@@ -60,8 +60,11 @@ def _safe_slug_key(raw: str) -> str:
 def _collect_grounded_citations(
     conn: sqlite3.Connection,
     run: Dict[str, Any],
+    *,
+    extra_paper_slugs: Optional[List[str]] = None,
 ) -> Tuple[List[str], str, List[Dict[str, Any]]]:
-    r"""Collect ONLY verified citations from the Director run's prior_art_gate (local KB + online hits).
+    r"""Collect ONLY verified citations from the Director run's prior_art_gate (local KB + online hits)
+    plus any SOTA comparison table paper slugs.
 
     Guarantees 1-to-1 correspondence between emitted `\cite{key}` references and `references.bib`.
     """
@@ -100,6 +103,8 @@ def _collect_grounded_citations(
     _add_local_slug(best_atk.get("source_slug"))
     for lp in (loc.get("local_papers") or [])[:8]:
         _add_local_slug(lp.get("slug"))
+    for esl in (extra_paper_slugs or []):
+        _add_local_slug(esl)
 
     for idx, hit in enumerate((onl.get("hits") or [])[:6], start=1):
         title = str(hit.get("title") or "").strip()
@@ -323,7 +328,42 @@ def draft_paper_from_director_run(
     roster = run.get("roster") or []
     decisions = run.get("decisions") or []
 
-    cite_keys, bib_text, cite_records = _collect_grounded_citations(conn, run)
+    # Detect target ciphers to auto-embed a grounded Related Work SOTA booktabs table
+    sota_ciphers: List[str] = []
+    for cs in list(ch.get("detected_ciphers") or []):
+        c_norm = str(cs).strip().lower()
+        if c_norm and c_norm not in sota_ciphers:
+            sota_ciphers.append(c_norm)
+    for extra_c in (
+        (pa.get("parsed") or {}).get("cipher_slug"),
+        loc.get("cipher_slug"),
+    ):
+        c_norm = str(extra_c or "").strip().lower()
+        if c_norm and c_norm not in sota_ciphers:
+            sota_ciphers.append(c_norm)
+
+    sota_table_tex = ""
+    sota_extra_slugs: List[str] = []
+    if sota_ciphers:
+        try:
+            from . import lit_review
+
+            lr = lit_review.generate_literature_review(conn, ciphers=sota_ciphers[:4], limit_papers=20)
+            if lr.get("attacks"):
+                sota_table_tex = str(lr.get("latex_table") or "").strip()
+                for atk in lr["attacks"][:30]:
+                    sl = str(atk.get("source_slug") or "").strip()
+                    if sl:
+                        sota_extra_slugs.append(sl)
+        except Exception:
+            sota_table_tex = ""
+
+    kb_st = kb.stats(conn)
+    kb_c_cnt = int(kb_st.get("ciphers") or 0)
+    kb_a_cnt = int(kb_st.get("attacks") or 0)
+    kb_p_cnt = int(kb_st.get("papers") or 0)
+
+    cite_keys, bib_text, cite_records = _collect_grounded_citations(conn, run, extra_paper_slugs=sota_extra_slugs)
     figures = _build_figures_payload(run)
     is_en = st in ("iacr_lncs", "ieee_trans")
 
@@ -361,7 +401,7 @@ def draft_paper_from_director_run(
         lines.append(
             f"本文报告了由 SymAgent AI 首席研究员自主统筹完成的一项对称密码分析与安全评估研究，主题为"
             f"「{_tex_escape(topic, max_len=240)}」（运行编号 \\#{run['id']}，引擎 \\texttt{{{_tex_escape(run.get('engine_used'))}}}）。"
-            f"在正式投入求解算力前，系统首先联动本地 356 算法/691 核验攻击/1,050 篇文献知识库与 5 大在线学术数据库完成四层立项查重，"
+            f"在正式投入求解算力前，系统首先联动本地 {kb_c_cnt} 算法/{kb_a_cnt} 核验攻击/{kb_p_cnt:,} 篇文献知识库与 5 大在线学术数据库完成四层立项查重，"
             f"给出研判结论 \\texttt{{{_tex_escape(verdict)}}}（五维综合评分 {overall_score}/100）。"
             f"随后首席研究员按主题领域动态组建了 {len(roster)} 名专业研究员（交付完成 {completed_n}/{len(roster)}，"
             f"中途动态增派专家 {spawned_n} 名），并强制引入 \\texttt{{clean\\_room}} 隔离独立核查员对全部关键数值执行复算。"
@@ -425,6 +465,27 @@ def draft_paper_from_director_run(
                 f"（攻击类型 \\texttt{{{_tex_escape(best_atk.get('attack_type'))}}}，模型 \\texttt{{{_tex_escape(best_atk.get('model'))}}}，"
                 f"时间复杂度 $T = 2^{{{best_atk.get('time_log2', '?')}}}$，数据复杂度 $D = 2^{{{best_atk.get('data_log2', '?')}}}$）。"
             )
+        lines.append("")
+
+    if sota_table_tex:
+        lines.append(
+            r"\subsection{Related Work and State-of-the-Art Benchmark Comparison}"
+            if is_en else
+            r"\subsection{相关工作与目标算法历年 SOTA 攻防基准对比}"
+        )
+        if is_en:
+            lines.append(
+                f"To position this study against published cryptanalytic milestones on "
+                f"\\texttt{{{_tex_escape(', '.join(sota_ciphers[:4]))}}}, the verified SymAgent knowledge base "
+                f"automatically compiles the chronological SOTA comparison table below with 1-to-1 grounded BibTeX citations."
+            )
+        else:
+            lines.append(
+                f"为准确锚定本研究相对于目标算法（\\texttt{{{_tex_escape(', '.join(sota_ciphers[:4]))}}}）既有公开成果的位置，"
+                f"下表由 SymAgent 已核验知识库自动编译生成，所有引用键均与随附 \\texttt{{references.bib}} 严格 1-to-1 对齐。"
+            )
+        lines.append("")
+        lines.append(sota_table_tex)
         lines.append("")
 
     # Section 2: Autonomous Research Team & Parallel DAG Governance
@@ -577,6 +638,8 @@ def draft_paper_from_director_run(
         "bib": bib_text,
         "cite_keys": cite_keys,
         "verified_citations_count": len(cite_keys),
+        "sota_table_included": bool(sota_table_tex),
+        "sota_ciphers": sota_ciphers[:4],
         "figures_count": len(figures),
         "figures": figures,
         "reproduce_script": generate_reproduce_script(run),

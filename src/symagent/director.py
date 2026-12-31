@@ -1071,6 +1071,20 @@ def run_autonomous_research(
         llm_cfg.get("api_key") or "localhost" in str(llm_cfg.get("base_url")) or "127.0.0.1" in str(llm_cfg.get("base_url"))
     ))
     use_llm = (req_mode == "llm" and llm_ready) or (req_mode == "auto" and llm_ready)
+    budget_note = None
+    if use_llm:
+        try:
+            bst = usage.check_budget_status(conn)
+            if bst.get("exceeded"):
+                use_llm = False
+                budget_note = "已触及 USD 成本上限护栏（" + "; ".join(bst.get("reasons") or []) + "），自动降级为本地确定性自主统筹引擎。"
+        except Exception:
+            pass
+    usage_before_totals = {}
+    try:
+        usage_before_totals = dict(usage.summary(conn).get("totals") or {})
+    except Exception:
+        usage_before_totals = {}
 
     slug = _slug(clean_topic)
     now = utcnow()
@@ -1132,6 +1146,9 @@ def run_autonomous_research(
     else:
         charter, roster = _build_local_research_plan(conn, clean_topic, prior_gate, max_researchers=max_researchers)
 
+    if budget_note:
+        charter["budget_guardrail_note"] = budget_note
+        charter["scope_adjustment"] = f"{budget_note} {charter.get('scope_adjustment') or ''}".strip()
     if parent_context:
         charter["parent_run_id"] = parent_context.get("parent_run_id")
         charter["followup_instruction"] = parent_context.get("followup_instruction")
@@ -1399,6 +1416,17 @@ def run_autonomous_research(
 
     charter["_diagrams"] = diagrams_all
     charter["parallel_waves_run"] = parallel_waves_run
+    try:
+        u_after = dict(usage.summary(conn).get("totals") or {})
+        charter["cost_telemetry"] = {
+            "llm_calls": max(0, int(u_after.get("calls") or 0) - int(usage_before_totals.get("calls") or 0)),
+            "prompt_tokens": max(0, int(u_after.get("prompt_tokens") or 0) - int(usage_before_totals.get("prompt_tokens") or 0)),
+            "completion_tokens": max(0, int(u_after.get("completion_tokens") or 0) - int(usage_before_totals.get("completion_tokens") or 0)),
+            "cache_hit_tokens": max(0, int(u_after.get("cache_hit_tokens") or 0) - int(usage_before_totals.get("cache_hit_tokens") or 0)),
+            "estimated_cost_usd": round(max(0.0, float(u_after.get("estimated_cost_usd") or 0.0) - float(usage_before_totals.get("estimated_cost_usd") or 0.0)), 6),
+        }
+    except Exception:
+        pass
     _save_run(
         conn, run_id,
         status=final_status, engine_used=engine_used,
@@ -1709,4 +1737,218 @@ def compare_director_runs(
             "removed_researchers": sorted(set_a - set_b),
             "is_continuation_pair": pb_s["parent_run_id"] == pa_s["id"] or pa_s["parent_run_id"] == pb_s["id"],
         },
+    }
+
+
+def retry_director_researcher(
+    conn: sqlite3.Connection,
+    run_id: Any,
+    researcher_id: str,
+    *,
+    mode: Optional[str] = None,
+    workspace: Optional[Path] = None,
+    on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
+) -> Dict[str, Any]:
+    """Re-execute ONLY a single targeted/failed/partial researcher inside an existing Director run,
+    strictly preserving `clean_room` isolation, updating the blackboard and re-synthesizing the report."""
+    ensure_tables(conn)
+    run = get_director_run(conn, run_id)
+    if not run:
+        raise KeyError(f"director run not found: {run_id}")
+
+    rid = str(researcher_id or "").strip()
+    roster = list(run.get("roster") or [])
+    target_idx = next((i for i, r in enumerate(roster) if str(r.get("id")) == rid), None)
+    if target_idx is None:
+        raise KeyError(f"researcher {rid!r} not found in director run #{run['id']}")
+
+    target = dict(roster[target_idx])
+    charter = dict(run.get("charter") or {})
+    prior_gate = dict(run.get("prior_art_gate") or {})
+    decisions = list(run.get("decisions") or [])
+    blackboard = list(run.get("blackboard") or [])
+    diagrams_all = [d for d in (run.get("diagrams") or []) if str(d.get("researcher_id") or "") != rid]
+
+    def _emit(evt: Dict[str, Any]) -> None:
+        if on_event is not None:
+            try:
+                on_event(evt)
+            except Exception:
+                pass
+
+    cfg = load_config()
+    llm_cfg = cfg.get("llm") or {}
+    llm_ready = bool(llm_cfg.get("model") and llm_cfg.get("base_url") and (
+        llm_cfg.get("api_key") or "localhost" in str(llm_cfg.get("base_url")) or "127.0.0.1" in str(llm_cfg.get("base_url"))
+    ))
+    req_mode = str(mode or run.get("mode") or "local").strip().lower()
+    use_llm = (req_mode == "llm" and llm_ready)
+
+    ws = workspace or (director_root() / str(run["slug"]) / "workspace")
+    ws.mkdir(parents=True, exist_ok=True)
+
+    # Strictly preserve Clean-Room memory isolation when retrying a clean_room verifier
+    iso = str(target.get("isolation") or "standard").lower()
+    prior_bb = [] if iso in ("clean_room", "zero_import") else [b for b in blackboard if str(b.get("researcher_id")) != rid]
+
+    if use_llm:
+        outcome = _execute_researcher_llm(
+            conn, str(run["topic"]), charter, prior_gate, target, prior_bb, llm_cfg,
+            max_tool_rounds=6, max_seconds=120.0, on_event=_emit,
+        )
+    else:
+        outcome = _execute_researcher_local(conn, target, ws, _emit)
+
+    target["status"] = outcome["status"]
+    target["model"] = outcome.get("model")
+    target["session_id"] = outcome.get("session_id")
+    target["elapsed_seconds"] = outcome.get("elapsed_seconds")
+    target["tool_outputs"] = outcome.get("tool_outputs") or []
+    target["summary"] = outcome.get("summary") or ""
+    target["retried_count"] = int(target.get("retried_count") or 0) + 1
+    target["retried_at"] = utcnow()
+    roster[target_idx] = target
+
+    if outcome.get("diagrams"):
+        diagrams_all.extend(outcome["diagrams"])
+
+    bb_entry = {
+        "researcher_id": target["id"],
+        "researcher_name": target["name"],
+        "base_role": target.get("base_role", "scout"),
+        "isolation": iso,
+        "status": outcome["status"],
+        "summary": outcome.get("summary") or "",
+        "elapsed_seconds": outcome.get("elapsed_seconds"),
+        "timestamp": utcnow(),
+        "retried": True,
+    }
+    replaced = False
+    for i, b in enumerate(blackboard):
+        if str(b.get("researcher_id")) == rid:
+            blackboard[i] = bb_entry
+            replaced = True
+            break
+    if not replaced:
+        blackboard.append(bb_entry)
+
+    decisions.append({
+        "after_researcher": target["name"],
+        "after_researcher_id": rid,
+        "decision": "RETRY_ACCEPTED" if outcome["status"] == "completed" else "RETRY_PARTIAL",
+        "rationale": f"已单独重跑研究员 {target['name']}（隔离模式=`{iso}`，第 {target['retried_count']} 次重试），状态=`{outcome['status']}`，耗时 `{outcome.get('elapsed_seconds')}s`。",
+        "timestamp": utcnow(),
+    })
+
+    final_status = "completed" if all(r.get("status") == "completed" for r in roster) else "partial"
+    final_md = _render_executive_report(
+        str(run["topic"]), charter, prior_gate, roster, decisions, blackboard, str(run.get("engine_used") or "local-director")
+    )
+    charter["_diagrams"] = diagrams_all
+    _save_run(
+        conn, int(run["id"]),
+        status=final_status,
+        engine_used=str(run.get("engine_used") or "local-director"),
+        charter=charter,
+        prior_art_gate=prior_gate,
+        roster=roster,
+        decisions=decisions,
+        blackboard=blackboard,
+        final_report_md=final_md,
+        elapsed_seconds=round(float(run.get("elapsed_seconds") or 0.0) + float(outcome.get("elapsed_seconds") or 0.0), 3),
+        finished=True,
+    )
+    try:
+        rdir = director_root() / str(run["slug"])
+        rdir.mkdir(parents=True, exist_ok=True)
+        (rdir / "report.md").write_text(final_md, encoding="utf-8")
+    except Exception:
+        pass
+
+    updated = get_director_run(conn, int(run["id"]))
+    return {
+        "ok": True,
+        "run_id": int(run["id"]),
+        "researcher_id": rid,
+        "isolation_preserved": iso,
+        "researcher": target,
+        "run": updated,
+    }
+
+
+def attach_director_run_to_project(
+    conn: sqlite3.Connection,
+    run_id: Any,
+    *,
+    project_id: Optional[int] = None,
+    project_title: Optional[str] = None,
+) -> Dict[str, Any]:
+    """One-click attach an AI Research Director run (and its detected target ciphers) to an
+    existing or newly auto-created persistent Research Project workspace (`/projects`)."""
+    from . import projects as projects_lib
+
+    ensure_tables(conn)
+    run = get_director_run(conn, run_id)
+    if not run:
+        raise KeyError(f"director run not found: {run_id}")
+
+    ch = run.get("charter") or {}
+    pa = run.get("prior_art_gate") or {}
+    ciphers: List[str] = []
+    for c in list(ch.get("detected_ciphers") or []):
+        cs = str(c).strip().lower()
+        if cs and cs not in ciphers:
+            ciphers.append(cs)
+    parsed_c = str((pa.get("parsed") or {}).get("cipher_slug") or "").strip().lower()
+    if parsed_c and parsed_c not in ciphers:
+        ciphers.append(parsed_c)
+
+    created_new = False
+    if project_id is not None:
+        proj = projects_lib.get_project(conn, int(project_id))
+        if not proj:
+            raise KeyError(f"research project not found: {project_id}")
+        pid = int(proj["id"])
+    else:
+        title = (project_title or "").strip() or f"课题：{str(run['topic'])[:52]}"
+        created = projects_lib.create_project(
+            conn,
+            title,
+            description=f"由 AI 首席研究员统筹任务 #{run['id']} 自动归档（立项查重 {pa.get('verdict') or '-'} · {pa.get('overall_score') or '-'}/100）。",
+            target_ciphers=ciphers,
+            tags=["director-archived"],
+        )
+        if not created.get("ok"):
+            raise ValueError(str(created.get("error") or "failed to create project"))
+        pid = int(created["project"]["id"])
+        created_new = True
+
+    projects_lib.attach_item(
+        conn,
+        pid,
+        kind="director_run",
+        item_ref=str(run["id"]),
+        title=f"AI 团队统筹 #{run['id']} · {str(run['topic'])[:48]}",
+        url=f"/director?run_id={run['id']}",
+        meta={
+            "slug": run["slug"],
+            "status": run["status"],
+            "engine_used": run["engine_used"],
+            "prior_art_verdict": pa.get("verdict"),
+            "prior_art_score": pa.get("overall_score"),
+        },
+    )
+    for cs in ciphers:
+        projects_lib.attach_item(conn, pid, kind="cipher", item_ref=cs)
+
+    proj_final = projects_lib.get_project(conn, pid)
+    return {
+        "ok": True,
+        "run_id": int(run["id"]),
+        "project_id": pid,
+        "project_slug": proj_final["slug"],
+        "project_url": f"/projects/{proj_final['slug']}",
+        "created_new_project": created_new,
+        "attached_ciphers": ciphers,
+        "project": proj_final,
     }
