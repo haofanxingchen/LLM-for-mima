@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}每日科研简报与批量审计 · SymAgent{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+  <div>
+    <h1>📰 每日自动科研简报 &amp; 批量合规审计中心</h1>
+    <p class="small muted">零配置聚合全库 <strong>{{ briefing.kb_health.ciphers }}</strong> 算法健康度、5 级定位分布、前沿高价值研究切入点、废弃算法迁移警戒与防撞车/预算护栏状态；支持一键批量审计任意算法列表。</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn" href="{{ url_for('api_briefing_md') }}">⬇ 下载今日简报 (.md)</a>
+    <a class="btn-secondary" href="{{ url_for('auto_analyze_page') }}">🤖 单算法一键分析</a>
+    <a class="btn-secondary" href="{{ url_for('director_page') }}">🏛️ AI 自主科研团队</a>
+  </div>
+</div>
+
+<div class="grid cols-4" style="margin-top:12px">
+  <div class="card stat">
+    <div class="value">{{ briefing.kb_health.verified_ciphers }}/{{ briefing.kb_health.ciphers }}</div>
+    <div class="label">算法全核验 · {{ briefing.kb_health.verified_vectors }} KAT</div>
+    <div class="hint">{{ briefing.kb_health.papers }} 文献 · {{ briefing.kb_health.attacks }} 攻击 · {{ briefing.kb_health.standards }} 标准</div>
+  </div>
+  <div class="card stat">
+    <div class="value" style="color:var(--accent)">{{ briefing.lifecycle_counts.get('hot', 0) }}</div>
+    <div class="label">🔥 前沿热门算法</div>
+    <div class="hint">⭐ 常用 {{ briefing.lifecycle_counts.get('common', 0) }} · 🔬 学术 {{ briefing.lifecycle_counts.get('academic', 0) }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value" style="color:var(--bad)">{{ briefing.lifecycle_counts.get('deprecated', 0) }}</div>
+    <div class="label">⛔ 废弃高危算法</div>
+    <div class="hint">🕰️ 遗留 {{ briefing.lifecycle_counts.get('legacy', 0) }}（已全配迁移方案）</div>
+  </div>
+  <div class="card stat">
+    <div class="value" style="color:var(--good)">{{ briefing.kb_health.pq_ready_count }}</div>
+    <div class="label">⚛️ 256-bit 抗量子就绪</div>
+    <div class="hint">≥5 引擎深度支持：{{ briefing.kb_health.multi_solver_count }} 个</div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px;border-left:4px solid var(--accent)">
+  <h2 style="margin-top:0">📦 一键批量算法合规与雪崩审计器</h2>
+  <p class="small muted">选择预置分组或直接粘贴逗号/换行分隔的算法名、中文简称或标准号（如 <code>国密SM4, FIPS 197, Triple-DES, MD5, RC4, SP 800-232</code>），立即逐项运行实时 KAT 校验、单比特 SAC 雪崩测试、废弃风险识别与迁移建议。</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <button type="button" class="btn-secondary ba-preset" data-mode="status" data-val="deprecated">⛔ 排查废弃算法 (前 15)</button>
+    <button type="button" class="btn-secondary ba-preset" data-mode="portfolio" data-val="china-gm">🇨🇳 国密标准组合</button>
+    <button type="button" class="btn-secondary ba-preset" data-mode="portfolio" data-val="nist-lwc-finalists">🏅 NIST LWC 决赛组合</button>
+    <button type="button" class="btn-secondary ba-preset" data-mode="portfolio" data-val="pqc-256bit">⚛️ 256-bit 抗量子组合</button>
+    <button type="button" class="btn-secondary ba-preset" data-mode="status" data-val="hot">🔥 前沿热门算法 (前 15)</button>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input id="ba-custom-input" type="text" value="国密SM4, FIPS 197, SP 800-232, Triple-DES, MD5, RC4" placeholder="输入逗号分隔的算法列表（支持中文/标准别名）" style="flex:1;min-width:260px">
+    <button type="button" class="btn" id="ba-run-custom">🚀 运行批量审计</button>
+    <button type="button" class="btn-secondary" id="ba-dl-csv" style="display:none">⬇ 导出 CSV</button>
+  </div>
+  <div id="ba-status" class="flash" style="display:none;margin-top:10px"></div>
+  <div id="ba-result" style="margin-top:12px"></div>
+</div>
+
+<div class="grid cols-2" style="margin-top:14px">
+  <div class="card">
+    <h2 style="margin-top:0">🔥 今日高价值前沿研究切入点</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>算法</th><th>家族</th><th>攻击 / 轮数</th><th>裕度</th><th>引擎</th><th>快捷操作</th></tr>
+        </thead>
+        <tbody>
+          {% for h in briefing.hot_research_opportunities %}
+            <tr>
+              <td><a href="{{ h.detail_url }}"><strong>{{ h.name }}</strong></a><br><span class="small muted">{{ h.slug }}</span></td>
+              <td><span class="badge info">{{ h.family }}</span></td>
+              <td class="small">{{ h.best_attack_rounds or '-' }} / {{ h.rounds or '-' }}</td>
+              <td class="small">{{ h.safety_margin_pct ~ '%' if h.safety_margin_pct is not none else '-' }}</td>
+              <td><span class="badge good">🧩 {{ h.solver_count }}</span></td>
+              <td style="white-space:nowrap">
+                <a class="btn-secondary small" style="padding:2px 7px;font-size:0.75rem" href="{{ h.auto_analyze_url }}">🤖 分析</a>
+                <a class="btn-secondary small" style="padding:2px 7px;font-size:0.75rem" href="{{ h.director_url }}">🏛️ 团队</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0">⛔ 废弃算法警戒与推荐迁移</h2>
+      <a class="small" href="{{ url_for('ciphers', status='deprecated') }}">查看全部 {{ briefing.lifecycle_counts.get('deprecated', 0) }} 个 →</a>
+    </div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table>
+        <thead>
+          <tr><th>废弃算法</th><th>推荐替代标准</th><th>一键对比</th></tr>
+        </thead>
+        <tbody>
+          {% for d in briefing.deprecated_watchlist %}
+            <tr>
+              <td><a href="{{ d.detail_url }}"><strong>{{ d.name }}</strong></a> <span class="badge bad">⛔</span></td>
+              <td class="small">
+                {% for s in d.recommended_slugs %}
+                  <a href="{{ url_for('cipher_detail', slug=s) }}"><code>{{ s }}</code></a>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </td>
+              <td><a class="btn-secondary small" style="padding:2px 8px;font-size:0.75rem" href="{{ d.compare_url }}">⚖️ 对比</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="grid cols-3" style="margin-top:14px">
+  <div class="card">
+    <h3 style="margin-top:0">🔔 防撞车与待审文献收件箱</h3>
+    <p class="small">防撞车监控：<strong>{{ briefing.watchlist.count }}</strong> 条 · 收件箱待审草稿：<strong>{{ briefing.inbox.pending_count }}</strong> 篇</p>
+    <a class="btn-secondary small" href="{{ url_for('research_gate_page') }}">打开查重与监控中心</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">🏛️ 近期 AI 团队与科研课题</h3>
+    <p class="small">近期统筹运行：<strong>{{ briefing.recent_director_runs|length }}</strong> 次 · 活跃课题：<strong>{{ briefing.active_projects|length }}</strong> 个</p>
+    <a class="btn-secondary small" href="{{ url_for('projects_page') }}">查看科研课题工作台</a>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">💰 DeepSeek 预算与缓存状态</h3>
+    <p class="small">累计调用：<strong>{{ briefing.budget.summary.total_calls or 0 }}</strong> 次 · 估算成本：<strong>${{ '%.4f'|format(briefing.budget.summary.total_cost_usd or 0) }}</strong></p>
+    <a class="btn-secondary small" href="{{ url_for('usage_page') }}">查看用量与成本模拟器</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  const statusEl = document.getElementById('ba-status');
+  const resEl = document.getElementById('ba-result');
+  const inputEl = document.getElementById('ba-custom-input');
+  const runBtn = document.getElementById('ba-run-custom');
+  const dlCsvBtn = document.getElementById('ba-dl-csv');
+  let lastPayload = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderBatch(d) {
+    if (!d || !d.ok) {
+      resEl.innerHTML = `<div class="flash bad">${esc((d && d.error) || '批量审计失败')}</div>`;
+      dlCsvBtn.style.display = 'none';
+      return;
+    }
+    const s = d.summary;
+    const rowsHtml = (d.items || []).map(it => `
+      <tr>
+        <td><a href="${esc(it.detail_url)}"><strong>${esc(it.name)}</strong></a><br><span class="small muted">${esc(it.slug)}</span></td>
+        <td><span class="badge ${esc(it.lifecycle_css)}">${esc(it.lifecycle_badge)}</span></td>
+        <td><span class="badge ${esc(it.compliance_css)}">${esc(it.compliance_badge)}</span></td>
+        <td>${it.kat_ok ? '✅' : '⚠️'}</td>
+        <td class="small">${it.avalanche_pct != null ? esc(it.avalanche_pct) + '%' : '-'}</td>
+        <td class="small">${it.key_bits_max ? esc(it.key_bits_max) + 'b' : '-'}</td>
+        <td class="small">${it.safety_margin_pct != null ? esc(it.safety_margin_pct) + '%' : '-'}</td>
+        <td>${it.pq_ready ? '✅' : '-'}</td>
+        <td class="small">${it.recommended_replacement ? `<a href="${esc(it.compare_url)}">${esc(it.recommended_replacement)} ⚖️</a>` : '-'}</td>
+        <td><a class="btn-secondary small" style="padding:2px 7px;font-size:0.75rem" href="${esc(it.auto_analyze_url)}">🤖</a></td>
+      </tr>
+    `).join('');
+
+    resEl.innerHTML = `
+      <div class="small" style="margin-bottom:8px">
+        <strong>${esc(d.source_label)}</strong> · 共审计 <strong>${s.total}</strong> 项 · 合规通过 <strong>${s.compliance_passed}/${s.total}</strong> (${s.compliance_pass_rate_pct}%)
+        · KAT 通过 <strong>${s.kat_passed}/${s.total}</strong> · 废弃告警 <strong style="color:var(--bad)">${s.deprecated_count}</strong>
+        · 256-bit 抗量子 <strong>${s.pq_ready_count}</strong> · 耗时 ${d.elapsed_seconds}s
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>算法</th><th>定位</th><th>合规结论</th><th>KAT</th><th>SAC雪崩</th><th>密钥</th><th>裕度</th><th>抗量子</th><th>迁移建议</th><th>深度</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+    dlCsvBtn.style.display = 'inline-block';
+  }
+
+  async function runBatch(payload) {
+    lastPayload = payload;
+    statusEl.style.display = 'block';
+    statusEl.className = 'flash';
+    statusEl.textContent = '正在实时运行批量 KAT 校验、SAC 雪崩检测与合规审计…';
+    try {
+      const resp = await fetch('/api/batch-audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      statusEl.className = 'flash ' + (data.ok ? 'good' : 'warn');
+      statusEl.textContent = data.ok
+        ? `✅ 批量审计完成：${data.summary.total} 项（KAT ${data.summary.kat_passed}/${data.summary.total}，废弃告警 ${data.summary.deprecated_count}，耗时 ${data.elapsed_seconds}s）`
+        : `⚠️ ${data.error || '失败'}`;
+      renderBatch(data);
+    } catch (e) {
+      statusEl.className = 'flash bad';
+      statusEl.textContent = '请求失败：' + e;
+    }
+  }
+
+  runBtn.addEventListener('click', () => {
+    const raw = (inputEl.value || '').split(/[,，\n]+/).map(x => x.trim()).filter(Boolean);
+    if (!raw.length) return;
+    runBatch({ ciphers: raw, limit: 30 });
+  });
+
+  document.querySelectorAll('.ba-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-mode');
+      const val = btn.getAttribute('data-val');
+      if (mode === 'portfolio') runBatch({ portfolio_id: val, limit: 20 });
+      else runBatch({ status: val, limit: 15 });
+    });
+  });
+
+  dlCsvBtn.addEventListener('click', async () => {
+    if (!lastPayload) return;
+    const resp = await fetch('/api/batch-audit.csv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lastPayload),
+    });
+    const text = await resp.text();
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'symagent_batch_audit.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+})();
+</script>
+{% endblock %}

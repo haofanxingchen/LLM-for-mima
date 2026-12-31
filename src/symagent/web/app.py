@@ -718,6 +718,72 @@ def create_app(db_path: Path | None = None) -> Flask:
         res = kb_dispatch.auto_analyze_cipher(get_db(), cipher_q, depth=depth)
         return jsonify(res), (200 if res.get("ok") else 404)
 
+    @app.route("/briefing")
+    def briefing_page():
+        from .. import automation_hub
+
+        briefing = automation_hub.generate_daily_briefing(get_db())
+        return render_template("briefing.html", briefing=briefing)
+
+    @app.route("/api/briefing")
+    def api_briefing():
+        from .. import automation_hub
+
+        top_gaps = max(1, min(int(request.args.get("top_gaps") or 6), 15))
+        dep_n = max(1, min(int(request.args.get("deprecated_sample") or 8), 20))
+        return jsonify(automation_hub.generate_daily_briefing(get_db(), top_gaps=top_gaps, deprecated_sample=dep_n))
+
+    @app.route("/api/briefing.md")
+    def api_briefing_md():
+        from .. import automation_hub
+
+        b = automation_hub.generate_daily_briefing(get_db())
+        return Response(
+            b["markdown"],
+            mimetype="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="symagent_daily_briefing.md"'},
+        )
+
+    @app.route("/api/batch-audit", methods=["POST"])
+    def api_batch_audit():
+        from .. import automation_hub
+
+        body = request.get_json(silent=True) or {}
+        raw_ciphers = body.get("ciphers")
+        if isinstance(raw_ciphers, str):
+            raw_ciphers = [x.strip() for x in raw_ciphers.replace("，", ",").split(",") if x.strip()]
+        res = automation_hub.run_batch_cipher_audit(
+            get_db(),
+            status=(str(body.get("status") or "").strip() or None),
+            portfolio_id=(str(body.get("portfolio_id") or "").strip() or None),
+            ciphers=raw_ciphers if isinstance(raw_ciphers, list) else None,
+            limit=max(1, min(int(body.get("limit") or 20), 50)),
+        )
+        return jsonify(res), (200 if res.get("ok") else 400)
+
+    @app.route("/api/batch-audit.csv", methods=["POST"])
+    def api_batch_audit_csv():
+        from .. import automation_hub
+
+        body = request.get_json(silent=True) or {}
+        raw_ciphers = body.get("ciphers")
+        if isinstance(raw_ciphers, str):
+            raw_ciphers = [x.strip() for x in raw_ciphers.replace("，", ",").split(",") if x.strip()]
+        res = automation_hub.run_batch_cipher_audit(
+            get_db(),
+            status=(str(body.get("status") or "").strip() or None),
+            portfolio_id=(str(body.get("portfolio_id") or "").strip() or None),
+            ciphers=raw_ciphers if isinstance(raw_ciphers, list) else None,
+            limit=max(1, min(int(body.get("limit") or 20), 50)),
+        )
+        if not res.get("ok"):
+            return jsonify(res), 400
+        return Response(
+            automation_hub.to_batch_csv(res),
+            mimetype="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="symagent_batch_audit.csv"'},
+        )
+
     @app.route("/ciphers/<slug>/dossier")
     def cipher_dossier_page(slug: str):
         from .. import dossier as _dossier
