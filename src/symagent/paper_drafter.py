@@ -425,7 +425,12 @@ def draft_paper_from_director_run(
         )
     lines.append("")
 
-    # Table 1: Prior-Art 5-Axis Evaluation
+    # Table 1: Prior-Art 5-Axis Evaluation (Python 3.11 safe: no backslashes inside f-string expressions)
+    ax1 = r"Originality Headroom (30\%)" if is_en else r"原创与未重叠空间（30\%）"
+    ax2 = r"Scientific Significance (25\%)" if is_en else r"科研意义与安全边际（25\%）"
+    ax3 = r"Method Gap (20\%)" if is_en else r"方法空白度（20\%）"
+    ax4 = r"Platform Feasibility (15\%)" if is_en else r"平台求解可执行性（15\%）"
+    ax5 = r"Internal Memory Dedup (10\%)" if is_en else r"内部历史与死路防重复（10\%）"
     lines += [
         r"\begin{table}[t]",
         r"\centering",
@@ -435,11 +440,11 @@ def draft_paper_from_director_run(
         r"\toprule",
         ("Evaluation Axis & Score (0--100) \\\\" if is_en else "评估维度 & 得分（0--100） \\\\"),
         r"\midrule",
-        f"{'Originality Headroom (30\\%)' if is_en else '原创与未重叠空间（30\\%）'} & {scores.get('originality_headroom', '-')} \\\\",
-        f"{'Scientific Significance (25\\%)' if is_en else '科研意义与安全边际（25\\%）'} & {scores.get('scientific_significance', '-')} \\\\",
-        f"{'Method Gap (20\\%)' if is_en else '方法空白度（20\\%）'} & {scores.get('method_gap', '-')} \\\\",
-        f"{'Platform Feasibility (15\\%)' if is_en else '平台求解可执行性（15\\%）'} & {scores.get('platform_feasibility', '-')} \\\\",
-        f"{'Internal Memory Dedup (10\\%)' if is_en else '内部历史与死路防重复（10\\%）'} & {scores.get('memory_dedup_health', '-')} \\\\",
+        f"{ax1} & {scores.get('originality_headroom', '-')} \\\\",
+        f"{ax2} & {scores.get('scientific_significance', '-')} \\\\",
+        f"{ax3} & {scores.get('method_gap', '-')} \\\\",
+        f"{ax4} & {scores.get('platform_feasibility', '-')} \\\\",
+        f"{ax5} & {scores.get('memory_dedup_health', '-')} \\\\",
         r"\midrule",
         f"\\textbf{{{'Overall Weighted Score' if is_en else '加权综合评分'}}} & \\textbf{{{overall_score}}} \\\\",
         f"{'Gate Verdict' if is_en else '立项研判结论'} & \\texttt{{{_tex_escape(verdict)}}} \\\\",

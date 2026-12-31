@@ -27,7 +27,7 @@ def source_fingerprint(rel_paths: Iterable[str]) -> str:
         p = ROOT / rel
         h.update(rel.encode("utf-8"))
         if p.exists():
-            h.update(p.read_bytes())
+            h.update(p.read_bytes().replace(b"\r\n", b"\n"))
         else:
             h.update(b"<missing>")
     return h.hexdigest()[:24]

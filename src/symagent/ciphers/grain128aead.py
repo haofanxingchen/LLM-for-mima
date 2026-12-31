@@ -1,4 +1,4 @@
-﻿"""Reference implementation of Grain-128AEADv2.
+"""Reference implementation of Grain-128AEADv2.
 
 Grain-128AEADv2 is a 128-bit-key authenticated stream cipher with a
 96-bit nonce and a 64-bit tag.  The implementation follows the official
