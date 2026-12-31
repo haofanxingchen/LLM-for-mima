@@ -742,6 +742,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_inbox_triage",
+        "description": "AI-curate pending online literature drafts in kb/literature/inbox.yaml: score symmetric cryptanalysis relevance (0-100), detect duplicates against the 1,050-paper KB, infer canonical taxonomy, or batch-dismiss noise / approve recommended drafts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["triage", "dismiss_noise", "approve_recommended"], "default": "triage"},
+                "limit": {"type": "integer", "default": 50},
+            },
+        },
+    },
 ]
 
 
@@ -1333,6 +1344,14 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 fix_fts=bool(args.get("fix_fts", True)),
                 normalize_taxonomy=False,
             )
+
+        if name == "symagent_inbox_triage":
+            from . import inbox_curator
+
+            act = str(args.get("action") or "triage").strip().lower()
+            if act in ("dismiss_noise", "approve_recommended"):
+                return inbox_curator.batch_curate_inbox(conn, action=act)
+            return inbox_curator.triage_inbox_drafts(conn, limit=int(args.get("limit") or 50))
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

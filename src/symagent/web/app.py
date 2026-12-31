@@ -234,7 +234,19 @@ def create_app(db_path: Path | None = None) -> Flask:
             p for p in pages
             if not ql or ql in p["title"].lower() or ql in p["desc"].lower() or ql in p["url"].lower()
         ][:8]
-        items = list(matched_pages)
+        from .. import activity as activity_lib
+
+        bm_items = [
+            {
+                "title": f"⭐ {b['title']}",
+                "url": b["url"],
+                "kind": "bookmark",
+                "desc": f"我的收藏 ({b['kind']})" + (f" · {b['note']}" if b.get("note") else ""),
+            }
+            for b in activity_lib.list_bookmarks(conn, limit=8)
+            if not ql or ql in b["title"].lower() or ql in b["item_key"].lower()
+        ]
+        items = list(bm_items[:4]) + list(matched_pages)
         if ql:
             c_rows = query(
                 conn,
@@ -329,7 +341,7 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/")
     def index():
-        from .. import prior_art, watchlist as watchlist_lib
+        from .. import activity as activity_lib, prior_art, watchlist as watchlist_lib
 
         conn = get_db()
         stats = kb.stats(conn)
@@ -354,6 +366,8 @@ def create_app(db_path: Path | None = None) -> Flask:
             cards_total=counts["method_cards"],
             watchlist_count=len(watchlist_lib.list_watches(conn, limit=50)),
             inbox_count=len(prior_art.list_inbox_drafts(limit=100)),
+            recent_activity=activity_lib.get_recent_activity(conn, limit=8),
+            bookmarks=activity_lib.list_bookmarks(conn, limit=12),
         )
 
     @app.route("/api/dashboard/analytics")
@@ -522,13 +536,22 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/ciphers/<slug>")
     def cipher_detail(slug: str):
+        from .. import activity as activity_lib
+
         conn = get_db()
         record = kb.get_cipher(conn, slug)
         if not record:
             abort(404)
         related_standards = kb.standards_for_cipher(conn, slug, record.get("name") or slug)
         frontier = long_horizon_lib.get_cipher_attack_frontier(conn, slug)
-        return render_template("cipher_detail.html", cipher=record, standards=related_standards, frontier=frontier)
+        starred_keys = {b["item_key"] for b in activity_lib.list_bookmarks(conn, kind="cipher", limit=200)}
+        return render_template(
+            "cipher_detail.html",
+            cipher=record,
+            standards=related_standards,
+            frontier=frontier,
+            is_starred=(slug in starred_keys),
+        )
 
     @app.route("/search")
     def search_page():
@@ -3229,7 +3252,7 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/research-gate")
     def research_gate_page():
-        from .. import prior_art, watchlist as watchlist_lib
+        from .. import inbox_curator, prior_art, watchlist as watchlist_lib
 
         conn = get_db()
         presets = [
@@ -3263,12 +3286,14 @@ def create_app(db_path: Path | None = None) -> Flask:
             },
         ]
         recs = prior_art.recommend_research_topics(conn, limit=6).get("recommendations") or []
+        triage = inbox_curator.triage_inbox_drafts(conn, limit=50)
         return render_template(
             "research_gate.html",
             presets=presets,
             recommendations=recs,
             watches=watchlist_lib.list_watches(conn, limit=30),
-            inbox_drafts=prior_art.list_inbox_drafts(limit=30),
+            inbox_drafts=triage.get("items") or [],
+            inbox_triage=triage,
             default_goal=request.args.get("goal", presets[0]["goal"]),
             autorun=(request.args.get("autorun", "") in ("1", "true", "yes")),
             history=prior_art.list_recent_checks(conn, limit=15),
@@ -3353,6 +3378,75 @@ def create_app(db_path: Path | None = None) -> Flask:
             res = prior_art.dismiss_inbox_draft(slug)
             return jsonify(res), (200 if res.get("ok") else 404)
         return jsonify({"ok": False, "error": "action must be 'approve' or 'dismiss'"}), 400
+
+    @app.route("/api/literature/inbox/triage")
+    def api_literature_inbox_triage():
+        from .. import inbox_curator
+
+        limit = max(1, min(100, int(request.args.get("limit", "50") or 50)))
+        return jsonify(inbox_curator.triage_inbox_drafts(get_db(), limit=limit))
+
+    @app.route("/api/literature/inbox/batch", methods=["POST"])
+    def api_literature_inbox_batch():
+        from .. import inbox_curator
+
+        body = request.get_json(silent=True) or {}
+        action = str(body.get("action") or "dismiss_noise").strip().lower()
+        res = inbox_curator.batch_curate_inbox(get_db(), action=action)
+        return jsonify(res), (200 if res.get("ok") else 400)
+
+    @app.route("/api/director/compare")
+    def api_director_compare():
+        from .. import director
+
+        a = request.args.get("a")
+        b = request.args.get("b")
+        if not a or not b:
+            return jsonify({"ok": False, "error": "query parameters 'a' and 'b' are required"}), 400
+        try:
+            return jsonify(director.compare_director_runs(get_db(), int(a), int(b)))
+        except KeyError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/activity")
+    def api_activity():
+        from .. import activity as activity_lib
+
+        limit = max(1, min(50, int(request.args.get("limit", "12") or 12)))
+        items = activity_lib.get_recent_activity(get_db(), limit=limit)
+        return jsonify({"ok": True, "count": len(items), "items": items})
+
+    @app.route("/api/bookmarks", methods=["GET", "POST"])
+    def api_bookmarks():
+        from .. import activity as activity_lib
+
+        conn = get_db()
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            kind = str(body.get("kind") or "topic")
+            item_key = str(body.get("item_key") or body.get("key") or "").strip()
+            title = str(body.get("title") or item_key).strip()
+            url = str(body.get("url") or "/").strip()
+            note = str(body.get("note") or "")
+            if not item_key:
+                return jsonify({"ok": False, "error": "item_key is required"}), 400
+            if body.get("toggle"):
+                return jsonify(activity_lib.toggle_bookmark(conn, kind=kind, item_key=item_key, title=title, url=url, note=note))
+            item = activity_lib.add_bookmark(conn, kind=kind, item_key=item_key, title=title, url=url, note=note)
+            return jsonify({"ok": True, "item": item})
+        kind_f = (request.args.get("kind") or "").strip() or None
+        items = activity_lib.list_bookmarks(conn, kind=kind_f, limit=50)
+        return jsonify({"ok": True, "count": len(items), "items": items})
+
+    @app.route("/api/bookmarks/<int:bm_id>", methods=["DELETE"])
+    @app.route("/api/bookmarks/<int:bm_id>/delete", methods=["POST"])
+    def api_bookmarks_delete(bm_id: int):
+        from .. import activity as activity_lib
+
+        ok = activity_lib.remove_bookmark(get_db(), bm_id)
+        return jsonify({"ok": ok, "id": bm_id}), (200 if ok else 404)
 
     @app.route("/api/research-gate/assess", methods=["POST"])
     def api_research_gate_assess():

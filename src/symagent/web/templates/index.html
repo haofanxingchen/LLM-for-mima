@@ -90,6 +90,48 @@
   {% endfor %}
 </div>
 
+<h2>🕒 跨模块最近研究动态 &amp; ⭐ 我的科研收藏夹</h2>
+<div class="grid cols-2" style="margin-bottom:18px">
+  <div class="card">
+    <h3 style="margin-top:0">🕒 最近研究活动（AI 团队 · 查重 · 副驾 · 实验 · 监控）</h3>
+    {% if recent_activity %}
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% for act in recent_activity %}
+          <a href="{{ act.url }}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);color:inherit;text-decoration:none">
+            <div style="min-width:0">
+              <div class="small"><strong>{{ act.icon }} {{ act.title }}</strong></div>
+              <div class="small muted">{{ act.label }} · {{ act.meta }}</div>
+            </div>
+            <span class="badge {{ act.tone }}">{{ act.status }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="small muted">尚无近期研究记录；从上方输入任意研究主题即可开始。</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 style="margin:0">⭐ 我的科研收藏夹（同步置顶至 Ctrl+K 速跳）</h3>
+      <span class="badge info">{{ (bookmarks or [])|length }}</span>
+    </div>
+    {% if bookmarks %}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+        {% for b in bookmarks %}
+          <a class="btn-secondary small" href="{{ b.url }}">★ {{ b.title }}</a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="small muted" style="margin-top:10px">暂无收藏；在任意算法详情页点击 <strong>⭐ 收藏算法</strong>，即可置顶到此处与 <code>Ctrl+K</code> 速跳面板。</p>
+    {% endif %}
+    <div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary small" href="{{ url_for('director_page') }}">🏛️ AI 研究团队</a>
+      <a class="btn-secondary small" href="{{ url_for('research_gate_page') }}">🧭 查重与防撞车</a>
+      <a class="btn-secondary small" href="{{ url_for('db_audit_page') }}">🔄 一键全库同步</a>
+    </div>
+  </div>
+</div>
+
 <h2>📊 实时知识库与自动分析能力</h2>
 <div class="grid cols-4">
   <div class="card stat"><div class="value">{{ stats.ciphers }}</div><div class="label">算法档案</div><div class="hint">{{ stats.verified_ciphers }}/{{ stats.ciphers }} 全部核验 · {{ stats.verified_vectors }} 组 KAT</div></div>

@@ -272,11 +272,35 @@ def cmd_search_kb(args: argparse.Namespace) -> int:
 
 
 def cmd_inbox(args: argparse.Namespace) -> int:
-    from . import prior_art
+    from . import inbox_curator, prior_art
 
     conn = _conn()
     action = str(getattr(args, "action", None) or "list").strip().lower()
     slug = str(getattr(args, "slug", None) or "").strip()
+    if action == "triage":
+        if getattr(args, "auto_dismiss_noise", False):
+            res = inbox_curator.batch_curate_inbox(conn, action="dismiss_noise")
+            print(json.dumps(res, ensure_ascii=False, indent=2) if getattr(args, "json", False) else f"🧹 已批量清理 {res['processed_count']} 条重复/噪声草稿（剩余 {res['remaining_drafts']} 条）")
+            return 0
+        if getattr(args, "auto_approve_recommended", False):
+            res = inbox_curator.batch_curate_inbox(conn, action="approve_recommended")
+            print(json.dumps(res, ensure_ascii=False, indent=2) if getattr(args, "json", False) else f"✨ 已批量转正入库 {res['processed_count']} 篇推荐论文（剩余 {res['remaining_drafts']} 条）")
+            return 0
+        tri = inbox_curator.triage_inbox_drafts(conn, limit=int(args.limit))
+        if getattr(args, "json", False):
+            print(json.dumps(tri, ensure_ascii=False, indent=2))
+            return 0
+        c = tri["counts"]
+        print(
+            f"=== 📥 AI 文献草稿箱智能分诊（共 {tri['total']} 篇）===\n"
+            f"  推荐转正={c['RECOMMEND_APPROVE']} | 人工复核={c['REVIEW_MANUALLY']} | KB重复={c['DUPLICATE_IN_KB']} | 偏题噪声={c['LIKELY_OFFTOPIC']}"
+        )
+        for it in tri["items"]:
+            print(
+                f"  [{it['triage_verdict']:17s} | {it['relevance_score']:3d}分 | {it['inferred_category']}-{it['inferred_subcategory']}] "
+                f"{it['slug']} ({it.get('year') or '-'}) — {str(it.get('title') or '')[:64]}"
+            )
+        return 0
     if action == "approve":
         if not slug:
             print("error: approve requires a draft slug (e.g. symagent inbox approve <slug>)", file=sys.stderr)
@@ -3477,10 +3501,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="只看某个区域，例如 attacks/ciphers/standards；可重复")
     v.set_defaults(func=cmd_validate)
 
-    ib = sub.add_parser("inbox", help="📥 管理待审核在线文献草稿箱（list / approve <slug> / dismiss <slug>）")
-    ib.add_argument("action", nargs="?", choices=["list", "approve", "dismiss"], default="list")
+    ib = sub.add_parser("inbox", help="📥 管理待审核在线文献草稿箱（list / triage / approve <slug> / dismiss <slug>）")
+    ib.add_argument("action", nargs="?", choices=["list", "triage", "approve", "dismiss"], default="list")
     ib.add_argument("slug", nargs="?", default=None, help="要转正或忽略的草稿 slug")
     ib.add_argument("--limit", type=int, default=50)
+    ib.add_argument("--auto-dismiss-noise", action="store_true", help="triage 时一键清理重复/低相关噪声草稿")
+    ib.add_argument("--auto-approve-recommended", action="store_true", help="triage 时一键批量转正全部推荐论文")
     ib.add_argument("--json", action="store_true")
     ib.set_defaults(func=cmd_inbox)
     sub.add_parser("ciphers", help="列出算法").set_defaults(func=cmd_ciphers)

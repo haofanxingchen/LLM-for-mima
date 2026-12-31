@@ -148,7 +148,23 @@
 </section>
 
 <section class="card">
-  <h2 style="margin-top:0">5. 历史 AI 自主统筹研究记录</h2>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+    <h2 style="margin:0">5. 历史 AI 自主统筹研究记录</h2>
+    {% if history|length >= 2 %}
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="small muted">⚖️ 对比：</span>
+        <select id="cmp-run-a" style="width:auto;padding:3px 7px;font-size:0.82rem">
+          {% for h in history %}<option value="{{ h.id }}">#{{ h.id }} {{ h.topic[:22] }}</option>{% endfor %}
+        </select>
+        <span class="small muted">vs</span>
+        <select id="cmp-run-b" style="width:auto;padding:3px 7px;font-size:0.82rem">
+          {% for h in history %}<option value="{{ h.id }}" {{ 'selected' if loop.index == 2 else '' }}>#{{ h.id }} {{ h.topic[:22] }}</option>{% endfor %}
+        </select>
+        <button type="button" id="cmp-runs-btn" class="btn-secondary small">对比差异</button>
+      </div>
+    {% endif %}
+  </div>
+  <div id="dir-compare-box" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--accent);background:rgba(56,189,248,0.06)"></div>
   {% if history %}
     <div style="overflow:auto">
       <table>
@@ -550,6 +566,33 @@
       }
     });
   });
+
+  const cmpBtn = document.getElementById('cmp-runs-btn');
+  const cmpBox = document.getElementById('dir-compare-box');
+  if (cmpBtn && cmpBox) {
+    cmpBtn.addEventListener('click', async () => {
+      const a = document.getElementById('cmp-run-a').value;
+      const b = document.getElementById('cmp-run-b').value;
+      try {
+        const resp = await fetch(`/api/director/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+        const d = await resp.json();
+        if (!d.ok) throw new Error(d.error || 'compare failed');
+        const ra = d.run_a, rb = d.run_b, df = d.diff;
+        cmpBox.style.display = 'block';
+        cmpBox.innerHTML =
+          `<div class="small"><strong>⚖️ 统筹运行对比：#${esc(ra.id)} vs #${esc(rb.id)}</strong>${df.is_continuation_pair ? ' <span class="badge good">多轮续研对</span>' : ''}</div>` +
+          `<div class="small muted" style="margin-top:4px">` +
+          `查重分：<code>${esc(ra.prior_art_score)}</code> → <code>${esc(rb.prior_art_score)}</code>（Δ=${esc(df.prior_art_score_delta)}） · ` +
+          `研究员：<code>${esc(ra.researcher_count)}</code> → <code>${esc(rb.researcher_count)}</code> · ` +
+          `图表：<code>${esc(ra.diagrams_count)}</code> → <code>${esc(rb.diagrams_count)}</code> · ` +
+          `耗时：<code>${esc(ra.elapsed_seconds)}s</code> vs <code>${esc(rb.elapsed_seconds)}s</code>` +
+          (df.speedup_ratio_a_over_b ? `（加速比 <strong>${esc(df.speedup_ratio_a_over_b)}×</strong>）` : '') +
+          `</div>`;
+      } catch (err) {
+        window.symagentToast && window.symagentToast('对比失败：' + err, 'warn');
+      }
+    });
+  }
 
   if (AUTORUN && document.getElementById('dir-topic').value.trim()) {
     setTimeout(() => document.getElementById('dir-form').dispatchEvent(new Event('submit', { cancelable: true })), 150);

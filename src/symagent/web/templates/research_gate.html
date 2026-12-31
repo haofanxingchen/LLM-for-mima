@@ -187,19 +187,32 @@
 </section>
 
 <section id="inbox-section" class="card">
-  <h2 style="margin-top:0">📥 在线新文献草稿箱（<code>kb/literature/inbox.yaml</code> 一键审核入库）</h2>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+    <h2 style="margin:0">📥 在线新文献草稿箱（<code>kb/literature/inbox.yaml</code> · AI 智能分诊与一键批量审核）</h2>
+    {% if inbox_drafts %}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-secondary small inbox-batch-btn" data-action="approve_recommended">✨ 一键转正全部推荐 ({{ (inbox_triage.counts.RECOMMEND_APPROVE if inbox_triage else 0) }})</button>
+        <button type="button" class="btn-secondary small inbox-batch-btn" data-action="dismiss_noise">🧹 一键清理重复/噪声 ({{ ((inbox_triage.counts.DUPLICATE_IN_KB + inbox_triage.counts.LIKELY_OFFTOPIC) if inbox_triage else 0) }})</button>
+      </div>
+    {% endif %}
+  </div>
   <div id="inbox-msg" class="small muted" style="margin-bottom:8px"></div>
   {% if inbox_drafts %}
     <div style="overflow:auto">
       <table>
-        <thead><tr><th>年份 / 来源</th><th>论文标题</th><th>操作</th></tr></thead>
+        <thead><tr><th>AI 分诊 / 相关度</th><th>推荐分类</th><th>年份 / 来源</th><th>论文标题与分诊依据</th><th>操作</th></tr></thead>
         <tbody id="inbox-tbody">
           {% for d in inbox_drafts %}
             <tr data-slug="{{ d.slug }}">
+              <td style="white-space:nowrap">
+                <span class="badge {{ d.triage_tone or 'info' }}">{{ d.triage_verdict or 'DRAFT' }}</span>
+                <div class="small muted">相关度 <strong>{{ d.relevance_score if d.relevance_score is not none else '-' }}</strong>/100</div>
+              </td>
+              <td class="small"><code>{{ d.inferred_category or '1.1' }}-{{ d.inferred_subcategory or 'A' }}</code></td>
               <td class="small muted">{{ d.year or '-' }} · <code>{{ d.venue or 'online' }}</code></td>
               <td>
                 {% if d.url %}<a href="{{ d.url }}" target="_blank"><strong>{{ d.title }}</strong></a>{% else %}<strong>{{ d.title }}</strong>{% endif %}
-                <div class="small muted">{{ d.authors[:90] }}</div>
+                <div class="small muted">{{ d.triage_reason or d.authors[:90] }}</div>
               </td>
               <td style="white-space:nowrap">
                 <button type="button" class="btn-secondary small inbox-act-btn" data-action="approve" data-slug="{{ d.slug }}">✅ 转正入库</button>
@@ -507,8 +520,37 @@
     });
   });
 
-  // 1-Click Inbox Draft Triage
+  // 1-Click Inbox Draft Triage & Batch Curation
   const inboxMsg = document.getElementById('inbox-msg');
+  document.querySelectorAll('.inbox-batch-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const action = btn.dataset.action;
+      btn.disabled = true;
+      inboxMsg.textContent = '⏳ 正在执行 AI 智能批量处理…';
+      try {
+        const resp = await fetch('/api/literature/inbox/batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action }),
+        });
+        const data = await resp.json();
+        if (data && data.ok) {
+          (data.processed_slugs || []).forEach(sl => {
+            const tr = document.querySelector(`#inbox-tbody tr[data-slug="${CSS.escape(sl)}"]`);
+            if (tr) tr.remove();
+          });
+          inboxMsg.textContent = `✅ 批量处理完成（${action}）：已处理 ${data.processed_count} 篇，剩余草稿 ${data.remaining_drafts} 篇。`;
+          window.symagentToast && window.symagentToast(`✅ 批量处理 ${data.processed_count} 篇草稿`, 'good');
+        } else {
+          inboxMsg.textContent = '❌ 批量处理失败：' + (data.error || resp.status);
+        }
+      } catch (err) {
+        inboxMsg.textContent = '❌ 异常：' + err;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
   document.querySelectorAll('.inbox-act-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
       const slug = btn.dataset.slug;

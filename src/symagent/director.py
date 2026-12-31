@@ -1647,3 +1647,66 @@ def export_director_bundle_zip(conn: sqlite3.Connection, ident: Any) -> Tuple[by
         "sha256": hashlib.sha256(zbytes).hexdigest(),
     }
     return zbytes, meta
+
+
+def compare_director_runs(
+    conn: sqlite3.Connection,
+    run_id_a: Any,
+    run_id_b: Any,
+) -> Dict[str, Any]:
+    """Compare two AI Research Director runs side-by-side (e.g. Round 1 vs Round 2 or sequential vs parallel)."""
+    ra = get_director_run(conn, run_id_a)
+    rb = get_director_run(conn, run_id_b)
+    if not ra:
+        raise KeyError(f"director run not found: {run_id_a}")
+    if not rb:
+        raise KeyError(f"director run not found: {run_id_b}")
+
+    def _pack(r: Dict[str, Any]) -> Dict[str, Any]:
+        pa = r.get("prior_art_gate") or {}
+        ch = r.get("charter") or {}
+        roster = r.get("roster") or []
+        return {
+            "id": r["id"],
+            "slug": r["slug"],
+            "topic": r["topic"],
+            "engine_used": r["engine_used"],
+            "status": r["status"],
+            "prior_art_verdict": pa.get("verdict"),
+            "prior_art_score": pa.get("overall_score"),
+            "researcher_count": len(roster),
+            "completed_count": sum(1 for x in roster if x.get("status") == "completed"),
+            "spawned_specialists": sum(1 for x in roster if x.get("dynamically_spawned")),
+            "parallel_waves_run": int(ch.get("parallel_waves_run") or 0),
+            "diagrams_count": len(r.get("diagrams") or []),
+            "decisions_count": len(r.get("decisions") or []),
+            "elapsed_seconds": float(r.get("elapsed_seconds") or 0.0),
+            "researcher_names": [str(x.get("name") or x.get("id")) for x in roster],
+            "parent_run_id": ch.get("parent_run_id"),
+        }
+
+    pa_s, pb_s = _pack(ra), _pack(rb)
+    sa = pa_s["prior_art_score"]
+    sb = pb_s["prior_art_score"]
+    score_delta = round(float(sb) - float(sa), 1) if (sa is not None and sb is not None) else None
+    ea, eb = pa_s["elapsed_seconds"], pb_s["elapsed_seconds"]
+    speedup = round(ea / eb, 2) if (ea > 0 and eb > 0) else None
+
+    set_a = set(pa_s["researcher_names"])
+    set_b = set(pb_s["researcher_names"])
+
+    return {
+        "ok": True,
+        "run_a": pa_s,
+        "run_b": pb_s,
+        "diff": {
+            "prior_art_score_delta": score_delta,
+            "researcher_count_delta": pb_s["researcher_count"] - pa_s["researcher_count"],
+            "diagrams_delta": pb_s["diagrams_count"] - pa_s["diagrams_count"],
+            "elapsed_delta_seconds": round(eb - ea, 3),
+            "speedup_ratio_a_over_b": speedup,
+            "added_researchers": sorted(set_b - set_a),
+            "removed_researchers": sorted(set_a - set_b),
+            "is_continuation_pair": pb_s["parent_run_id"] == pa_s["id"] or pa_s["parent_run_id"] == pb_s["id"],
+        },
+    }

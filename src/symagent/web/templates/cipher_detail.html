@@ -14,6 +14,7 @@
     <a class="btn-secondary" href="{{ url_for('copilot_page', prompt='请全面分析 ' ~ cipher.name ~ ' 的密码学性质、可执行实验与最新文献', autorun=1) }}">✨ 用副驾分析 {{ cipher.name }}</a>
     <button type="button" class="btn-secondary" id="live-kat-btn" data-slug="{{ cipher.slug }}">✅ 现场校验测试向量</button>
     <button type="button" class="btn-secondary" id="watch-cipher-btn" data-slug="{{ cipher.slug }}" data-name="{{ cipher.name }}">🔔 加入防撞车监控</button>
+    <button type="button" class="btn-secondary" id="star-cipher-btn" data-slug="{{ cipher.slug }}" data-name="{{ cipher.name }}">{{ '★ 已收藏' if is_starred else '⭐ 收藏算法' }}</button>
     <button type="button" class="btn-secondary" onclick="window.symagentOpenTerminal('attack-frontier {{ cipher.slug }}')">⌨️ 攻击复杂度前沿</button>
   </div>
 </div>
@@ -60,6 +61,25 @@
       } catch (_) {
         watchBtn.disabled = false;
       }
+    });
+  }
+  const starBtn = document.getElementById('star-cipher-btn');
+  if (starBtn) {
+    starBtn.addEventListener('click', async () => {
+      const slug = starBtn.getAttribute('data-slug');
+      const cname = starBtn.getAttribute('data-name');
+      try {
+        const resp = await fetch('/api/bookmarks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ toggle: true, kind: 'cipher', item_key: slug, title: `${cname} (${slug})`, url: `/ciphers/${slug}` }),
+        });
+        const d = await resp.json();
+        if (d && d.ok) {
+          starBtn.textContent = d.starred ? '★ 已收藏' : '⭐ 收藏算法';
+          window.symagentToast && window.symagentToast(d.starred ? `★ 已收藏 ${cname}（首页与 Ctrl+K 置顶直达）` : `已取消收藏 ${cname}`, 'good');
+        }
+      } catch (_) {}
     });
   }
 })();
