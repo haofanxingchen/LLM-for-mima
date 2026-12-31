@@ -722,8 +722,8 @@ def builtin_8bit_sboxes() -> Dict[str, Tuple[str, List[int]]]:
         "safer_exp": ("SAFER K-64 45^x mod 257 8-bit S-box (FSE 1993)", list(safer.EXP_SBOX)),
         "safer_log": ("SAFER K-64 log_45(x) mod 257 8-bit S-box (FSE 1993)", list(safer.LOG_SBOX)),
         "tip5": ("Tip5 (x+1)^3-1 mod 257 8-bit S-box (ePrint 2023/107)", list(tip5.TIP5_SBOX8)),
-        "twofish_q0": ("Twofish q_0 8-bit permutation (AES Finalist 1998)", list(twofish.Q0)),
-        "twofish_q1": ("Twofish q_1 8-bit permutation (AES Finalist 1998)", list(twofish.Q1)),
+        "twofish_q0": ("Twofish q_0 8-bit permutation (Schneier et al. 1998)", list(twofish.Q0)),
+        "twofish_q1": ("Twofish q_1 8-bit permutation (Schneier et al. 1998)", list(twofish.Q1)),
         "qarma128_s0": ("QARMA-128 Involutive 8-bit S-box (Avanzi ToSC 2017)", list(qarma128.SBOX8_INV)),
     }
 
