@@ -1318,6 +1318,98 @@ def build_scarf_dag(rounds: int = 2) -> CipherDAG:
     return dag
 
 
+def build_chilow32_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced-round ChiLow-32 quadratic chi + linear diffusion ``CipherDAG`` (EUROCRYPT 2025)."""
+    dag = CipherDAG(f"CHILOW32-{rounds}r")
+    cur = dag.add_node("x0", "INPUT", 32)
+    for r in range(rounds):
+        r1 = dag.add_node(f"r1_{r}", "ROTATE", 32, [cur], amount=1, direction="rol")
+        r2 = dag.add_node(f"r2_{r}", "ROTATE", 32, [cur], amount=2, direction="rol")
+        a1 = dag.add_node(f"and_{r}", "AND", 32, [r1, r2])
+        chi = dag.add_node(f"chi_{r}", "XOR", 32, [cur, a1])
+        l5 = dag.add_node(f"rol5_{r}", "ROTATE", 32, [chi], amount=5, direction="rol")
+        l13 = dag.add_node(f"rol13_{r}", "ROTATE", 32, [chi], amount=13, direction="rol")
+        cur = dag.add_node(f"lin_{r}", "XOR", 32, [chi, l5, l13])
+    dag.add_node("y", "OUTPUT", 32, [cur])
+    return dag
+
+
+def build_chichi_slice_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced 2x16-bit ChiChi dual-lane quadratic chi + theta ``CipherDAG`` (EUROCRYPT 2025)."""
+    dag = CipherDAG(f"CHICHI-SLICE-{rounds}r")
+    w0 = dag.add_node("w0", "INPUT", 16)
+    w1 = dag.add_node("w1", "INPUT", 16)
+    for r in range(rounds):
+        # Quadratic chi on both 16-bit lanes
+        a0 = dag.add_node(f"a0_{r}", "AND", 16, [
+            dag.add_node(f"w0r1_{r}", "ROTATE", 16, [w0], amount=1, direction="rol"),
+            dag.add_node(f"w0r2_{r}", "ROTATE", 16, [w0], amount=2, direction="rol"),
+        ])
+        c0 = dag.add_node(f"c0_{r}", "XOR", 16, [w0, a0])
+        a1 = dag.add_node(f"a1_{r}", "AND", 16, [
+            dag.add_node(f"w1r1_{r}", "ROTATE", 16, [w1], amount=1, direction="rol"),
+            dag.add_node(f"w1r2_{r}", "ROTATE", 16, [w1], amount=2, direction="rol"),
+        ])
+        c1 = dag.add_node(f"c1_{r}", "XOR", 16, [w1, a1])
+        # Cross-lane theta parity diffusion + lane swap
+        par = dag.add_node(f"par_{r}", "XOR", 16, [c0, c1])
+        e = dag.add_node(f"theta_{r}", "XOR", 16, [
+            dag.add_node(f"pr3_{r}", "ROTATE", 16, [par], amount=3, direction="rol"),
+            dag.add_node(f"pr7_{r}", "ROTATE", 16, [par], amount=7, direction="rol"),
+        ])
+        n0 = dag.add_node(f"n0_{r}", "XOR", 16, [c1, e])
+        n1 = dag.add_node(f"n1_{r}", "ROTATE", 16, [dag.add_node(f"n1x_{r}", "XOR", 16, [c0, e])], amount=5, direction="rol")
+        w0, w1 = n0, n1
+    dag.add_node("out_w0", "OUTPUT", 16, [w0])
+    dag.add_node("out_w1", "OUTPUT", 16, [w1])
+    return dag
+
+
+def build_vistrutah_slice_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced 32-bit (2x16-bit dual-slice) Vistrutah cross-slice SPN ``CipherDAG`` (ToSC 2025)."""
+    from .spn_ciphers import ALL_SPN_SPECS
+
+    sbox4 = list(ALL_SPN_SPECS["qarma64"].sbox)
+    groups = tuple(tuple(4 * g + b for b in range(4)) for g in range(8))
+    # Exact invertible 32-bit cross-slice mixing: nibble rotation + cross-slice nibble XOR (MDS-like)
+    # Represent as 8 nibbles (0..3 in Slice 0, 4..7 in Slice 1): y_i = x_{(i+3)%8} ^ x_{(i+5)%8} ^ x_{(i+6)%8}
+    rows = [0] * 32
+    for nib in range(8):
+        src_nibs = ((nib + 3) % 8, (nib + 5) % 8, (nib + 6) % 8)
+        for b in range(4):
+            row_mask = 0
+            for sn in src_nibs:
+                row_mask |= 1 << (4 * sn + b)
+            rows[4 * nib + b] = row_mask
+
+    dag = CipherDAG(f"VISTRUTAH-SLICE-{rounds}r")
+    cur = dag.add_node("x0", "INPUT", 32)
+    for r in range(rounds):
+        s_out = dag.add_node(f"s{r}", "SBOX", 32, [cur], table=sbox4, groups=groups)
+        cur = dag.add_node(f"l{r}", "LINEAR", 32, [s_out], linear_rows=rows)
+    dag.add_node("y", "OUTPUT", 32, [cur])
+    return dag
+
+
+def build_tinyjambu_step_dag(rounds: int = 2) -> CipherDAG:
+    """Build a reduced 4x8-bit TinyJAMBU NLFSR quadratic feedback ``CipherDAG`` (NIST LWC Finalist)."""
+    dag = CipherDAG(f"TINYJAMBU-STEP-{rounds}r")
+    s0 = dag.add_node("s0", "INPUT", 8)
+    s1 = dag.add_node("s1", "INPUT", 8)
+    s2 = dag.add_node("s2", "INPUT", 8)
+    s3 = dag.add_node("s3", "INPUT", 8)
+    for r in range(rounds):
+        t1 = dag.add_node(f"t1_{r}", "ROTATE", 8, [s1], amount=3, direction="rol")
+        t2 = dag.add_node(f"t2_{r}", "ROTATE", 8, [s2], amount=1, direction="rol")
+        t3 = dag.add_node(f"t3_{r}", "ROTATE", 8, [s3], amount=2, direction="rol")
+        nl = dag.add_node(f"nl_{r}", "AND", 8, [t2, t3])
+        fb = dag.add_node(f"fb_{r}", "XOR", 8, [s0, t1, nl])
+        s0, s1, s2, s3 = s1, s2, s3, fb
+    for idx, node in enumerate((s0, s1, s2, s3)):
+        dag.add_node(f"out_s{idx}", "OUTPUT", 8, [node])
+    return dag
+
+
 def list_preset_dags() -> List[str]:
     from .spn_ciphers import ALL_SPN_SPECS
 
@@ -1328,13 +1420,13 @@ def list_preset_dags() -> List[str]:
             "tea", "xtea", "lblock-feistel", "twine-feistel",
             "chaskey", "lea", "cham64", "hight", "chacha-qr", "salsa20-qr", "blake3-g", "sipround-32",
             "ascon-slice", "xoodoo-slice", "warp-gfn", "piccolo-gfn", "mibs-feistel",
-            "bipbip", "scarf",
+            "bipbip", "scarf", "chilow-32", "chichi-slice", "vistrutah-slice", "tinyjambu-step",
         ]
     )
 
 
 def build_preset_dag(preset: str, rounds: int = 2) -> CipherDAG:
-    """Construct a named preset ``CipherDAG`` (24 SPNs + 24 ARX/AND-RX/Sponge/GFN/Feistel/TBC = 48 presets)."""
+    """Construct a named preset ``CipherDAG`` (24 SPNs + 28 ARX/AND-RX/Sponge/GFN/Feistel/TBC/NLFSR = 52 presets)."""
     from .spn_ciphers import ALL_SPN_SPECS
 
     key = str(preset or "present").strip().lower()
@@ -1386,6 +1478,14 @@ def build_preset_dag(preset: str, rounds: int = 2) -> CipherDAG:
         return build_bipbip_dag(rounds=rounds)
     if key in ("scarf", "scarf-10"):
         return build_scarf_dag(rounds=rounds)
+    if key in ("chilow", "chilow-32"):
+        return build_chilow32_dag(rounds=rounds)
+    if key in ("chichi", "chichi-slice"):
+        return build_chichi_slice_dag(rounds=rounds)
+    if key in ("vistrutah", "vistrutah-slice"):
+        return build_vistrutah_slice_dag(rounds=rounds)
+    if key in ("tinyjambu", "tinyjambu-step", "tinyjambu-256"):
+        return build_tinyjambu_step_dag(rounds=rounds)
     if key in ALL_SPN_SPECS:
         return build_spn_dag(ALL_SPN_SPECS[key], rounds=rounds)
     raise ValueError(f"unsupported DAG preset: {preset} (choices: {', '.join(list_preset_dags())})")

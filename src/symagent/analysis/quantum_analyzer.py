@@ -39,6 +39,10 @@ QUANTUM_CIRCUIT_PROFILES: Dict[str, Dict[str, Any]] = {
     "aes-256-gcm-siv": {"name": "AES-256-GCM-SIV", "kind": "aead", "key_bits": 256, "block_bits": 128, "qubits": 2816, "t_gates": 92160, "t_depth": 180, "r_pairs": 2, "source": "RFC 8452 AES-256 KDF + POLYVAL reversible oracle model"},
     "colm-128": {"name": "COLM-128 (CAESAR Finalist)", "kind": "aead", "key_bits": 128, "block_bits": 128, "qubits": 1920, "t_gates": 108800, "t_depth": 240, "r_pairs": 2, "source": "Double-AES-128 Encrypt-Linear-Mix-Encrypt reversible model"},
     "esch256": {"name": "Esch256 (Sparkle-384)", "kind": "hash", "key_bits": 256, "block_bits": 256, "qubits": 1536, "t_gates": 73728, "t_depth": 224, "r_pairs": 1, "source": "NIST LWC Finalist Sparkle/Alzette ARX reversible ripple-adder model"},
+    "vistrutah-256": {"name": "Vistrutah-256 (Large-Block TBC)", "kind": "tweakable", "key_bits": 256, "block_bits": 256, "qubits": 4608, "t_gates": 148480, "t_depth": 240, "r_pairs": 2, "source": "Avanzi-Chakraborty-Dunkelman ToSC 2025 dual-slice AES reversible model"},
+    "qarmav2-128": {"name": "QARMAv2-128-256 (Low-Latency TBC)", "kind": "tweakable", "key_bits": 256, "block_bits": 128, "qubits": 1536, "t_gates": 46080, "t_depth": 128, "r_pairs": 3, "source": "Avanzi et al., ToSC 2023 QARMAv2-128-256 4-bit S-box reversible model"},
+    "tinyjambu-256": {"name": "TinyJAMBU-256 (NIST LWC PQ)", "kind": "aead", "key_bits": 256, "block_bits": 128, "qubits": 1024, "t_gates": 81920, "t_depth": 640, "r_pairs": 3, "source": "Wu-Huang NIST LWC v2 TinyJAMBU-256 NLFSR Toffoli reversible oracle model"},
+    "isap-k-128a": {"name": "ISAP-K-128A (Keccak-p[400] AEAD)", "kind": "aead", "key_bits": 128, "block_bits": 400, "qubits": 1280, "t_gates": 38400, "t_depth": 96, "r_pairs": 2, "source": "Dobraunig et al., ToSC 2020 ISAP-K-128A Keccak-p[400] Toffoli model"},
 }
 
 
@@ -197,7 +201,7 @@ def evaluate_simon_and_gms(construction: str = "even-mansour", *, block_bits: in
 
 
 def audit_quantum_portfolio() -> Dict[str, Any]:
-    """Evaluate Grover+MAXDEPTH across all 20 symmetric primitives + SHA-256/SHA3-256 collision + Simon Q2 table."""
+    """Evaluate Grover+MAXDEPTH across all 24 symmetric primitives + SHA-256/SHA3-256 collision + Simon Q2 table."""
     t0 = time.time()
     grover_items = [evaluate_grover_maxdepth(c) for c in QUANTUM_CIRCUIT_PROFILES]
     collisions = {

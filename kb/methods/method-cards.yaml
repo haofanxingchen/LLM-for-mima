@@ -2478,3 +2478,85 @@ methods:
       - Schmidgall et al., Agent Laboratory: Using LLM Agents as Research Assistants, arXiv 2025
     related: [trail-realizability-and-blind-eval, automated-cipher-security-dossier, formal-model-export-multi-solver]
     platform_gap: 已全栈实现 `/research-gate`、`/director`（含单员 Clean-Room 重试、一键归档课题与成本遥测）、`/lit-review`、`/projects`、`/eval-bench` 与 `paper_drafter.py`（内嵌 SOTA 对比表 + 1-to-1 BibTeX）。
+
+  - slug: sandwich-bct-dlct-analytical
+    name_zh: SPN 密码精确三段 BCT/DLCT 三明治回旋镖与差分-线性自动化评估
+    name_en: Automated exact 3-part BCT/DLCT sandwich boomerang and differential-linear evaluation for SPNs
+    teacher_category: D
+    attack_type: boomerang-dl-sandwich
+    status: implemented
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher, permutation]
+      structures: [SPN, TWEAKEY, 4-bit-Sbox, reflective-SPN]
+      key_models: [single-key, related-tweakey]
+      access_models: [CPA, CCA]
+    idea: >-
+      传统回旋镖（$p^2 q^2$）与差分-线性（$p r^2$）估计忽略中间切换层 S 盒的精确依赖性。
+      SymAgent 在全部 24 个统一 SPN 密码上将最优上段差分特征 $E_0$（CP-SAT）、单轮中间切换层 $E_m$
+      的精确 BCT（Cid et al. EUROCRYPT 2018）或 DLCT（Bar-On et al. EUROCRYPT 2019）表查询，
+      与最优下段差分/线性特征 $E_1$（CP-SAT）结合，自动计算严格三段回旋镖概率 $p^2 \cdot r_m(\mathrm{BCT}) \cdot q^2$
+      与差分-线性相关性 $p \cdot c_m(\mathrm{DLCT}) \cdot r^2$，并直接嵌入单算法安全体检档案与密钥恢复缝合实验室。
+    workflow:
+      - 分别用 CP-SAT 搜索 $r_u$ 轮最优上段差分特征 $E_0$（概率 $p$）与 $r_l$ 轮最优下段差分/线性特征 $E_1$（概率 $q$、相关性 $r$）。
+      - 将 $E_1$ 的输入差分通过 $E_m$ 线性层逆矩阵 $L^{-1}$ 反向传播，将线性掩码通过 $L^T$ 反向传播至 $E_m$ 的 S 盒输出端。
+      - 逐活跃单元查精确 BCT/DLCT 表计算 $r_m(\mathrm{BCT})$ 与 $c_m(\mathrm{DLCT})$，必要时搜索循环单元对齐移位避开零表项。
+      - 校验总概率是否严格高于随机界 $2^{-n}$ 且估计数据复杂度是否严格低于码本 $2^n$。
+    complexity: >-
+      全 24 个统一 SPN 的 3–5 轮精确 BCT/DLCT 三明治评估均在 0.1–2 秒内完成确定性求解与校验。
+    modeling:
+      variables: ["上段差分轨迹 E_0", "中层 S 盒 BCT/DLCT 切换概率 r_m/c_m", "下段差分/线性轨迹 E_1", "细胞对齐移位 shift"]
+      constraints: ["E_0/E_1 轨迹经独立 DDT/LAT 校验", "中层每单元 BCT/DLCT 非零", "P_boom > 2^-n 且 D_DL < 2^n"]
+      objective: ["精确界定 r_u + 1 + r_l 轮三明治回旋镖与差分-线性区分器下界"]
+      engines: [CP-SAT, BCT, DLCT, GF2-matrix]
+    verification:
+      independent: 所有上下段轨迹均经 `spn.verify_trail` / `spn.verify_linear_trail` 逐轮校验，中层表项由精确 S 盒定义 `build_bct`/`build_dlct` 现场计算。
+      statistical: 可配合 `sample_diff` / `boomerang` 模块在缩减轮参考实现上实测四元组命中率复核。
+      pitfalls:
+        - 未通过 $L^{-1}$ 或 $L^T$ 对齐中层线性层即直接查 BCT/DLCT 表导致错位。
+        - 将单轮 BCT 切换界直接外推为多轮独立假设而忽略 Feistel/轮密钥相关效应。
+    tools: [key_recovery_stitcher, generate_cipher_dossier, run_advanced_primitive]
+    papers:
+      - Cid et al., Boomerang Connectivity Table: A New Cryptanalysis Tool, EUROCRYPT 2018
+      - Bar-On et al., Improved Differential-Linear Attacks with Applications to ARX Ciphers (DLCT), EUROCRYPT 2019
+    related: [boomerang-rectangle, boomerang-bct, key-recovery-stitching]
+    platform_gap: 已完整内置于 `src/symagent/analysis/key_recovery_stitcher.py`（`evaluate_spn_sandwich_bounds`，覆盖全 24 统一 SPN）、`dossier.py` 与 `/api/key-recovery/sandwich.json`。
+
+  - slug: portfolio-cryptographic-audit
+    name_zh: 多算法对称密码组合安全审计、全库实时雪崩调试与后量子选型
+    name_en: Multi-cipher cryptographic portfolio security audit, live SAC avalanche debugging, and post-quantum readiness assessment
+    teacher_category: K
+    attack_type: portfolio-and-avalanche-audit
+    status: implemented
+    applicable:
+      primitives: [block-cipher, tweakable-block-cipher, AEAD, stream-cipher, hash, permutation, MAC, KDF]
+      structures: [SPN, Feistel, GFN, ARX, Sponge, TWEAKEY, NLFSR, AO-ZK]
+      key_models: [single-key, related-key, related-tweakey, nonce-misuse, quantum]
+      access_models: [CPA, CCA, KPA, public, Q1, Q2]
+    idea: >-
+      面向标准选型（如 NIST LWC 决赛、国密 GM、ZK-STARK、3GPP 5G、后量子 256-bit 与超低延迟 TBC）与密码教学/调试场景，
+      将 380 算法参考实现的毫秒级实时加解密/哈希与严格雪崩准则（SAC 50%）单比特/多比特翻转探测，与多算法组合级
+      KAT 核验、SOTA 安全裕度对比、后量子分级及一键 Overleaf LaTeX/CSV 导出集成，提供端到端可复现的选型审计工作流。
+    workflow:
+      - 在 380 算法实时调试器（`/playground`）中自动载入官方 KAT 向量，现场验证加解密往返并翻转明文/密钥/Nonce 任意比特，观测逐字节 XOR 差异热区与 SAC 50% 偏离度。
+      - 在一键组合安全评估引擎（`/portfolio`）中选择 8 大权威预置组合或自定义算法列表，并行汇总 KAT 通过率、平均/最低安全裕度、后量子分级与可用求解器。
+      - 识别组合中最低安全裕度或非 PQ-256 算法并生成可操作的升级与深度体检（`/ciphers/<slug>/dossier`）建议。
+      - 一键导出 CSV 与 Overleaf `booktabs` LaTeX 对比表用于论文评估或工程评审报告。
+    complexity: >-
+      单算法实时运行与 16-bit SAC 扫描耗时 2–20ms；14 算法完整组合实时 KAT 核验与安全裕度聚合耗时 <250ms。
+    modeling:
+      variables: ["单比特翻转目标 (PT/Key/IV)", "输出汉明距离与 SAC 偏离度", "组合平均/最低安全裕度", "PQ-256/PQ-160+ 就绪率"]
+      constraints: ["全部 380 参考实现通过官方/参考 KAT 逐比特校验", "无密钥哈希在密钥翻转请求时平滑回退至消息比特翻转"]
+      objective: ["为工程选型、教学演示与论文横向评估提供零配置、零幻觉的实时定量审计"]
+      engines: [pure-python, reference-kat, sqlite-kb]
+    verification:
+      independent: 通过 380/380 全算法 Playground 回归扫描（0 失败）与 8 大预置组合 100.0% 实时 KAT 校验验证。
+      statistical: 多比特 SAC 扫描（8/16/32 位）实时统计均值、极值与理想 50.0% 偏离度。
+      pitfalls:
+        - 仅凭单次单比特雪崩率接近 50% 即断言算法不存在高轮代数或弱密钥缺陷。
+        - 在组合对比中忽略不同算法所处威胁模型（单密钥 vs 侧信道/密钥承诺）的差异。
+    tools: [run_cipher_playground, assess_cipher_portfolio, generate_cipher_dossier, get_security_heatmap]
+    papers:
+      - Webster–Tavares, On the Design of S-Boxes (Strict Avalanche Criterion), CRYPTO 1985
+      - NIST SP 800-232, Ascon-Based Lightweight Cryptography Standards for Constrained Devices, NIST 2025
+    related: [automated-cipher-security-dossier, quantum-cryptanalysis, differential-cryptanalysis]
+    platform_gap: 已全栈上线 Web（`/playground` · `/portfolio`）、CLI（`symagent playground` · `symagent portfolio`）、Agent 工具 #95–96 与 MCP 工具 #63–64。

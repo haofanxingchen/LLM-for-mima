@@ -6,7 +6,7 @@ Powers two seamlessly integrated user workflows inside the browser:
    arbitrary shell execution), capturing UTF-8 stdout/stderr and exit codes.
 2. **Visual Workbench Engine** (``get_workbench_catalog`` &
    ``run_workbench_action``): point-and-click execution of all 350 ciphers' live
-   KAT verification, CLAASP CipherDAG analysis (40 presets incl. 20 SPN ciphers),
+   KAT verification, CLAASP CipherDAG analysis (52 presets incl. 24 SPN ciphers),
    4-format formal model export with downloadable files, SPN Hull clustering,
    Rebound/Super-Sbox analysis, MitM bidirectional DAG analysis, Empirical
    fresh-key calibration, 24x 8-bit & 32x 4-bit S-box FWHT/ANF/BCT/FBCT/DLCT
@@ -127,6 +127,10 @@ DAG_PRESETS: List[Dict[str, Any]] = [
     {"id": "blake3-g", "label": "BLAKE3 / BLAKE2s G-Function (4×32-bit ARX)", "default_rounds": 1},
     {"id": "bipbip", "label": "BipBip-24 (PAC Low-Latency TBC 6×4-bit SPN)", "default_rounds": 2},
     {"id": "scarf", "label": "SCARF-10 (Cache-Randomization TBC 2×5-bit Feistel Chi-5)", "default_rounds": 2},
+    {"id": "chilow-32", "label": "ChiLow-32 (EUROCRYPT 2025 Low-Latency Quadratic Chi-32 TBC)", "default_rounds": 2},
+    {"id": "chichi-slice", "label": "ChiChi-Slice (EUROCRYPT 2025 Dual-Lane Chi + Theta PRF)", "default_rounds": 2},
+    {"id": "vistrutah-slice", "label": "Vistrutah-Slice (ToSC 2025 Dual-Slice Cross-Column SPN)", "default_rounds": 2},
+    {"id": "tinyjambu-step", "label": "TinyJAMBU-Step (NIST LWC Finalist Quadratic NLFSR Step)", "default_rounds": 2},
 ]
 
 EVOLVE_TARGETS: List[Dict[str, Any]] = [
