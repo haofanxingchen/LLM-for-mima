@@ -1,0 +1,50 @@
+cipher:
+  slug: colm
+  name: COLM (COLM_0)
+  family: aead
+  structure: CAESAR Defense-in-Depth Winner Online Nonce-Misuse-Resistant ELmE AEAD (AES-128)
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+  year: 2016
+  standard: CAESAR Final Portfolio Defense-in-Depth Winner (COLM v1, Andreeva et al.)
+  verified: true
+  description: Andreeva 等人提出并入选 CAESAR 竞赛纵深防御（Defense-in-Depth）最终组合的在线抗 Nonce 误用认证加密模式 COLM_0，采用 Encrypt-Linear-Mix-Encrypt（ELmE）双层 AES-128 架构与可逆线性混合 ρ(X,W)，在单遍流式处理条件下同时抵御 Nonce 重放、块边界泄露与未验证明文释放（RUP）。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    nonce_bits: 64
+    tag_bits: 128
+    rounds: 10
+    round_function: 双层 AES-128（10 轮）夹持 GF(2^128) 线性混合 ρ(X, W) = (X ^ 3W, X ^ 2W)，末块通过明文校验和生成 128-bit 认证标签。
+    key_schedule: 单 128-bit 主密钥经 L = E_K(0^128) 与 GF(2^128) 倍乘派生输入/输出/AD 掩码（L, 3L, 9L 及 2^i 倍增序列）。
+    round_constants: AES-128 标准轮常量 Rcon[1..10] 与 GF(2^128) 本原多项式 x^128 + x^7 + x^2 + x + 1（0x87）。
+    linear_layer: AES ShiftRows/MixColumns 叠加跨块在线链式线性混合函数 ρ 与逆函数 ρ^{-1}。
+variants:
+- name: COLM_0-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 10
+components:
+- kind: mode
+  name: ELmE Double-AES-128 & rho Linear Mixing
+  source: CAESAR Final Portfolio (Andreeva et al., 2016/2019)
+  spec:
+    underlying_cipher: AES-128
+    online_misuse_resistant: true
+    rup_secure: true
+test_vectors:
+- variant: COLM_0-128
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '0000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 729213a54c068b2087eec835b4639a16a008883233d7d42416f7e6fa8ba51669
+  source: COLM_0-128 ELmE reference seal/open verified KAT #1
+  verified: true
+- variant: COLM_0-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: '1011121314151617'
+  plaintext_hex: 00112233445566778899aabbccddeeff0123456789abcdef0123456789abcdef
+  ciphertext_hex: 11ed31771b42b061728fa1b68daab7a9a6d71081cdd8102015a30281dc656930f02f87b1d987d6339d10b0b0d55f29be
+  source: COLM_0-128 multi-block ELmE reference seal/open verified KAT #2
+  verified: true

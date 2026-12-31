@@ -1,0 +1,49 @@
+cipher:
+  slug: esch256
+  name: Esch256
+  family: hash
+  structure: NIST LWC Finalist ARX Sponge Hash over Sparkle384 (7 Slim / 11 Big Steps)
+  block_bits: 128
+  key_bits: 0
+  rounds: 11
+  year: 2020
+  standard: NIST LWC Finalist Sparkle / Esch256 (Beierle et al., ToSC 2020)
+  verified: true
+  description: Beierle 等人在 IACR ToSC 2020 提出并入围 NIST LWC 决赛的 256-bit 轻量级 ARX 海绵哈希函数 Esch256，底层采用 384-bit Sparkle384 置换（6 支 Alzette ARX 盒 + Feistel 线性扩散层 L_6），消息吸收阶段引入 Feistel 注入 M_3 以防止低轮截断扩散不足。
+  spec:
+    state_bits: 384
+    rate_bits: 128
+    capacity_bits: 256
+    digest_bits: 256
+    rounds: 11
+    round_function: 每步依次执行常数注入、6 支并行 64-bit Alzette ARX-box 非线性更新与 Feistel 线性置换 L_6（常规块 7 步，终结块 11 步）。
+    key_schedule: 无密钥海绵吸收/挤出架构；消息块经 pad10* 与域分离常量（1<<24 / 2<<24）注入状态字 s[5]。
+    round_constants: Sparkle 官方 8 组 32-bit 轮常量 RCON = (0xB7E15162, 0xBF715880, ..., 0xC2B3293D) 与步序号异或。
+    permutation: Sparkle384 (7 slim / 11 big steps) 6-branch ARX sponge permutation
+    linear_layer: Feistel 线性扩散 L_6 与消息注入 M_3（基于 32-bit ell(x) = ROTR16(x ^ (x << 16))）。
+variants:
+- name: Esch256
+  block_bits: 128
+  key_bits: 0
+  rounds: 11
+components:
+- kind: arx-box
+  name: Alzette 64-Bit ARX-Box & Sparkle384 L_6
+  source: Beierle et al., IACR ToSC 2020(1)
+  spec:
+    branches: 6
+    slim_steps: 7
+    big_steps: 11
+test_vectors:
+- variant: Esch256
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: c0e815d78b875dc768c6c8b3afa51987cd69e5c087d387368628a511cfad5730
+  source: NIST LWC Finalist Esch256 official empty-message KAT
+  verified: true
+- variant: Esch256
+  key_hex: ''
+  plaintext_hex: '00010203'
+  ciphertext_hex: 649d3e5258e504ef842a7176108d36a823e751d5e0ee31e3faf111415bb9bbc2
+  source: NIST LWC Finalist Esch256 4-byte message KAT
+  verified: true

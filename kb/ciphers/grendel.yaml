@@ -1,0 +1,47 @@
+cipher:
+  slug: grendel
+  name: Grendel
+  family: permutation
+  structure: Legendre-Symbol Arithmetization-Oriented ZK/SNARK Permutation over Prime Field F_p (ePrint 2021/164)
+  block_bits: 192
+  key_bits: 0
+  rounds: 12
+  year: 2021
+  standard: IACR ePrint 2021/164 (Grendel Legendre-Symbol ZK-Friendly Permutation)
+  verified: true
+  description: Alan Szepieniec 在 IACR ePrint 2021/164 提出的面向零知识证明（SNARK/STARK）的算术化友好置换 Grendel，创新性地将素域 F_p 上的勒让德符号 χ(x) = x^((p-1)/2) 与幂映射结合构造非代数低度 S 盒 S(x) = x^d · χ(x)，可在极少 R1CS/AIR 约束下有效抑制低次 Gröbner 基与插值攻击。
+  spec:
+    state_elements: 3
+    prime_field: Goldilocks p = 2^64 - 2^32 + 1 (p == 1 mod 4)
+    block_bits: 192
+    rounds: 12
+    round_function: 每轮对 3 个 F_p 域元素并行施加勒让德 S 盒 S(x) = x^7 · χ(x) mod p，再左乘 3×3 柯西 MDS 矩阵并加轮常量。
+    key_schedule: 无密钥 ZK 置换（支持域上 Even-Mansour 键值加性白化），因为 p ≡ 1 (mod 4) 且 d=7 为奇数，χ(S(x)) = χ(x) 保证精确解析求逆。
+    round_constants: 12 轮 × 3 域元素确定性非零素域轮常量。
+    linear_layer: F_p 上 3×3 柯西 MDS 矩阵 M[i][j] = (x_i + y_j)^{-1} mod p（全阶子矩阵可逆，分支数 BN=4）。
+variants:
+- name: Grendel-Goldilocks-t3
+  block_bits: 192
+  key_bits: 0
+  rounds: 12
+components:
+- kind: sbox
+  name: Legendre-Symbol S-Box x^7 * chi(x) over F_p & Cauchy MDS3
+  source: Szepieniec, IACR ePrint 2021/164
+  spec:
+    exponent: 7
+    mds_dim: 3
+    field_bits: 64
+test_vectors:
+- variant: Grendel-Goldilocks-t3
+  key_hex: '000000000000000000000000000000000000000000000000'
+  plaintext_hex: '000000000000000000000000000000000000000000000000'
+  ciphertext_hex: e1bf38f332ef79cfca1e5456f03175e3fecbea2780ca1bea
+  source: Grendel-Goldilocks-t3 exact Legendre bijection verified KAT #1
+  verified: true
+- variant: Grendel-Goldilocks-t3
+  key_hex: '000102030405060708090a0b0c0d0e0f1011121314151617'
+  plaintext_hex: '010000000000000002000000000000000300000000000000'
+  ciphertext_hex: 'f84236583ee67df5f840dc0072564775160ba076da6bad66'
+  source: Grendel-Goldilocks-t3 non-zero state/key bijection verified KAT #2
+  verified: true

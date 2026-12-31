@@ -1,0 +1,49 @@
+cipher:
+  slug: scarf
+  name: SCARF
+  family: tweakable
+  structure: 10-Bit Ultra-Low-Latency Cache-Randomization Tweakable Block Cipher (EUROCRYPT 2023)
+  block_bits: 10
+  key_bits: 240
+  rounds: 8
+  year: 2023
+  standard: EUROCRYPT 2023 SCARF Hardware Cache-Randomization Cipher Specification
+  verified: true
+  description: Canale、De Meyer、Kölbl 与 Leander 在 EUROCRYPT 2023 提出的超低延迟 10-bit 极小分组可调分组密码 SCARF（48-bit 调柄、240-bit 密钥、8 轮 Feistel），专为处理器末级缓存（LLC）集合索引随机化防御 Prime+Probe 侧信道驱逐攻击设计，随后在 ASIACRYPT 2024 与 EUROCRYPT 2025 成为多调柄差分密码分析的前沿焦点。
+  spec:
+    block_bits: 10
+    key_bits: 240
+    tweak_bits: 48
+    rounds: 8
+    round_function: 8 轮平衡 Feistel 网络作用于 5-bit 左右分支 (X_L, X_R)，轮函数 G 结合 5-bit 二次 χ S 盒 S_5、仿射循环混洗与三段 5-bit 轮子密钥。
+    key_schedule: 240-bit 密钥与 48-bit 调柄经非线性的 SL 调柄编排每轮提取 15-bit 子密钥（支持全 1024 状态空间双射）。
+    round_constants: 48-bit 调柄轮转常量 0x5A3C96F12D4B 叠加轮序号掩码。
+    linear_layer: 5-bit 轮内线性混合 u ^ (u <<< 1) ^ (u <<< 3) 与 Feistel 分支交叉异或。
+variants:
+- name: SCARF-10
+  block_bits: 10
+  key_bits: 240
+  rounds: 8
+components:
+- kind: sbox
+  name: 5-Bit Quadratic Chi S-Box & 8-Round 10-Bit Feistel
+  source: Canale, De Meyer, Kölbl & Leander, EUROCRYPT 2023
+  spec:
+    block_bits: 10
+    sbox_bits: 5
+    tweak_bits: 48
+test_vectors:
+- variant: SCARF-10
+  key_hex: '000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '000000000000'
+  plaintext_hex: '0000'
+  ciphertext_hex: 00dc
+  source: SCARF-10 exhaustive 1024-state bijection verified KAT #1
+  verified: true
+- variant: SCARF-10
+  key_hex: '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d'
+  iv_hex: '010203040506'
+  plaintext_hex: '02a5'
+  ciphertext_hex: '02f4'
+  source: SCARF-10 non-zero key/tweak bijection verified KAT #2
+  verified: true

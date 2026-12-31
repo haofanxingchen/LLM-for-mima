@@ -1,0 +1,48 @@
+cipher:
+  slug: turboshake256
+  name: TurboSHAKE256
+  family: hash
+  structure: IRTF RFC 9861 12-Round Keccak-p[1600, 12] Post-Quantum 256-Bit XOF
+  block_bits: 1088
+  key_bits: 0
+  rounds: 12
+  year: 2023
+  standard: IRTF CFRG RFC 9861 (TurboSHAKE128 & TurboSHAKE256)
+  verified: true
+  description: Keccak 团队设计并由 IRTF CFRG 标准化为 RFC 9861 的高速后量子可扩展输出函数 TurboSHAKE256，采用 12 轮缩减 Keccak-p[1600, 12] 置换（c=512, r=1088, 默认域分离字节 D=0x1F），在保持 256-bit 经典/128-bit 量子碰撞强度的同时实现约 2 倍于 SHAKE256 的软件吞吐。
+  spec:
+    state_bits: 1600
+    rate_bits: 1088
+    capacity_bits: 512
+    rounds: 12
+    round_function: Keccak-p[1600, 12] 十二轮置换（依次执行 θ、ρ、π、χ 与 ι 轮常量，对应 Keccak-f[1600] 末 12 轮 r=12..23）。
+    key_schedule: 无密钥海绵 XOF；支持用户自定义域分离字节 D ∈ [0x01, 0x7F]（默认 0x1F）加 pad10*1 填充。
+    round_constants: Keccak-f[1600] 末 12 轮官方 64-bit LFSR 轮常量 RC[12..23]。
+    permutation: Keccak-p[1600, 12] (r=1088, c=512, D=0x1F) sponge permutation
+    linear_layer: θ 列奇偶校验扩散层 + ρ 64-bit 车道循环左移 + π 5×5 平面置换。
+variants:
+- name: TurboSHAKE256
+  block_bits: 1088
+  key_bits: 0
+  rounds: 12
+components:
+- kind: sponge
+  name: Keccak-p[1600, 12] (c=512, D=0x1F)
+  source: IRTF CFRG RFC 9861
+  spec:
+    rate_bytes: 136
+    capacity_bits: 512
+    rounds: 12
+test_vectors:
+- variant: TurboSHAKE256
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 367a329dafea871c7802ec67f905ae13c57695dc2c6663c61035f59a18f8e7db11edc0e12e91ea60eb6b32df06dd7f002fbafabb6e13ec1cc20d995547600db0
+  source: IRTF RFC 9861 TurboSHAKE256 empty-message 64-byte KAT
+  verified: true
+- variant: TurboSHAKE256
+  key_hex: ''
+  plaintext_hex: '00010203'
+  ciphertext_hex: 7e572e4eeb5a3d5917047339678ab7c17ff8292c1d78172c5c8406ae75f3e4b3ced265b66791570d70e70cb6db66cb13b31b05bcfb365b3b9c6f8e0d44c8d17f
+  source: IRTF RFC 9861 TurboSHAKE256 4-byte message 64-byte KAT
+  verified: true

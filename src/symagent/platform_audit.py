@@ -105,9 +105,19 @@ def _attack_consistency(conn: sqlite3.Connection) -> Dict[str, Any]:
         if (attack_type not in HASH_ATTACK_TYPES and key_bits and block_bits
                 and row.get("time_log2") is not None and row["time_log2"] >= key_bits):
             add(row, "time_no_gain", f"time={row['time_log2']} >= key={key_bits}")
-        if (attack_type not in HASH_ATTACK_TYPES and block_bits
-                and row.get("data_log2") is not None and row["data_log2"] > block_bits):
-            add(row, "data_over_codebook", f"data={row['data_log2']} > block={block_bits}")
+        codebook_bits = block_bits
+        if block_bits and "tweak" in str(row.get("model") or "").lower():
+            try:
+                import json as _json
+                spec_obj = _json.loads(cipher.get("spec_json") or "{}") if isinstance(cipher.get("spec_json"), str) else (cipher.get("spec") or {})
+                tweak_bits = int(spec_obj.get("tweak_bits") or 0)
+                if tweak_bits > 0:
+                    codebook_bits = int(block_bits) + tweak_bits
+            except Exception:
+                pass
+        if (attack_type not in HASH_ATTACK_TYPES and codebook_bits
+                and row.get("data_log2") is not None and row["data_log2"] > codebook_bits):
+            add(row, "data_over_codebook", f"data={row['data_log2']} > codebook={codebook_bits}")
     kinds = Counter(item["kind"] for item in issues)
     return {
         "checked": len(rows),

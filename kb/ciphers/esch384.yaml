@@ -1,0 +1,49 @@
+cipher:
+  slug: esch384
+  name: Esch384
+  family: hash
+  structure: NIST LWC Finalist 384-Bit ARX Sponge Hash over Sparkle512 (8 Slim / 12 Big Steps)
+  block_bits: 128
+  key_bits: 0
+  rounds: 12
+  year: 2020
+  standard: NIST LWC Finalist Sparkle / Esch384 (Beierle et al., ToSC 2020)
+  verified: true
+  description: Esch384 是 Sparkle 家族的 384-bit 高安全等级（192-bit 抗碰撞 / 384-bit 原像）ARX 海绵哈希函数，底层采用 512-bit Sparkle512 置换（8 支 64-bit Alzette ARX 盒，常规吸收 8 步、终结 12 步）与 Feistel 注入 M_4。
+  spec:
+    state_bits: 512
+    rate_bits: 128
+    capacity_bits: 384
+    digest_bits: 384
+    rounds: 12
+    round_function: 8 支并行 Alzette ARX 盒加 Feistel 扩散 L_8（8 步瘦置换 / 12 步大置换），挤出 3 个 128-bit 块共 384-bit 摘要。
+    key_schedule: 无密钥海绵吸收/挤出架构；终结块向容量字 s[7] 异或域分离标志 1<<24 或 2<<24。
+    round_constants: Sparkle 官方 8 组 32-bit 常量 RCON[0..7] 配合步计数异或。
+    permutation: Sparkle512 (8 slim / 12 big steps) 8-branch ARX sponge permutation
+    linear_layer: Feistel 线性层 L_8 与 4 支消息注入 M_4（基于 ell 置换与分支循环移位）。
+variants:
+- name: Esch384
+  block_bits: 128
+  key_bits: 0
+  rounds: 12
+components:
+- kind: arx-box
+  name: Alzette 64-Bit ARX-Box & Sparkle512 L_8
+  source: Beierle et al., IACR ToSC 2020(1)
+  spec:
+    branches: 8
+    slim_steps: 8
+    big_steps: 12
+test_vectors:
+- variant: Esch384
+  key_hex: ''
+  plaintext_hex: ''
+  ciphertext_hex: 2981715e2263ebd0cb6e5c2c99d0776d5e691ee737fde05247895e75d02e7447fd6ab707e2ec8385a539777965e472ee
+  source: NIST LWC Finalist Esch384 official empty-message KAT
+  verified: true
+- variant: Esch384
+  key_hex: ''
+  plaintext_hex: '00010203'
+  ciphertext_hex: 900c76a75ad5fec6924934e8eadc78bcb3951e241a2ac9301e6d35895689ba7c93411a5b6def5a2f87248aff1bdd240e
+  source: NIST LWC Finalist Esch384 4-byte message KAT
+  verified: true

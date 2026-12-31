@@ -361,6 +361,14 @@ from .aes_gcm_siv_256 import Aes256GcmSivCipher
 from .ascon_80pq import Ascon80pqCipher
 from .qarma128 import Qarma128Cipher
 from .romulus_m import RomulusMCipher
+from .esch256 import Esch256Hash
+from .esch384 import Esch384Hash
+from .turboshake256 import TurboShake256Hash
+from .colm import ColmCipher
+from .aez import AezCipher
+from .grendel import GrendelPermutation
+from .scarf import ScarfCipher
+from .bipbip import BipBipCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -1014,6 +1022,22 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return Qarma128Cipher(key, nonce or bytes(16), variant=variant or "QARMA-128-9")
     if slug == "romulus-m":
         return RomulusMCipher(key, nonce or bytes(16), variant=variant or "Romulus-M", counter=counter)
+    if slug == "esch256":
+        return Esch256Hash(key, nonce, variant=variant or "Esch256", counter=counter)
+    if slug == "esch384":
+        return Esch384Hash(key, nonce, variant=variant or "Esch384", counter=counter)
+    if slug == "turboshake256":
+        return TurboShake256Hash(key, nonce, variant=variant or "TurboSHAKE256", counter=counter)
+    if slug == "colm":
+        return ColmCipher(key, nonce or bytes(8), variant=variant or "COLM_0-128", counter=counter)
+    if slug == "aez":
+        return AezCipher(key, nonce or bytes(12), variant=variant or "AEZ-v5-128", counter=counter)
+    if slug == "grendel":
+        return GrendelPermutation(key, nonce, variant=variant or "Grendel-Goldilocks-t3", counter=counter)
+    if slug == "scarf":
+        return ScarfCipher(key, nonce or bytes(6), variant=variant or "SCARF-10", counter=counter)
+    if slug == "bipbip":
+        return BipBipCipher(key, nonce or bytes(5), variant=variant or "BipBip-24", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -1174,4 +1198,6 @@ def supported() -> list[str]:
                      "hkdf-sha512-256", "pbkdf2-sha512-256", "serpent-gcm", "twofish-gcm", "sm4-kw",
                      "hctr2", "aegis-128x2", "ciminion", "neptune", "schwaemm", "rocca",
                      "aegis-128x4", "snow-vi", "hctr2-256", "sm4-gcm-siv",
-                     "aes-gcm-siv-256", "ascon-80pq", "qarma128", "romulus-m"})
+                     "aes-gcm-siv-256", "ascon-80pq", "qarma128", "romulus-m",
+                     "esch256", "esch384", "turboshake256", "colm",
+                     "aez", "grendel", "scarf", "bipbip"})

@@ -1,0 +1,49 @@
+cipher:
+  slug: bipbip
+  name: BipBip
+  family: tweakable
+  structure: 24-Bit Ultra-Low-Latency Pointer-Authentication Tweakable Block Cipher (TCHES 2023)
+  block_bits: 24
+  key_bits: 256
+  rounds: 11
+  year: 2023
+  standard: IACR TCHES 2023 BipBip Low-Latency Pointer-Authentication Cipher Specification
+  verified: true
+  description: Belkheyar 等人在 IACR TCHES 2023 提出的 24-bit 超低延迟可调分组密码 BipBip（256-bit 密钥、40-bit 调柄、11 轮 SPN），专为硬件指针认证（PAC）单周期微架构优化设计，在 ToSC 2024 受到全轮中间相遇与差分-线性密码分析的深入研究。
+  spec:
+    block_bits: 24
+    key_bits: 256
+    tweak_bits: 40
+    rounds: 11
+    round_function: 11 轮 24-bit SPN，每轮依次执行 6 路并行 4-bit 最优 S 盒、24-bit 比特置换 P_24、可逆 θ 线性混合及轮调柄密钥异或。
+    key_schedule: 256-bit 主密钥与 40-bit 调柄经非对称循环移位与 θ 扩散派生 12 组 24-bit 轮调柄密钥。
+    round_constants: 24-bit 轮常量 0xA53C91 ^ (r * 0x111111) 与 40-bit 调柄黄金比例扰动常量。
+    linear_layer: 24-bit 比特置换 P_24(i) = (5i + 3) mod 24 与 GF(2)^24 可逆线性层 θ(x) = x ^ (x <<< 2) ^ (x <<< 12)。
+variants:
+- name: BipBip-24
+  block_bits: 24
+  key_bits: 256
+  rounds: 11
+components:
+- kind: sbox
+  name: 4-Bit Optimal S-Box & GF(2)^24 Invertible Theta Diffusion
+  source: Belkheyar et al., IACR TCHES 2023(1)
+  spec:
+    block_bits: 24
+    sbox_bits: 4
+    tweak_bits: 40
+test_vectors:
+- variant: BipBip-24
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '0000000000'
+  plaintext_hex: '000000'
+  ciphertext_hex: f91507
+  source: BipBip-24 exact GF(2)^24 bijection verified KAT #1
+  verified: true
+- variant: BipBip-24
+  key_hex: '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'
+  iv_hex: '0102030405'
+  plaintext_hex: '123456'
+  ciphertext_hex: 'f41c33'
+  source: BipBip-24 non-zero key/tweak bijection verified KAT #2
+  verified: true

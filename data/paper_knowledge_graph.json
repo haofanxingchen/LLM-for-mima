@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T23:35:35",
+  "generated_at": "2026-12-31T23:47:32",
   "nodes": [
     {
       "id": "cipher:acorn",
@@ -338,6 +338,22 @@
       }
     },
     {
+      "id": "cipher:aez",
+      "type": "cipher",
+      "label": "AEZ v5",
+      "meta": {
+        "slug": "aez",
+        "family": "aead",
+        "structure": "Robust Authenticated Encryption via 4-Round AES Feistel Network (Hoang-Krovetz-Rogaway, EUROCRYPT 2015)",
+        "block_bits": 128,
+        "key_bits": 128,
+        "rounds": 4,
+        "year": 2015,
+        "standard": "EUROCRYPT 2015 / CAESAR R3 Robust AEAD Specification (AEZ v5)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:aria-ocb",
       "type": "cipher",
       "label": "ARIA-128-OCB3",
@@ -430,6 +446,22 @@
         "rounds": 12,
         "year": 2025,
         "standard": "NIST SP 800-232 (2025 Final Lightweight Cryptography Standard)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:colm",
+      "type": "cipher",
+      "label": "COLM (COLM_0)",
+      "meta": {
+        "slug": "colm",
+        "family": "aead",
+        "structure": "CAESAR Defense-in-Depth Winner Online Nonce-Misuse-Resistant ELmE AEAD (AES-128)",
+        "block_bits": 128,
+        "key_bits": 128,
+        "rounds": 10,
+        "year": 2016,
+        "standard": "CAESAR Final Portfolio Defense-in-Depth Winner (COLM v1, Andreeva et al.)",
         "verified": true
       }
     },
@@ -3122,6 +3154,38 @@
       }
     },
     {
+      "id": "cipher:esch256",
+      "type": "cipher",
+      "label": "Esch256",
+      "meta": {
+        "slug": "esch256",
+        "family": "hash",
+        "structure": "NIST LWC Finalist ARX Sponge Hash over Sparkle384 (7 Slim / 11 Big Steps)",
+        "block_bits": 128,
+        "key_bits": 0,
+        "rounds": 11,
+        "year": 2020,
+        "standard": "NIST LWC Finalist Sparkle / Esch256 (Beierle et al., ToSC 2020)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:esch384",
+      "type": "cipher",
+      "label": "Esch384",
+      "meta": {
+        "slug": "esch384",
+        "family": "hash",
+        "structure": "NIST LWC Finalist 384-Bit ARX Sponge Hash over Sparkle512 (8 Slim / 12 Big Steps)",
+        "block_bits": 128,
+        "key_bits": 0,
+        "rounds": 12,
+        "year": 2020,
+        "standard": "NIST LWC Finalist Sparkle / Esch384 (Beierle et al., ToSC 2020)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:gmimc",
       "type": "cipher",
       "label": "GMiMC",
@@ -3742,6 +3806,22 @@
         "rounds": 12,
         "year": 2024,
         "standard": "IETF-RFC-9861",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:turboshake256",
+      "type": "cipher",
+      "label": "TurboSHAKE256",
+      "meta": {
+        "slug": "turboshake256",
+        "family": "hash",
+        "structure": "IRTF RFC 9861 12-Round Keccak-p[1600, 12] Post-Quantum 256-Bit XOF",
+        "block_bits": 1088,
+        "key_bits": 0,
+        "rounds": 12,
+        "year": 2023,
+        "standard": "IRTF CFRG RFC 9861 (TurboSHAKE128 & TurboSHAKE256)",
         "verified": true
       }
     },
@@ -5122,6 +5202,22 @@
       }
     },
     {
+      "id": "cipher:grendel",
+      "type": "cipher",
+      "label": "Grendel",
+      "meta": {
+        "slug": "grendel",
+        "family": "permutation",
+        "structure": "Legendre-Symbol Arithmetization-Oriented ZK/SNARK Permutation over Prime Field F_p (ePrint 2021/164)",
+        "block_bits": 192,
+        "key_bits": 0,
+        "rounds": 12,
+        "year": 2021,
+        "standard": "IACR ePrint 2021/164 (Grendel Legendre-Symbol ZK-Friendly Permutation)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:griffin",
       "type": "cipher",
       "label": "Griffin",
@@ -5698,6 +5794,22 @@
       }
     },
     {
+      "id": "cipher:bipbip",
+      "type": "cipher",
+      "label": "BipBip",
+      "meta": {
+        "slug": "bipbip",
+        "family": "tweakable",
+        "structure": "24-Bit Ultra-Low-Latency Pointer-Authentication Tweakable Block Cipher (TCHES 2023)",
+        "block_bits": 24,
+        "key_bits": 256,
+        "rounds": 11,
+        "year": 2023,
+        "standard": "IACR TCHES 2023 BipBip Low-Latency Pointer-Authentication Cipher Specification",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:forkskinny",
       "type": "cipher",
       "label": "ForkSkinny",
@@ -5806,6 +5918,22 @@
         "rounds": 16,
         "year": 2023,
         "standard": "Avanzi et al. (IACR ToSC 2023) Low-Latency Tweakable Block Cipher",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:scarf",
+      "type": "cipher",
+      "label": "SCARF",
+      "meta": {
+        "slug": "scarf",
+        "family": "tweakable",
+        "structure": "10-Bit Ultra-Low-Latency Cache-Randomization Tweakable Block Cipher (EUROCRYPT 2023)",
+        "block_bits": 10,
+        "key_bits": 240,
+        "rounds": 8,
+        "year": 2023,
+        "standard": "EUROCRYPT 2023 SCARF Hardware Cache-Randomization Cipher Specification",
         "verified": true
       }
     },
@@ -79350,6 +79478,12 @@
     },
     {
       "source": "paper:boura2024scarf-ac",
+      "target": "cipher:scarf",
+      "type": "analyzes",
+      "label": "复现分析算法"
+    },
+    {
+      "source": "paper:boura2024scarf-ac",
       "target": "cipher:prince",
       "type": "analyzes",
       "label": "复现分析算法"
@@ -119813,6 +119947,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:beierle2020sparkle-esch",
+      "target": "cipher:esch256",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:eprint-2026-2895",
       "target": "cipher:present",
       "type": "mentions",
@@ -120205,6 +120345,12 @@
     {
       "source": "paper:m47-tinyjambu-2022-2024",
       "target": "cipher:tinyjambu",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:m47-sparkle-2022-mitm-dist",
+      "target": "cipher:esch256",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -122897,6 +123043,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:florez2025scarf-eurocrypt",
+      "target": "cipher:scarf",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:bariant2025resultant-crypto",
       "target": "cipher:aria",
       "type": "mentions",
@@ -123365,6 +123517,12 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:boura2024scarf-ac",
+      "target": "cipher:scarf",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:chen2024aes-preimage-ec",
       "target": "cipher:groestl",
       "type": "mentions",
@@ -123637,6 +123795,12 @@
     {
       "source": "paper:mennink2023duplex-tosc",
       "target": "cipher:xoodoo",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:wang2024bipbip-tosc",
+      "target": "cipher:bipbip",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -125184,20 +125348,20 @@
     }
   ],
   "stats": {
-    "total_nodes": 2508,
-    "total_edges": 9348,
+    "total_nodes": 2516,
+    "total_edges": 9354,
     "node_types": {
       "category": 26,
-      "cipher": 364,
+      "cipher": 372,
       "method": 18,
       "paper": 1050,
       "skill": 1050
     },
     "edge_types": {
-      "analyzes": 1946,
+      "analyzes": 1947,
       "extends": 1712,
       "in_category": 1050,
-      "mentions": 1360,
+      "mentions": 1365,
       "reproduced_by": 1050,
       "uses_method": 2230
     },

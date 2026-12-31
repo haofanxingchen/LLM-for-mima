@@ -3532,3 +3532,79 @@ standards:
   url: https://doi.org/10.1007/s00145-021-09398-9
   verified: true
   notes: 补全 Ascon / QARMA / Romulus 三大核心对称密码家族的高安全与抗误用变体。
+- slug: nist-lwc-esch256-esch384
+  standard_id: NIST LWC Finalist / ToSC 2020 (Esch256 & Esch384)
+  organization: NIST LWC / IACR
+  title: Sparkle ARX Sponge Hash Specifications — Esch256 and Esch384
+  year: 2020
+  status: current
+  algorithms:
+  - Esch256
+  - esch256
+  - Esch384
+  - esch384
+  scope: NIST LWC 决赛入围 Sparkle 家族 256/384-bit ARX 海绵哈希标准规范（Sparkle384 / Sparkle512）。
+  url: https://doi.org/10.46586/tosc.v2020.i1.103-147
+  verified: true
+  notes: 平台 ciphers/esch256.py 与 esch384.py 逐比特通过官方空消息及短消息测试向量。
+- slug: irtf-rfc9861-turboshake256
+  standard_id: IRTF CFRG RFC 9861 §3 (TurboSHAKE256)
+  organization: IRTF CFRG
+  title: 'TurboSHAKE: Fast 12-Round Keccak-p[1600, 12] Post-Quantum XOF (TurboSHAKE256)'
+  year: 2025
+  status: current
+  algorithms:
+  - TurboSHAKE256
+  - turboshake256
+  scope: IRTF CFRG 正式标准 RFC 9861 的 256-bit 后量子强度 12 轮 Keccak 可扩展输出函数规范。
+  url: https://www.rfc-editor.org/rfc/rfc9861
+  verified: true
+  notes: 与 TurboSHAKE128 共同构成完整的 RFC 9861 双安全等级高速 XOF 体系。
+- slug: caesar-final-colm-and-aez
+  standard_id: CAESAR Defense-in-Depth Winner (COLM_0) & EUROCRYPT 2015 (AEZ v5)
+  organization: CAESAR / IACR
+  title: Online Misuse-Resistant AEAD (COLM_0) and Robust AEAD (AEZ v5) Specifications
+  year: 2019
+  status: current
+  algorithms:
+  - COLM (COLM_0)
+  - COLM_0-128
+  - colm
+  - AEZ v5
+  - AEZ-v5-128
+  - aez
+  scope: CAESAR 纵深防御获胜算法 COLM_0（ELmE 在线抗误用 AEAD）与经典鲁棒认证加密 AEZ v5（4 轮 AES Feistel）。
+  url: https://competitions.cr.yp.to/caesar-submissions.html
+  verified: true
+  notes: 补全 CAESAR 纵深防御最终组合（Deoxys-II + COLM）与鲁棒 AE 密钥承诺对照基准。
+- slug: eprint-2021-164-grendel-zk
+  standard_id: IACR ePrint 2021/164 (Grendel ZK Permutation)
+  organization: IACR
+  title: 'Grendel: A Legendre-Symbol Arithmetization-Oriented Permutation for Zero-Knowledge Proofs'
+  year: 2021
+  status: current
+  algorithms:
+  - Grendel
+  - Grendel-Goldilocks-t3
+  - grendel
+  scope: 基于素域勒让德符号 S 盒的 SNARK/STARK 算术化友好密码置换规范。
+  url: https://eprint.iacr.org/2021/164
+  verified: true
+  notes: 平台 ciphers/grendel.py 在 Goldilocks 素域上实现精确解析双射置换与逆置换。
+- slug: eurocrypt2023-scarf-tches2023-bipbip
+  standard_id: EUROCRYPT 2023 (SCARF) & TCHES 2023 (BipBip)
+  organization: IACR
+  title: Ultra-Low-Latency Small-Block Hardware Tweakable Ciphers — SCARF (10-Bit) and BipBip (24-Bit)
+  year: 2023
+  status: current
+  algorithms:
+  - SCARF
+  - SCARF-10
+  - scarf
+  - BipBip
+  - BipBip-24
+  - bipbip
+  scope: 面向硬件缓存集合随机化（SCARF 10-bit）与指针认证（BipBip 24-bit）的超低延迟极小分组可调密码规范。
+  url: https://eprint.iacr.org/2022/1712
+  verified: true
+  notes: 与 2024–2025 年 ASIACRYPT / EUROCRYPT / ToSC 全轮分析文献形成完整攻防闭环。

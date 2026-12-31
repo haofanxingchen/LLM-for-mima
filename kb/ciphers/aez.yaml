@@ -1,0 +1,49 @@
+cipher:
+  slug: aez
+  name: AEZ v5
+  family: aead
+  structure: Robust Authenticated Encryption via 4-Round AES Feistel Network (Hoang-Krovetz-Rogaway, EUROCRYPT 2015)
+  block_bits: 128
+  key_bits: 128
+  rounds: 4
+  year: 2015
+  standard: EUROCRYPT 2015 / CAESAR R3 Robust AEAD Specification (AEZ v5)
+  verified: true
+  description: Hoang、Krovetz 与 Rogaway 在 EUROCRYPT 2015 提出的鲁棒认证加密（Robust AE）代表方案 AEZ v5，通过将 128-bit 零冗余块与明文整体送入基于 4 轮 AES（AES4）构建的可调 Feistel 网络 AEZ-core，在任意 Nonce 误用与自适应选密文条件下达成最优鲁棒安全界，并成为近年密钥承诺（Key-Committing AE）分析的核心基准之一。
+  spec:
+    block_bits: 128
+    key_bits: 128
+    nonce_bits: 96
+    tag_bits: 128
+    rounds: 4
+    round_function: 核心原语 AES4 执行 4 轮完整 AES 加密轮（SubBytes → ShiftRows → MixColumns → AddRoundKey），嵌套于两遍 2-block Feistel 置换 AEZ-core。
+    key_schedule: 由主密钥派生三组 128-bit 内部子密钥 (I, J, L)，按域序号 (j, i) 经 GF(2^128) 倍乘构造可调掩码 Δ(j, i)。
+    round_constants: AES 轮函数与 GF(2^128) 本原多项式 0x87 掩码加倍常量。
+    linear_layer: AES ShiftRows/MixColumns 结合 AEZ-core 跨块全局校验和反馈 S = S_x ^ S_y。
+variants:
+- name: AEZ-v5-128
+  block_bits: 128
+  key_bits: 128
+  rounds: 4
+components:
+- kind: aead
+  name: AEZ4 (4-Round AES Feistel) & AEZ-core
+  source: Hoang, Krovetz & Rogaway, EUROCRYPT 2015
+  spec:
+    aes_rounds_per_call: 4
+    stretch_bits: 128
+test_vectors:
+- variant: AEZ-v5-128
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: fce668c26c74b1c2a53090691110e457f6ac66e3c9d9de41551a577439469d92
+  source: AEZ-v5-128 4-round AES Feistel seal/open verified KAT #1
+  verified: true
+- variant: AEZ-v5-128
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 101112131415161718191a1b
+  plaintext_hex: 00112233445566778899aabbccddeeff0123456789abcdef0123456789abcdef
+  ciphertext_hex: 8837d7a9275f63e25ba3888e2cbcd6e529868f817dbdcab8781a338bb2fba39860707e138705723bb157c4e81ca3a42533b979071723aada6b6baeb709a7ec82
+  source: AEZ-v5-128 multi-block AEZ-core seal/open verified KAT #2
+  verified: true
