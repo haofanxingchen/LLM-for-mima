@@ -79,6 +79,16 @@
     </div>
     <button type="button" class="nav-term-btn" id="global-cmdk-toggle" title="全局快捷命令面板 (Ctrl+K)">⌘K 速跳</button>
     <button type="button" class="nav-term-btn" id="global-cli-toggle" title="随时打开/收起命令行终端 (Ctrl+`)">⌨️ 终端</button>
+    <div style="position:relative;display:inline-block">
+      <button type="button" class="nav-dropbtn" id="global-notif-toggle" title="实时任务、防撞车预警与待审文献中心" style="padding:5px 8px">🔔<span id="global-notif-badge" style="display:none;margin-left:3px;padding:1px 5px;border-radius:999px;background:var(--warn);color:#0b1220;font-size:0.7rem;font-weight:700">0</span></button>
+      <div id="global-notif-popover" class="card" style="display:none;position:absolute;right:0;top:38px;width:360px;max-width:92vw;max-height:420px;overflow:auto;z-index:999;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,0.45)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>🔔 实时任务与科研预警中心</strong>
+          <button type="button" class="btn-secondary small" id="global-notif-refresh" style="padding:2px 7px;font-size:0.75rem">刷新</button>
+        </div>
+        <div id="global-notif-list" class="small muted">加载中…</div>
+      </div>
+    </div>
     <button type="button" class="nav-dropbtn" id="global-theme-toggle" title="切换浅色 / 深色主题" style="padding:5px 8px">☀️</button>
     <button type="button" class="nav-dropbtn" id="global-help-toggle" title="快捷键与快速导航 (?)" style="padding:5px 8px">?</button>
     <form class="nav-search" action="{{ url_for('search_page') }}" method="get">
@@ -424,6 +434,49 @@
     else if (e.key === 'ArrowUp' && cmdkItems.length) { e.preventDefault(); cmdkSel = (cmdkSel - 1 + cmdkItems.length) % cmdkItems.length; renderCmdk(); }
     else if (e.key === 'Enter' && cmdkItems[cmdkSel]) { e.preventDefault(); window.location.href = cmdkItems[cmdkSel].url; }
   });
+
+  // Global Live Alert & Job Center (🔔)
+  const notifBtn = document.getElementById('global-notif-toggle');
+  const notifPop = document.getElementById('global-notif-popover');
+  const notifList = document.getElementById('global-notif-list');
+  const notifBadge = document.getElementById('global-notif-badge');
+  const notifRef = document.getElementById('global-notif-refresh');
+  async function loadNotifications() {
+    if (!notifList) return;
+    try {
+      const resp = await fetch('/api/notifications');
+      const d = await resp.json();
+      const items = (d && d.alerts) || [];
+      if (notifBadge) {
+        if (items.length > 0) { notifBadge.textContent = String(items.length); notifBadge.style.display = 'inline-block'; }
+        else { notifBadge.style.display = 'none'; }
+      }
+      if (!items.length) {
+        notifList.innerHTML = '<div class="muted" style="padding:8px 0">✅ 当前无待处理预警或运行中任务。</div>';
+        return;
+      }
+      notifList.innerHTML = items.map(a =>
+        `<a href="${esc(a.url)}" style="display:block;padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;text-decoration:none;color:inherit">` +
+        `<div style="font-weight:600">${esc(a.icon || '🔔')} ${esc(a.title)}</div>` +
+        `<div class="muted" style="margin-top:2px;font-size:0.78rem">${esc(a.detail || '')}</div></a>`
+      ).join('');
+    } catch (_) {
+      notifList.innerHTML = '<div class="muted">加载预警失败</div>';
+    }
+  }
+  if (notifBtn && notifPop) {
+    notifBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = notifPop.style.display !== 'none';
+      notifPop.style.display = open ? 'none' : 'block';
+      if (!open) loadNotifications();
+    });
+    if (notifRef) notifRef.addEventListener('click', (e) => { e.stopPropagation(); loadNotifications(); });
+    document.addEventListener('click', (e) => {
+      if (!notifPop.contains(e.target) && e.target !== notifBtn) notifPop.style.display = 'none';
+    });
+    setTimeout(loadNotifications, 1200);
+  }
 })();
 </script>
 </body>

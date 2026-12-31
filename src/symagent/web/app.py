@@ -3735,6 +3735,21 @@ def create_app(db_path: Path | None = None) -> Flask:
             headers={"Content-Disposition": f'attachment; filename="symagent_project_{project_id}.zip"'},
         )
 
+    @app.route("/api/notifications")
+    def api_notifications():
+        from .. import notifications
+
+        conn = get_db()
+        return jsonify(notifications.get_live_notifications(conn))
+
+    @app.route("/api/gaps")
+    def api_gaps():
+        from .. import notifications
+
+        conn = get_db()
+        limit = max(3, min(30, int(request.args.get("limit", "10") or 10)))
+        return jsonify(notifications.hunt_kb_and_research_gaps(conn, limit=limit))
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})

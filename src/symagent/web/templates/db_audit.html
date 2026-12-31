@@ -4,8 +4,42 @@
 <h1>数据库健康审计</h1>
 <p class="muted">
   只读检查 SQLite 完整性、索引、FTS、重复记录、孤儿记录和陈旧实验。
-  <a href="{{ url_for('api_db_audit') }}">JSON API</a>
+  <a href="{{ url_for('api_db_audit') }}">JSON API</a> · <a href="{{ url_for('api_gaps') }}">🎯 空白猎手 JSON</a>
 </p>
+
+<section class="card" style="margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0;font-size:1.05rem">🎯 智能知识库与科研空白猎手（Gap Hunter）</h2>
+      <div class="small muted">实时扫描知识库就绪指标、2020+ 薄弱覆盖现代算法、高价值未探索研究方向与预计算冷启动缓存状态</div>
+    </div>
+    <button type="button" class="btn small" id="gap-hunter-btn">🔍 立即扫描科研与知识库空白</button>
+  </div>
+  <div id="gap-hunter-out" class="small" style="margin-top:10px;display:none"></div>
+</section>
+<script>
+(function(){
+  var btn = document.getElementById('gap-hunter-btn');
+  var out = document.getElementById('gap-hunter-out');
+  if (!btn || !out) return;
+  btn.addEventListener('click', async function(){
+    btn.disabled = true; out.style.display = 'block'; out.textContent = '正在扫描知识库与研究空白…';
+    try {
+      var r = await fetch('/api/gaps?limit=8');
+      var d = await r.json();
+      var html = '<ul>' + (d.actionable_summary || []).map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ul>';
+      if ((d.thin_modern_ciphers || []).length) {
+        html += '<div style="margin-top:8px"><strong>2020+ 待深化覆盖现代算法：</strong> ' +
+          d.thin_modern_ciphers.map(function(c){
+            return '<a class="badge info" style="margin:2px" href="' + c.director_url + '">🏛️ ' + c.name + ' (' + c.year + ')</a>';
+          }).join('') + '</div>';
+      }
+      out.innerHTML = html;
+    } catch (e) { out.textContent = '扫描失败：' + e; }
+    finally { btn.disabled = false; }
+  });
+})();
+</script>
 
 <div class="grid cols-4">
   <div class="card stat">

@@ -25,6 +25,35 @@
   <div class="card stat"><div class="value">{{ std_count }} / {{ ext_count }}</div><div class="label">标准模型 / 扩展模型</div><div class="hint">单密钥标准前沿 vs 相关密钥/协议</div></div>
 </div>
 
+{% set b0 = rows|selectattr('security_margin_pct', 'ne', none)|selectattr('security_margin_pct', 'le', 0)|list|length %}
+{% set b1 = rows|selectattr('security_margin_pct', 'ne', none)|selectattr('security_margin_pct', 'gt', 0)|selectattr('security_margin_pct', 'le', 20)|list|length %}
+{% set b2 = rows|selectattr('security_margin_pct', 'ne', none)|selectattr('security_margin_pct', 'gt', 20)|selectattr('security_margin_pct', 'le', 40)|list|length %}
+{% set b3 = rows|selectattr('security_margin_pct', 'ne', none)|selectattr('security_margin_pct', 'gt', 40)|selectattr('security_margin_pct', 'le', 60)|list|length %}
+{% set b4 = rows|selectattr('security_margin_pct', 'ne', none)|selectattr('security_margin_pct', 'gt', 60)|list|length %}
+{% set bmax = [b0, b1, b2, b3, b4, 1]|max %}
+<section class="card" style="margin-bottom:18px" id="ar-margin-dist">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+    <h3 style="margin:0">📊 全库 {{ rows|length }} 算法安全余量宏观分布（SVG 实时统计）</h3>
+    <a class="btn-secondary small" href="{{ url_for('lit_review_page') }}">📚 进入自动化综述与 LaTeX 对比表</a>
+  </div>
+  <svg viewBox="0 0 640 128" style="width:100%;max-width:720px;height:auto;display:block" role="img" aria-label="全库算法安全余量分布图">
+    {% set buckets = [
+      ('0% (全轮/协议触及)', b0, '#f87171'),
+      ('1–20% (高危边缘)', b1, '#fb923c'),
+      ('21–40% (中等余量)', b2, '#facc15'),
+      ('41–60% (稳固余量)', b3, '#38bdf8'),
+      ('>60% (极充裕)', b4, '#34d399')
+    ] %}
+    {% for lbl, val, col in buckets %}
+      {% set y = 10 + loop.index0 * 23 %}
+      {% set w = (val * 380 / bmax)|round(1) %}
+      <text x="4" y="{{ y + 13 }}" fill="currentColor" font-size="11">{{ lbl }}</text>
+      <rect x="155" y="{{ y }}" width="{{ w }}" height="16" rx="4" fill="{{ col }}" opacity="0.88"></rect>
+      <text x="{{ 162 + w }}" y="{{ y + 13 }}" fill="currentColor" font-size="11" font-weight="700">{{ val }} 种</text>
+    {% endfor %}
+  </svg>
+</section>
+
 <section class="card" style="margin-bottom:18px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
     <div>
@@ -141,6 +170,10 @@
             <div class="muted">
               {{ r.best_source_venue or '-' }} · {{ r.best_year or '-' }}
               {% if r.best_source_slug %} · <a href="{{ url_for('search_page', q=r.best_source_slug) }}"><code>{{ r.best_source_slug }}</code></a>{% endif %}
+            </div>
+            <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">
+              <a class="badge info" href="{{ url_for('lit_review_page', ciphers=r.cipher_slug) }}">📚 综述</a>
+              <a class="badge" href="{{ url_for('director_page', topic='研究 ' ~ r.cipher_name ~ ' (' ~ r.cipher_slug ~ ') 的最新攻击前沿与安全余量', autorun=1) }}">🏛️ 立项</a>
             </div>
           </td>
         </tr>
