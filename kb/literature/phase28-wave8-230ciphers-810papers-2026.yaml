@@ -63,6 +63,7 @@ papers:
   venue: IACR ePrint 2015/794
   year: 2015
   url: https://eprint.iacr.org/2015/794
+  abstract: 深入刻画 RC4 继任者 Spritz 流密码内部 256 字节置换表 S[0..255] 在经历 Absorb、Crush 与 Drip 阶段后的短程输出不等概率偏差分布，推导出可验证的统计区分数据复杂度与状态重构边界。
   ciphers:
   - spritz
   - rc4
@@ -92,6 +93,7 @@ papers:
   venue: IACR ePrint 2016/1045
   year: 2016
   url: https://eprint.iacr.org/2016/1045
+  abstract: 在随机预言机不可区分性框架下严格证明可扩展输出函数 BLAKE2X 借助参数块中的 xof_length、节点深度与叶节点偏移字段实现不同输出长度与树形并行配置之间的严格域分离与抗长度扩展安全性。
   ciphers:
   - blake2x
   - blake2s
@@ -352,6 +354,7 @@ papers:
   venue: CRYPTO 2017 (LNCS 10402)
   year: 2017
   url: https://doi.org/10.1007/978-3-319-63715-0_22
+  abstract: 建立分组密码线性层最小不变子空间维数与轮常量差集合之间的严格代数判定准则，系统证明如何选择轮常量以彻底消除任意仿射不变子空间与非线性布尔不变量弱密钥类，并应用于 MIDORI、SKINNY 与 PRINCE 族原语分析。
   ciphers:
   - midori
   - skinny
@@ -410,6 +413,7 @@ papers:
   venue: CRYPTO 1996 (LNCS 1109)
   year: 1996
   url: https://doi.org/10.1007/3-540-68697-5_19
+  abstract: 系统剖析经典分组密码密钥编排脆弱性，首次揭示 TEA 存在 4 倍等价密钥（翻转特定最高位产生完全相同的加密映射，使有效密钥熵降至 126-bit）并给出针对 IDEA、G-DES、GOST 与 SAFER 的相关密钥攻击边界。
   ciphers:
   - tea
   - idea

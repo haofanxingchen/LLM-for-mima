@@ -176,6 +176,7 @@ papers:
   venue: ECRYPT SASC 2007
   year: 2007
   url: https://www.ecrypt.eu.org/stream/papersdir/2007/010.pdf
+  abstract: 针对 ARX 流密码 Salsa20/8 首次构造 4 轮单比特高概率截断差分特征并反向外延实现 7 轮与 8 轮密钥恢复框架，系统量化部分密钥比特对逆向扩散的影响，直接启发了后续里程碑式的概率中立比特（PNB）密码分析技术。
   ciphers:
   - salsa20-8
   - salsa20

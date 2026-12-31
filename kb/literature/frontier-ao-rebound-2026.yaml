@@ -164,7 +164,7 @@ papers:
     category: "1.1"
     subcategory: "D"
     abstract: >-
-      针对轻量级分组密码 FUTURE 构建基于 BCT 的比特级约束模型，给出改进的全轮相关密钥回旋镖区分器。
+      针对 64-bit 轻量级 MDS 分组密码 FUTURE 构建耦合 S 盒回旋镖连通表（BCT）与精确 MDS 线性层传播的比特级自动化约束模型，在相关密钥模型下显著改进全 10 轮回旋镖区分器概率并量化中间切换放大效应。
     url: https://eprint.iacr.org/2026/1891
     tags: ["boomerang", "BCT", "related-key", "FUTURE", "automated"]
     status: verified

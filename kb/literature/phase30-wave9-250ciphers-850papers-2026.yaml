@@ -506,6 +506,7 @@ papers:
   venue: Journal of Cryptologic Research 2022
   year: 2022
   url: https://www.jcr.cacrnet.org.cn/EN/10.13868/j.cnki.jcr.000512
+  abstract: 基于随机置换环长分布理论定量对比国密 SM4-OFB 与 SM4-CTR 两种流化工作模式在长会话与多用户并发场景下的密钥流周期分布、短环概率与 IV 碰撞安全上界，给出合规工程部署限额建议。
   ciphers:
   - sm4-ofb
   - sm4-ctr
@@ -521,6 +522,7 @@ papers:
   venue: CHES / ACNS Workshop 2023
   year: 2023
   url: https://eprint.iacr.org/2023/1291
+  abstract: 针对金融与政务网关中的国密 SM4-CBC 实现开展实测审计，系统分析 PKCS#7 填充预言机与计时侧信道泄露路径，评估常数时间解填充防御有效性并与现代认证加密模式 SM4-GCM 的端到端安全性形成对照。
   ciphers:
   - sm4-cbc
   - sm4

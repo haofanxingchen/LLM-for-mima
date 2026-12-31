@@ -75,6 +75,7 @@ papers:
   venue: ACM CCS 2001
   year: 2001
   url: https://doi.org/10.1145/501983.502011
+  abstract: 首次提出单遍可并行偏移码本认证加密模式 OCB1，借助格雷码掩码偏移量与独立校验和末块垫 Y_m 在每消息块仅需 1 次分组密码调用的代价下同时提供机密性与完整性证明，奠定现代高速单遍 AEAD 范式。
   ciphers:
   - aes-ocb1
   - aes-ocb2
@@ -395,6 +396,7 @@ papers:
   venue: IACR ToSC 2019(1)
   year: 2019
   url: https://tosc.iacr.org/index.php/ToSC/article/view/7399
+  abstract: 将单轮回旋镖连通表（BCT）推广至覆盖多轮相关性的广义切换评估框架，精确刻画上下子轨迹在中间多轮的差分梯形与 S 盒依赖效应，并显著改进 SKINNY 与 AES 缩减轮回旋镖区分器的精确概率评估与验证。
   ciphers:
   - skinny
   - aes
@@ -411,6 +413,7 @@ papers:
   venue: IACR ToSC 2020(4)
   year: 2020
   url: https://tosc.iacr.org/index.php/ToSC/article/view/8706
+  abstract: 建立在 MILP/CP 自动化搜索中原生耦合 BCT 与 Feistel 回旋镖连通表（FBCT）精确切换概率表的统一建模框架，彻底消除上下轨迹独立性假设带来的概率低估或虚高误差，并在 SKINNY、PRESENT、GIFT 等原语上发现更优回旋镖区分器。
   ciphers:
   - skinny
   - present

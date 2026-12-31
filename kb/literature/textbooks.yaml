@@ -21,7 +21,7 @@ papers:
     venue: "Cryptologia 26(3)"
     category: "1.1"
     subcategory: "A"
-    abstract: "以 SPN 为例逐步讲解差分与线性密码分析的直觉、概率/偏差计算和密钥恢复，是入门与教学实验的经典教程。"
+    abstract: "以典型 4 轮代换-置换网络（SPN）为教学模型，从 S 盒差分分布表（DDT）与线性逼近表（LAT）出发，逐步推导多轮差分特征概率、Matsui 堆积引理线性偏差估计与末轮部分子密钥恢复过程，是对称密码分析入门与课程实验的经典奠基教程。"
     url: "https://doi.org/10.1080/0161-110291890885"
     tags: ["tutorial", "differential", "linear", "SPN"]
     status: indexed

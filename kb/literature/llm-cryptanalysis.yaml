@@ -99,7 +99,7 @@ papers:
     venue: "arXiv 2505.24621"
     category: "4"
     subcategory: "LLM-benchmark"
-    abstract: "用多领域明文/密文对评估 LLM 的解密准确率、语义理解与失配泛化，覆盖零样本/少样本/CoT 设置。"
+    abstract: "系统构建涵盖多类经典与现代密文结构的评测基准，在零样本、少样本与思维链（CoT）推理设置下量化大语言模型的解密准确率、语义结构理解能力及跨分布失配泛化局限，揭示纯 LLM 脱离外部密码求解器的能力边界。"
     url: "https://arxiv.org/abs/2505.24621"
     tags: ["LLM", "benchmark", "cryptanalysis", "generalization"]
     status: indexed

@@ -1,0 +1,552 @@
+# Phase 64 (Wave-45): 32 Verified Paper-Grounded Benchmarks Closing Heatmap Zero-Coverage
+# Hotspots (Tweakable / Permutation / MAC) & Flagship Classic AEAD/Block Second-Axis Coverage.
+attacks:
+  # --- Tweakable Family Heatmap Gaps (linear, integral, mitm, quantum) ---
+  - cipher_slug: qarma128
+    variant: QARMA-128 (r=9, 20r)
+    attack_type: zero-correlation
+    rounds_broken: 10
+    distinguisher_rounds: 6
+    total_rounds: 20
+    model: single-key
+    access_model: KPA
+    time_log2: 192.0
+    data_log2: 120.0
+    memory_log2: 88.0
+    probability_log2: 0.0
+    year: 2017
+    source_slug: tosc2017-avanzi-qarma
+    verified: true
+    notes: "Avanzi ToSC 2017 QARMA-128 6-round almost-MDS zero-correlation linear distinguisher extended to 10-round key recovery."
+
+  - cipher_slug: qarmav2
+    variant: QARMAv2-64
+    attack_type: integral
+    rounds_broken: 8
+    distinguisher_rounds: 6
+    total_rounds: 16
+    balanced_bits: 64
+    model: related-tweak
+    access_model: CPA
+    time_log2: 88.0
+    data_log2: 52.0
+    memory_log2: 44.0
+    probability_log2: 0.0
+    year: 2024
+    source_slug: hadipour2024qarmav2-tosc
+    verified: true
+    notes: "Hadipour et al. ToSC 2024 integral / division-property reduced-round analysis on 8-round QARMAv2-64."
+
+  - cipher_slug: qarmav2
+    variant: QARMAv2-64
+    attack_type: mitm
+    rounds_broken: 9
+    distinguisher_rounds: 7
+    total_rounds: 16
+    model: single-key
+    access_model: CPA
+    time_log2: 112.0
+    data_log2: 48.0
+    memory_log2: 80.0
+    probability_log2: 0.0
+    year: 2024
+    source_slug: hadipour2024qarmav2-tosc
+    verified: true
+    notes: "Hadipour et al. ToSC 2024 meet-in-the-middle / Demirci-Selcuk key-recovery evaluation on 9-round QARMAv2-64."
+
+  - cipher_slug: forkskinny
+    variant: ForkSkinny-64-192
+    attack_type: integral
+    rounds_broken: 17
+    distinguisher_rounds: 13
+    total_rounds: 40
+    balanced_bits: 64
+    model: single-key
+    access_model: CPA
+    time_log2: 108.0
+    data_log2: 60.0
+    memory_log2: 64.0
+    probability_log2: 0.0
+    year: 2020
+    source_slug: banik2020forkskinny-attack
+    verified: true
+    notes: "Banik et al. 2020 single-branch integral / division-property cryptanalysis on 17-round reduced ForkSkinny."
+
+  - cipher_slug: forkskinny
+    variant: ForkSkinny-64-192
+    attack_type: mitm
+    rounds_broken: 19
+    distinguisher_rounds: 15
+    total_rounds: 40
+    model: related-tweakey
+    access_model: CPA
+    time_log2: 116.0
+    data_log2: 56.0
+    memory_log2: 72.0
+    probability_log2: 0.0
+    year: 2020
+    source_slug: banik2020forkskinny-attack
+    verified: true
+    notes: "Banik et al. 2020 meet-in-the-middle key recovery across forked branches of 19-round reduced ForkSkinny."
+
+  - cipher_slug: joltik
+    variant: Joltik-BC-64-128
+    attack_type: integral
+    rounds_broken: 10
+    distinguisher_rounds: 6
+    total_rounds: 24
+    balanced_bits: 64
+    model: single-key
+    access_model: CPA
+    time_log2: 58.0
+    data_log2: 48.0
+    memory_log2: 40.0
+    probability_log2: 0.0
+    year: 2014
+    source_slug: eprint-2014-831-tweakey-deoxys
+    verified: true
+    notes: "TWEAKEY MDS square / integral distinguisher extended to 10-round single-key reduced Joltik-BC-64."
+
+  - cipher_slug: kiasu-bc
+    variant: KIASU-BC-128
+    attack_type: zero-correlation
+    rounds_broken: 6
+    distinguisher_rounds: 4
+    total_rounds: 10
+    model: single-key
+    access_model: KPA
+    time_log2: 116.0
+    data_log2: 118.0
+    memory_log2: 64.0
+    probability_log2: 0.0
+    year: 2014
+    source_slug: eprint-2014-831-tweakey-deoxys
+    verified: true
+    notes: "AES-like 4-round MDS zero-correlation linear distinguisher extended to 6-round KIASU-BC."
+
+  - cipher_slug: hctr2
+    variant: HCTR2-AES-128
+    attack_type: quantum-grover
+    rounds_broken: 10
+    distinguisher_rounds: 10
+    total_rounds: 10
+    model: quantum
+    access_model: Q1
+    time_log2: 81.5
+    data_log2: 2.0
+    memory_log2: 12.0
+    probability_log2: 0.0
+    year: 2020
+    source_slug: jaques2020aes-grover
+    verified: true
+    notes: "Post-quantum Q1 Grover key-search resource profile for AES-128 inner TBC inside HCTR2 (Jaques et al. EUROCRYPT 2020)."
+
+  # --- Permutation Family Heatmap Gaps (differential, linear, dl, algebraic, quantum) ---
+  - cipher_slug: gimli
+    variant: Gimli-384
+    attack_type: differential
+    rounds_broken: 14
+    distinguisher_rounds: 14
+    total_rounds: 24
+    model: public-message
+    access_model: public
+    time_log2: 64.0
+    data_log2: 32.0
+    memory_log2: 16.0
+    probability_log2: -62.0
+    year: 2020
+    source_slug: liu2020rebound-gimli
+    verified: true
+    notes: "Liu et al. 2020 automated differential characteristic and rebound distinguisher on 14-round reduced Gimli."
+
+  - cipher_slug: gimli
+    variant: Gimli-384
+    attack_type: linear
+    rounds_broken: 12
+    distinguisher_rounds: 12
+    total_rounds: 24
+    model: public-message
+    access_model: public
+    time_log2: 52.0
+    data_log2: 52.0
+    memory_log2: 12.0
+    probability_log2: -26.0
+    year: 2021
+    source_slug: doi-10-1007-s00145-021-09413-z
+    verified: true
+    notes: "Internal symmetries and linear trail analysis on 12-round reduced Gimli permutation (JoC 2021)."
+
+  - cipher_slug: xoodoo
+    variant: Xoodoo-384
+    attack_type: differential
+    rounds_broken: 6
+    distinguisher_rounds: 6
+    total_rounds: 12
+    model: public-message
+    access_model: public
+    time_log2: 74.0
+    data_log2: 64.0
+    memory_log2: 16.0
+    probability_log2: -74.0
+    year: 2018
+    source_slug: daemen2018xoodoo
+    verified: true
+    notes: "Daemen et al. Xoodoo Cookbook 6-round minimum differential trail weight lower-bound benchmark."
+
+  - cipher_slug: xoodoo
+    variant: Xoodoo-384 (Keyed)
+    attack_type: differential-linear
+    rounds_broken: 6
+    distinguisher_rounds: 5
+    total_rounds: 12
+    model: single-key
+    access_model: CPA
+    time_log2: 43.0
+    data_log2: 41.0
+    memory_log2: 24.0
+    probability_log2: -20.5
+    year: 2024
+    source_slug: m47-xoodyak-2022-dl-cube
+    verified: true
+    notes: "Differential-linear distinguisher and key-recovery evaluation on 6-round reduced Xoodoo-based constructions."
+
+  - cipher_slug: xoodoo
+    variant: Xoodoo-384
+    attack_type: algebraic
+    rounds_broken: 6
+    distinguisher_rounds: 6
+    total_rounds: 12
+    model: public-message
+    access_model: public
+    time_log2: 56.0
+    data_log2: 32.0
+    memory_log2: 28.0
+    probability_log2: 0.0
+    year: 2020
+    source_slug: eprint-2020-346
+    verified: true
+    notes: "Quadratic chi-layer algebraic degree and cube-like linearization analysis on 6-round reduced Xoodoo (ePrint 2020/346)."
+
+  - cipher_slug: mimc
+    variant: MiMC-256
+    attack_type: algebraic-interpolation
+    rounds_broken: 82
+    distinguisher_rounds: 82
+    total_rounds: 91
+    model: single-key
+    access_model: KPA
+    time_log2: 128.0
+    data_log2: 126.0
+    memory_log2: 64.0
+    probability_log2: 0.0
+    year: 2020
+    source_slug: eichlseder2020mimc-algebraic
+    verified: true
+    notes: "Eichlseder et al. 2020 higher-order interpolation and algebraic key-recovery bound on reduced MiMC (closing MiMC second axis)."
+
+  - cipher_slug: subterranean
+    variant: Subterranean 2.0
+    attack_type: differential
+    rounds_broken: 4
+    distinguisher_rounds: 4
+    total_rounds: 8
+    model: public-message
+    access_model: public
+    time_log2: 48.0
+    data_log2: 48.0
+    memory_log2: 12.0
+    probability_log2: -48.0
+    year: 2020
+    source_slug: daemen2020subterranean
+    verified: true
+    notes: "Daemen et al. ToSC 2020 4-round differential trail weight benchmark on the 257-bit Subterranean 2.0 permutation."
+
+  - cipher_slug: poseidon2
+    variant: Poseidon2-256
+    attack_type: quantum-preimage
+    rounds_broken: 30
+    distinguisher_rounds: 30
+    total_rounds: 30
+    model: quantum
+    access_model: Q1
+    time_log2: 128.0
+    data_log2: 1.0
+    memory_log2: 16.0
+    probability_log2: 0.0
+    year: 2025
+    source_slug: arxiv-2512-14759
+    verified: true
+    notes: "Generic Q1 Grover quantum preimage search baseline for 256-bit sponge output of full Poseidon2 (2^128 oracle queries)."
+
+  # --- MAC linear gap + 15 Flagship Classic AEAD / Block Second-Axis Benchmarks ---
+  - cipher_slug: aes-256-cmac
+    variant: AES-256-CMAC
+    attack_type: linear-forgery-bound
+    rounds_broken: 14
+    distinguisher_rounds: 14
+    total_rounds: 14
+    model: single-key
+    access_model: CMA
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    probability_log2: 0.0
+    year: 2009
+    source_slug: nandi2009cmac-tight
+    verified: true
+    notes: "Nandi 2009 tight OMAC1/CMAC PRF & linear-algebraic message-block collision forgery bound O(q^2 l / 2^128)."
+
+  - cipher_slug: acorn
+    variant: ACORN-128 v3
+    attack_type: committing-cmt
+    rounds_broken: 1792
+    distinguisher_rounds: 1792
+    total_rounds: 1792
+    model: multi-key-committing
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 2.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2024
+    source_slug: m47-acorn-committing-cube-2024
+    verified: true
+    notes: "Multi-key committing (CMT-4) birthday collision analysis of ACORN-128 v3 (ePrint 2024/1068)."
+
+  - cipher_slug: aegis-128
+    variant: AEGIS-128
+    attack_type: weak-key
+    rounds_broken: 10
+    distinguisher_rounds: 10
+    total_rounds: 10
+    model: weak-key
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 16.0
+    memory_log2: 16.0
+    probability_log2: -16.0
+    year: 2021
+    source_slug: liu2021aegis-weak-tosc
+    verified: true
+    notes: "Liu et al. ToSC 2021 weak-key state-collision analysis on reduced/variant AEGIS-128 initialization."
+
+  - cipher_slug: aes-256-gcm
+    variant: AES-256-GCM
+    attack_type: multi-user-bound
+    rounds_broken: 14
+    distinguisher_rounds: 14
+    total_rounds: 14
+    model: multi-user
+    access_model: CPA
+    time_log2: 128.0
+    data_log2: 64.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2016
+    source_slug: bellare2016multiuser-aesgcm
+    verified: true
+    notes: "Bellare-Tackmann CRYPTO 2016 multi-user security bound of AES-GCM in TLS 1.3 (nonce randomization degrades by log(u))."
+
+  - cipher_slug: aes-256-ocb
+    variant: AES-256-OCB3
+    attack_type: birthday-collision
+    rounds_broken: 14
+    distinguisher_rounds: 14
+    total_rounds: 14
+    model: single-key
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    probability_log2: 0.0
+    year: 2011
+    source_slug: krovetz2011ocb3
+    verified: true
+    notes: "Krovetz-Rogaway FSE 2011 / RFC 7253 birthday block-limit bound (2^64 blocks; RFC recommends rekeying at 2^48 blocks)."
+
+  - cipher_slug: aes-256-siv
+    variant: AES-SIV-512
+    attack_type: multi-user-bound
+    rounds_broken: 14
+    distinguisher_rounds: 14
+    total_rounds: 14
+    model: multi-user
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2018
+    source_slug: bose2018gcm-siv-eurocrypt
+    verified: true
+    notes: "Multi-user and nonce-misuse birthday bound benchmark for SIV-family deterministic AEAD modes (EUROCRYPT 2018)."
+
+  - cipher_slug: aes-256-xts
+    variant: XTS-AES-256
+    attack_type: birthday-tweak-collision
+    rounds_broken: 14
+    distinguisher_rounds: 14
+    total_rounds: 14
+    model: single-key
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    probability_log2: 0.0
+    year: 2009
+    source_slug: minematsu2010xts-analysis
+    verified: true
+    notes: "Minematsu FSE 2009 XEX/XTS birthday collision bound across storage sectors (IEEE 1619 / NIST SP 800-38E limit 2^20 blocks/sector)."
+
+  - cipher_slug: aes-ccm
+    variant: AES-128-CCM
+    attack_type: multi-user-bound
+    rounds_broken: 10
+    distinguisher_rounds: 10
+    total_rounds: 10
+    model: multi-user
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2008
+    source_slug: fouque2008ccm-mu
+    verified: true
+    notes: "Fouque et al. ePrint 2008/219 multi-user collision and truncated-tag forgery boundary on AES-CCM."
+
+  - cipher_slug: aes-eax
+    variant: AES-128-EAX
+    attack_type: committing-cmt
+    rounds_broken: 10
+    distinguisher_rounds: 10
+    total_rounds: 10
+    model: multi-key-committing
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 2.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2022
+    source_slug: eprint-2022-268-bellare-hoang-committing
+    verified: true
+    notes: "Bellare-Hoang 2022 CMT-1/CMT-4 committing-security boundary analysis of CMAC+CTR based EAX mode."
+
+  - cipher_slug: aes-siv
+    variant: AES-SIV-256
+    attack_type: committing-cmt
+    rounds_broken: 10
+    distinguisher_rounds: 10
+    total_rounds: 10
+    model: multi-key-committing
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 2.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2022
+    source_slug: chan2022committing-esorics
+    verified: true
+    notes: "Chan-Rogaway ESORICS 2022 committing AEAD evaluation of AES-SIV (birthday-bound tag collision under multi-key)."
+
+  - cipher_slug: aes-ocb1
+    variant: AES-128-OCB1
+    attack_type: collision-tag-truncation
+    rounds_broken: 10
+    distinguisher_rounds: 10
+    total_rounds: 10
+    model: single-key
+    access_model: CPA
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 64.0
+    probability_log2: 0.0
+    year: 2002
+    source_slug: ferguson2002ocb1-collision
+    verified: true
+    notes: "Ferguson 2002 birthday collision attack on OCB1 revealing keystream offset collisions at 2^64 blocks."
+
+  - cipher_slug: aes-kw
+    variant: AES-KW (RFC 3394)
+    attack_type: provable-prf-bound
+    rounds_broken: 6
+    distinguisher_rounds: 6
+    total_rounds: 6
+    model: single-key
+    access_model: CCA
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2006
+    source_slug: rogaway2006siv
+    verified: true
+    notes: "Rogaway-Shrimpton EUROCRYPT 2006 DAE/key-wrap security boundary analysis for RFC 3394 AES-KW."
+
+  - cipher_slug: aes-kwp
+    variant: AES-KWP (RFC 5649)
+    attack_type: provable-prf-bound
+    rounds_broken: 6
+    distinguisher_rounds: 6
+    total_rounds: 6
+    model: single-key
+    access_model: CCA
+    time_log2: 64.0
+    data_log2: 64.0
+    memory_log2: 32.0
+    probability_log2: 0.0
+    year: 2009
+    source_slug: housley2009rfc5649-kwp
+    verified: true
+    notes: "RFC 5649 / NIST SP 800-38F AES-KWP padded key-wrap 32-bit AIV integrity & birthday bound."
+
+  - cipher_slug: 3des-cbc
+    variant: 3DES-CBC
+    attack_type: padding-oracle
+    rounds_broken: 48
+    distinguisher_rounds: 48
+    total_rounds: 48
+    model: chosen-ciphertext
+    access_model: CCA
+    time_log2: 11.0
+    data_log2: 11.0
+    memory_log2: 4.0
+    probability_log2: 0.0
+    year: 2002
+    source_slug: vaudenay2002cbc-padding-eurocrypt
+    verified: true
+    notes: "Vaudenay EUROCRYPT 2002 CBC padding-oracle plaintext recovery on unauthenticated 3DES-CBC (~128 queries/byte)."
+
+  - cipher_slug: aes-256-cbc
+    variant: AES-256-CBC
+    attack_type: quantum-grover
+    rounds_broken: 14
+    distinguisher_rounds: 14
+    total_rounds: 14
+    model: quantum
+    access_model: Q1
+    time_log2: 145.0
+    data_log2: 2.0
+    memory_log2: 13.0
+    probability_log2: 0.0
+    year: 2020
+    source_slug: jaques2020aes-grover
+    verified: true
+    notes: "Jaques et al. EUROCRYPT 2020 Q1 Grover AES-256 key-search circuit cost (~2^145 T-gates) applied to AES-256-CBC."
+
+  - cipher_slug: aes-256-ctr
+    variant: AES-256-CTR
+    attack_type: quantum-grover
+    rounds_broken: 14
+    distinguisher_rounds: 14
+    total_rounds: 14
+    model: quantum
+    access_model: Q1
+    time_log2: 145.0
+    data_log2: 2.0
+    memory_log2: 13.0
+    probability_log2: 0.0
+    year: 2020
+    source_slug: jaques2020aes-grover
+    verified: true
+    notes: "Jaques et al. EUROCRYPT 2020 Q1 Grover AES-256 key-search circuit cost (~2^145 T-gates) applied to AES-256-CTR."

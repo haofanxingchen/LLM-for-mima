@@ -209,7 +209,7 @@ papers:
   venue: Algorithms 18(9)
   category: '1.2'
   subcategory: H
-  abstract: 讨论 IoT 轻量 Hash 设计与 SAT 分析； 可作为 Hash 结构 + SAT 建模的近期工程参考。
+  abstract: 系统综述面向物联网受限设备的轻量级哈希函数架构设计（海绵、Davies-Meyer 与轻量置换）以及基于 SAT 求解器的差分碰撞与原像自动化建模方法，比较不同位级编码约束规模与求解效率。
   url: https://doi.org/10.3390/a18090550
   tags:
   - hash
@@ -242,7 +242,7 @@ papers:
   venue: IET Information Security
   category: '1.1'
   subcategory: B
-  abstract: 用 SAT 评估 WARP 对线性密码分析的安全性； 可作为轻量 SPN 线性 trail 自动搜索的参考。
+  abstract: 针对 128-bit 广义 Feistel 轻量级分组密码 WARP 建立比特级 SAT 线性掩码传播与相关性权重编码模型，给出缩减轮最优线性迹下界并评估全 41 轮对线性密码分析的安全裕度。
   url: https://doi.org/10.1049/2023/5323380
   tags:
   - WARP

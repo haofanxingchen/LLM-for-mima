@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T00:19:38",
+  "generated_at": "2027-01-01T00:52:16",
   "nodes": [
     {
       "id": "cipher:acorn",
@@ -9732,7 +9732,8 @@
         "scope_boundary": "精确构建并校验 4-bit S 盒完整 BCT 与 FBCT 表结构不变量；非全轮 FUTURE 密钥恢复。",
         "methods": [
           "boomerang-rectangle",
-          "structural-weakkey"
+          "structural-weakkey",
+          "cipher-design-sbox"
         ],
         "repro_ciphers": [
           "present"
@@ -9740,7 +9741,7 @@
         "repro_tier": "tier2_reduced_round_empirical",
         "repro_tier_short": "Tier-2",
         "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
-        "abstract": "针对轻量级分组密码 FUTURE 构建基于 BCT 的比特级约束模型，给出改进的全轮相关密钥回旋镖区分器。",
+        "abstract": "针对 64-bit 轻量级 MDS 分组密码 FUTURE 构建耦合 S 盒回旋镖连通表（BCT）与精确 MDS 线性层传播的比特级自动化约束模型，在相关密钥模型下显著改进全 10 轮回旋镖区分器概率并量化中间切换放大效应。",
         "notes": "",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -13290,7 +13291,7 @@
         "repro_tier": "tier1_solver_or_full_attack",
         "repro_tier_short": "Tier-1",
         "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
-        "abstract": "用多领域明文/密文对评估 LLM 的解密准确率、语义理解与失配泛化，覆盖零样本/少样本/CoT 设置。",
+        "abstract": "系统构建涵盖多类经典与现代密文结构的评测基准，在零样本、少样本与思维链（CoT）推理设置下量化大语言模型的解密准确率、语义结构理解能力及跨分布失配泛化局限，揭示纯 LLM 脱离外部密码求解器的能力边界。",
         "notes": "与 CryptanalysisBench 互补：更偏文本解密/侧信息，不是形式化安全游戏。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -15977,7 +15978,7 @@
         "repro_tier": "tier1_solver_or_full_attack",
         "repro_tier_short": "Tier-1",
         "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
-        "abstract": "讨论 IoT 轻量 Hash 设计与 SAT 分析； 可作为 Hash 结构 + SAT 建模的近期工程参考。",
+        "abstract": "系统综述面向物联网受限设备的轻量级哈希函数架构设计（海绵、Davies-Meyer 与轻量置换）以及基于 SAT 求解器的差分碰撞与原像自动化建模方法，比较不同位级编码约束规模与求解效率。",
         "notes": "2025；已完成作者与 DOI 元数据核验。",
         "elapsed_seconds": 0.012,
         "metrics": {
@@ -29126,7 +29127,7 @@
         "repro_tier": "tier2_reduced_round_empirical",
         "repro_tier_short": "Tier-2",
         "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
-        "abstract": "针对金融网关 SM4-CBC 实现审计填充预言机与常数时间解填充防御措施，并结合 SM4-GCM 认证加密形成对照。",
+        "abstract": "针对金融与政务网关中的国密 SM4-CBC 实现开展实测审计，系统分析 PKCS#7 填充预言机与计时侧信道泄露路径，评估常数时间解填充防御有效性并与现代认证加密模式 SM4-GCM 的端到端安全性形成对照。",
         "notes": "针对金融网关 SM4-CBC 实现审计填充预言机与常数时间解填充防御措施，并结合 SM4-GCM 认证加密形成对照。",
         "elapsed_seconds": 0.228,
         "metrics": {
@@ -29771,7 +29772,7 @@
         "repro_tier": "tier2_reduced_round_empirical",
         "repro_tier_short": "Tier-2",
         "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
-        "abstract": "用 SAT 评估 WARP 对线性密码分析的安全性； 可作为轻量 SPN 线性 trail 自动搜索的参考。",
+        "abstract": "针对 128-bit 广义 Feistel 轻量级分组密码 WARP 建立比特级 SAT 线性掩码传播与相关性权重编码模型，给出缩减轮最优线性迹下界并评估全 41 轮对线性密码分析的安全裕度。",
         "notes": "2023；与 PRESENT/GIFT 线性模型可对照。",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -31041,7 +31042,7 @@
         "repro_tier": "tier2_reduced_round_empirical",
         "repro_tier_short": "Tier-2",
         "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
-        "abstract": "依据随机置换环结构定量对比 SM4-OFB 与 SM4-CTR 的密钥流周期分布与多会话 IV 碰撞安全上界。",
+        "abstract": "基于随机置换环长分布理论定量对比国密 SM4-OFB 与 SM4-CTR 两种流化工作模式在长会话与多用户并发场景下的密钥流周期分布、短环概率与 IV 碰撞安全上界，给出合规工程部署限额建议。",
         "notes": "依据随机置换环结构定量对比 SM4-OFB 与 SM4-CTR 的密钥流周期分布与多会话 IV 碰撞安全上界。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -36764,7 +36765,7 @@
         "repro_tier": "tier1_solver_or_full_attack",
         "repro_tier_short": "Tier-1",
         "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
-        "abstract": "建立耦合 BCT/FBCT 精确权重表的 MILP/CP 自动化回旋镖区分器搜索框架，避免独立性假设引入的概率误差。",
+        "abstract": "建立在 MILP/CP 自动化搜索中原生耦合 BCT 与 Feistel 回旋镖连通表（FBCT）精确切换概率表的统一建模框架，彻底消除上下轨迹独立性假设带来的概率低估或虚高误差，并在 SKINNY、PRESENT、GIFT 等原语上发现更优回旋镖区分器。",
         "notes": "建立耦合 BCT/FBCT 精确权重表的 MILP/CP 自动化回旋镖区分器搜索框架，避免独立性假设引入的概率误差。",
         "elapsed_seconds": 0.021,
         "metrics": {
@@ -40251,7 +40252,7 @@
         "repro_tier": "tier3_component_or_mechanism",
         "repro_tier_short": "Tier-3",
         "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
-        "abstract": "将 BCT 推广至多轮回旋镖切换模型并改进 SKINNY 与 AES 缩减轮回旋镖区分器概率评估。",
+        "abstract": "将单轮回旋镖连通表（BCT）推广至覆盖多轮相关性的广义切换评估框架，精确刻画上下子轨迹在中间多轮的差分梯形与 S 盒依赖效应，并显著改进 SKINNY 与 AES 缩减轮回旋镖区分器的精确概率评估与验证。",
         "notes": "将 BCT 推广至多轮回旋镖切换模型并改进 SKINNY 与 AES 缩减轮回旋镖区分器概率评估。",
         "elapsed_seconds": 0.162,
         "metrics": {
@@ -44822,7 +44823,7 @@
         "repro_tier": "tier2_reduced_round_empirical",
         "repro_tier_short": "Tier-2",
         "repro_tier_label": "Tier 2 · 缩减轮实证 / 统计区分或物理攻防复现",
-        "abstract": "建立轮常量最小不变子空间维度判定准则，严格刻画线性层与轮常量如何协同抵御任意线性与非线性不变量攻击。",
+        "abstract": "建立分组密码线性层最小不变子空间维数与轮常量差集合之间的严格代数判定准则，系统证明如何选择轮常量以彻底消除任意仿射不变子空间与非线性布尔不变量弱密钥类，并应用于 MIDORI、SKINNY 与 PRINCE 族原语分析。",
         "notes": "建立轮常量最小不变子空间维度判定准则，严格刻画线性层与轮常量如何协同抵御任意线性与非线性不变量攻击。",
         "elapsed_seconds": 0.584,
         "metrics": {
@@ -46923,7 +46924,7 @@
         "repro_tier": "tier3_component_or_mechanism",
         "repro_tier_short": "Tier-3",
         "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
-        "abstract": "证明 BLAKE2X 通过参数块 xof_length 与节点深度字段实现不同输出长度间的严格不可区分域分离。",
+        "abstract": "在随机预言机不可区分性框架下严格证明可扩展输出函数 BLAKE2X 借助参数块中的 xof_length、节点深度与叶节点偏移字段实现不同输出长度与树形并行配置之间的严格域分离与抗长度扩展安全性。",
         "notes": "证明 BLAKE2X 通过参数块 xof_length 与节点深度字段实现不同输出长度间的严格不可区分域分离。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -49331,7 +49332,7 @@
         "repro_tier": "tier3_component_or_mechanism",
         "repro_tier_short": "Tier-3",
         "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
-        "abstract": "深入刻画 Spritz 置换 S[0..255] 在 Crush 与 Drip 后的短程不等概率分布与状态重构边界。",
+        "abstract": "深入刻画 RC4 继任者 Spritz 流密码内部 256 字节置换表 S[0..255] 在经历 Absorb、Crush 与 Drip 阶段后的短程输出不等概率偏差分布，推导出可验证的统计区分数据复杂度与状态重构边界。",
         "notes": "深入刻画 Spritz 置换 S[0..255] 在 Crush 与 Drip 后的短程不等概率分布与状态重构边界。",
         "elapsed_seconds": 0.001,
         "metrics": {
@@ -52991,7 +52992,7 @@
         "repro_tier": "tier1_solver_or_full_attack",
         "repro_tier_short": "Tier-1",
         "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
-        "abstract": "使用自动化局部碰撞搜索对 20 步 SM3 给出实用碰撞并评估 30 步原像复杂度，完整 64 步安全。",
+        "abstract": "结合自动化局部碰撞与消息修改搜索算法，首次针对中国商用密码杂凑算法 SM3 压缩函数给出 20 步实用碰撞实例并系统评估 30 步缩减轮原像复杂度，同时验证完整 64 步 SM3 具备充足的差分与原像安全裕度。",
         "notes": "使用自动化局部碰撞搜索对 20 步 SM3 给出实用碰撞并评估 30 步原像复杂度，完整 64 步安全。",
         "elapsed_seconds": 0.005,
         "metrics": {
@@ -54519,7 +54520,7 @@
         "repro_tier": "tier3_component_or_mechanism",
         "repro_tier_short": "Tier-3",
         "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
-        "abstract": "建立海绵双工与密钥海绵认证理论，对比传统双遍 HMAC-SHA3 与单遍密钥海绵 KMAC 的容量界 2^(c/2)。",
+        "abstract": "正式提出海绵双工（Duplex Sponge）构造及其单遍认证加密与密钥海绵消息认证理论，严格推导以容量 c 决定的 2^(c/2) 不可区分与伪造安全界，并系统对比传统双遍 HMAC-SHA3 与单遍密钥海绵 KMAC 的效率与安全优势。",
         "notes": "建立海绵双工与密钥海绵认证理论，对比传统双遍 HMAC-SHA3 与单遍密钥海绵 KMAC 的容量界 2^(c/2)。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -57781,7 +57782,7 @@
         "repro_tier": "tier1_solver_or_full_attack",
         "repro_tier_short": "Tier-1",
         "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
-        "abstract": "界定基于 GF(2^128) α 幂次掩码的 XEX/XTS 模式在多扇区与密文窃取（CTS）下的生日界与可塑性边界。",
+        "abstract": "针对基于有限域 GF(2^128) 幂次掩码的 XEX/XTS 磁盘扇区加密模式开展超越生日界与可调分组密码（TBC）安全归约分析，严格界定多扇区重加密、密文窃取（CTS）与单块可塑性攻击边界。",
         "notes": "界定基于 GF(2^128) α 幂次掩码的 XEX/XTS 模式在多扇区与密文窃取（CTS）下的生日界与可塑性边界。",
         "elapsed_seconds": 0.003,
         "metrics": {
@@ -59882,7 +59883,7 @@
         "repro_tier": "tier3_component_or_mechanism",
         "repro_tier_short": "Tier-3",
         "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
-        "abstract": "系统分析 CCM（CTR + CBC-MAC）在多用户与短 Nonce 场景下的通用碰撞界与标签截短风险。",
+        "abstract": "系统分析 CCM（CTR 加密与 CBC-MAC 认证组合）及 GCM 认证加密模式在多用户（Multi-User）部署、短 Nonce 空间与标签截短场景下的通用伪造与密钥恢复碰撞界，为 TLS 与无线协议参数选型提供精确安全归约。",
         "notes": "系统分析 CCM（CTR + CBC-MAC）在多用户与短 Nonce 场景下的通用碰撞界与标签截短风险。",
         "elapsed_seconds": 0.003,
         "metrics": {
@@ -60508,7 +60509,7 @@
         "repro_tier": "tier1_solver_or_full_attack",
         "repro_tier_short": "Tier-1",
         "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
-        "abstract": "给出 7 轮与 8 轮 Salsa20/8 的截断差分密钥恢复框架，启发后续概率中立比特（PNB）反向计算技术。",
+        "abstract": "针对 ARX 流密码 Salsa20/8 首次构造 4 轮单比特高概率截断差分特征并反向外延实现 7 轮与 8 轮密钥恢复框架，系统量化部分密钥比特对逆向扩散的影响，直接启发了后续里程碑式的概率中立比特（PNB）密码分析技术。",
         "notes": "给出 7 轮与 8 轮 Salsa20/8 的截断差分密钥恢复框架，启发后续概率中立比特（PNB）反向计算技术。",
         "elapsed_seconds": 0.0,
         "metrics": {
@@ -64382,7 +64383,7 @@
         "repro_tier": "tier3_component_or_mechanism",
         "repro_tier_short": "Tier-3",
         "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
-        "abstract": "以 SPN 为例逐步讲解差分与线性密码分析的直觉、概率/偏差计算和密钥恢复，是入门与教学实验的经典教程。",
+        "abstract": "以典型 4 轮代换-置换网络（SPN）为教学模型，从 S 盒差分分布表（DDT）与线性逼近表（LAT）出发，逐步推导多轮差分特征概率、Matsui 堆积引理线性偏差估计与末轮部分子密钥恢复过程，是对称密码分析入门与课程实验的经典奠基教程。",
         "notes": "老师模块一综述/教程类补充；DOI 已核对。",
         "elapsed_seconds": 0.002,
         "metrics": {
@@ -65206,7 +65207,7 @@
         "repro_tier": "tier3_component_or_mechanism",
         "repro_tier_short": "Tier-3",
         "repro_tier_label": "Tier 3 · 核心组件性质 / 数学边界与设计机理验证",
-        "abstract": "首次提出单遍可并行偏移码本认证加密模式 OCB1（格雷码偏移 + 独立末块垫 Y_m），奠定现代高速 AEAD 范式。",
+        "abstract": "首次提出单遍可并行偏移码本认证加密模式 OCB1，借助格雷码掩码偏移量与独立校验和末块垫 Y_m 在每消息块仅需 1 次分组密码调用的代价下同时提供机密性与完整性证明，奠定现代高速单遍 AEAD 范式。",
         "notes": "首次提出单遍可并行偏移码本认证加密模式 OCB1（格雷码偏移 + 独立末块垫 Y_m），奠定现代高速 AEAD 范式。",
         "elapsed_seconds": 0.005,
         "metrics": {
@@ -67502,7 +67503,7 @@
         "repro_tier": "tier1_solver_or_full_attack",
         "repro_tier_short": "Tier-1",
         "repro_tier_label": "Tier 1 · 形式化求解器 / 官方全原语或端到端攻击复现",
-        "abstract": "揭示 TEA 存在 4 倍等价密钥（最高位翻转完全等价，有效密钥降至 126-bit）及经典分组密码相关密钥调度弱点。",
+        "abstract": "系统剖析经典分组密码密钥编排脆弱性，首次揭示 TEA 存在 4 倍等价密钥（翻转特定最高位产生完全相同的加密映射，使有效密钥熵降至 126-bit）并给出针对 IDEA、G-DES、GOST 与 SAFER 的相关密钥攻击边界。",
         "notes": "揭示 TEA 存在 4 倍等价密钥（最高位翻转完全等价，有效密钥降至 126-bit）及经典分组密码相关密钥调度弱点。",
         "elapsed_seconds": 0.002,
         "metrics": {
@@ -71403,6 +71404,12 @@
     {
       "source": "paper:eprint-2026-1891-future-boomerang",
       "target": "method:structural-weakkey",
+      "type": "uses_method",
+      "label": "采用方法"
+    },
+    {
+      "source": "paper:eprint-2026-1891-future-boomerang",
+      "target": "method:cipher-design-sbox",
       "type": "uses_method",
       "label": "采用方法"
     },
@@ -121555,6 +121562,24 @@
       "label": "标题提及"
     },
     {
+      "source": "paper:delaune2020boomerang-milp",
+      "target": "cipher:gift",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:delaune2020boomerang-milp",
+      "target": "cipher:present",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:delaune2020boomerang-milp",
+      "target": "cipher:skinny",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
       "source": "paper:percival2009scrypt",
       "target": "cipher:scrypt",
       "type": "mentions",
@@ -121976,6 +122001,12 @@
     },
     {
       "source": "paper:maitra2016spritz-tosc",
+      "target": "cipher:rc4",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:maitra2016spritz-tosc",
       "target": "cipher:spritz",
       "type": "mentions",
       "label": "标题提及"
@@ -122211,6 +122242,24 @@
     {
       "source": "paper:beierle2017invariant-crypto",
       "target": "cipher:aria",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:beierle2017invariant-crypto",
+      "target": "cipher:midori",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:beierle2017invariant-crypto",
+      "target": "cipher:prince",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:beierle2017invariant-crypto",
+      "target": "cipher:skinny",
       "type": "mentions",
       "label": "标题提及"
     },
@@ -125349,7 +125398,7 @@
   ],
   "stats": {
     "total_nodes": 2516,
-    "total_edges": 9354,
+    "total_edges": 9362,
     "node_types": {
       "category": 26,
       "cipher": 372,
@@ -125361,9 +125410,9 @@
       "analyzes": 1947,
       "extends": 1712,
       "in_category": 1050,
-      "mentions": 1365,
+      "mentions": 1372,
       "reproduced_by": 1050,
-      "uses_method": 2230
+      "uses_method": 2231
     },
     "total_papers": 1050,
     "reproduced_papers": 1050,
@@ -125373,7 +125422,7 @@
   },
   "analytics": {
     "method_counts": {
-      "cipher-design-sbox": 415,
+      "cipher-design-sbox": 416,
       "differential": 290,
       "hash-collision": 166,
       "stream-correlation": 162,
@@ -125761,7 +125810,7 @@
         "stream-correlation": 25,
         "differential": 54,
         "linear": 34,
-        "cipher-design-sbox": 43,
+        "cipher-design-sbox": 44,
         "integral-division": 26,
         "cube-algebraic": 12,
         "mitm-biclique": 9,
@@ -126329,7 +126378,7 @@
         "id": "cipher:present",
         "slug": "present",
         "name": "PRESENT",
-        "degree": 269
+        "degree": 270
       },
       {
         "id": "cipher:aes",
@@ -126347,7 +126396,7 @@
         "id": "cipher:skinny",
         "slug": "skinny",
         "name": "SKINNY",
-        "degree": 108
+        "degree": 110
       },
       {
         "id": "cipher:aria",
@@ -126359,7 +126408,7 @@
         "id": "cipher:gift",
         "slug": "gift",
         "name": "GIFT",
-        "degree": 69
+        "degree": 70
       },
       {
         "id": "cipher:sha256",
@@ -126389,7 +126438,7 @@
         "id": "cipher:prince",
         "slug": "prince",
         "name": "PRINCE",
-        "degree": 40
+        "degree": 41
       },
       {
         "id": "cipher:speck",
@@ -126413,7 +126462,7 @@
         "id": "cipher:midori",
         "slug": "midori",
         "name": "MIDORI",
-        "degree": 36
+        "degree": 37
       },
       {
         "id": "cipher:trivium",

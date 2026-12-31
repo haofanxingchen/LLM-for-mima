@@ -36,6 +36,7 @@ papers:
   venue: IACR ePrint 2008/219
   year: 2008
   url: https://eprint.iacr.org/2008/219
+  abstract: 系统分析 CCM（CTR 加密与 CBC-MAC 认证组合）及 GCM 认证加密模式在多用户（Multi-User）部署、短 Nonce 空间与标签截短场景下的通用伪造与密钥恢复碰撞界，为 TLS 与无线协议参数选型提供精确安全归约。
   ciphers:
   - sm4-ccm
   - aes-ccm
@@ -83,6 +84,7 @@ papers:
   venue: FSE 2009 (LNCS 5665)
   year: 2009
   url: https://doi.org/10.1007/978-3-642-03317-9_19
+  abstract: 针对基于有限域 GF(2^128) 幂次掩码的 XEX/XTS 磁盘扇区加密模式开展超越生日界与可调分组密码（TBC）安全归约分析，严格界定多扇区重加密、密文窃取（CTS）与单块可塑性攻击边界。
   ciphers:
   - sm4-xts
   - aes-xts
@@ -111,6 +113,7 @@ papers:
   venue: IACR ePrint 2012/439
   year: 2012
   url: https://eprint.iacr.org/2012/439
+  abstract: 结合自动化局部碰撞与消息修改搜索算法，首次针对中国商用密码杂凑算法 SM3 压缩函数给出 20 步实用碰撞实例并系统评估 30 步缩减轮原像复杂度，同时验证完整 64 步 SM3 具备充足的差分与原像安全裕度。
   ciphers:
   - hmac-sm3
   - sm3
@@ -125,6 +128,7 @@ papers:
   venue: SAC 2011 (LNCS 7118)
   year: 2011
   url: https://doi.org/10.1007/978-3-642-28496-0_19
+  abstract: 正式提出海绵双工（Duplex Sponge）构造及其单遍认证加密与密钥海绵消息认证理论，严格推导以容量 c 决定的 2^(c/2) 不可区分与伪造安全界，并系统对比传统双遍 HMAC-SHA3 与单遍密钥海绵 KMAC 的效率与安全优势。
   ciphers:
   - hmac-sha3
   - sha3
