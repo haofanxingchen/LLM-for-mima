@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}密码家族 × 攻击方法安全热力图 · {{ platform_name }}{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">🔥 全库密码家族 × 攻击方法安全覆盖热力图</h1>
+    <p class="muted small" style="margin:6px 0 0">
+      实时聚合 <strong>{{ report.total_ciphers }}</strong> 种算法与 <strong>{{ report.total_verified_attacks }}</strong> 条已核验攻击基准 · 单元格显示「覆盖算法数 / 攻击记录数」与平均安全裕度，点击任意空白单元格可一键发起 AI 团队立项
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn-secondary small" href="{{ url_for('api_heatmap_csv') }}">⬇️ 导出 CSV</a>
+    <a class="btn-secondary small" href="{{ url_for('api_heatmap_tex') }}">📐 导出 Overleaf LaTeX 表</a>
+    <a class="btn-secondary small" href="{{ url_for('api_heatmap') }}" target="_blank">JSON API</a>
+  </div>
+</div>
+
+<section class="card" style="margin-bottom:14px">
+  <div class="table-wrap">
+    <table id="security-heatmap-table" style="font-size:0.84rem">
+      <thead>
+        <tr>
+          <th>算法家族</th>
+          <th>算法总数</th>
+          {% for b in report.buckets %}
+            <th title="{{ b.key }}">{{ b.label }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report.matrix %}
+        <tr>
+          <td><a href="{{ url_for('ciphers', family=row.family) }}"><code>{{ row.family }}</code></a></td>
+          <td><strong>{{ row.cipher_count }}</strong></td>
+          {% for cell in row.cells %}
+            {% if cell.attack_count == 0 %}
+              <td style="text-align:center;background:rgba(148,163,184,0.06)">
+                <a class="muted small" href="{{ cell.director_url }}" title="零记录空白：点击交给 AI 科研团队探索 {{ row.family }} × {{ cell.bucket_label }}">—</a>
+              </td>
+            {% else %}
+              {% set intensity = [0.65, (cell.coverage_pct / 100.0) * 0.65 + 0.12] | min %}
+              {% set hue = 'rgba(239,68,68,' if (cell.avg_margin_pct is not none and cell.avg_margin_pct < 25) else ('rgba(245,158,11,' if (cell.avg_margin_pct is not none and cell.avg_margin_pct < 50) else 'rgba(34,197,94,') %}
+              <td style="text-align:center;background:{{ hue }}{{ '%.2f'|format(intensity) }})">
+                <a href="{{ cell.lit_review_url }}" style="display:block;text-decoration:none;color:inherit"
+                   title="代表算法: {{ cell.sample_ciphers|join(', ') }} · 覆盖 {{ cell.coverage_pct }}% · 平均安全裕度 {{ cell.avg_margin_pct }}%">
+                  <strong>{{ cell.distinct_ciphers }}</strong><span class="small muted">/{{ cell.attack_count }}</span>
+                  {% if cell.avg_margin_pct is not none %}
+                    <div style="font-size:0.72rem;opacity:0.88">{{ cell.avg_margin_pct }}%</div>
+                  {% endif %}
+                </a>
+              </td>
+            {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted" style="margin:10px 0 0">
+    图例：<span class="badge good">绿 ≥50% 裕度</span> <span class="badge warn">黄 25%–50% 裕度</span> <span class="badge" style="background:rgba(239,68,68,0.28)">红 &lt;25% 高风险/已被攻破</span> <span class="badge">— 未探索研究空白（点击直发 AI 团队）</span>
+  </p>
+</section>
+
+{% if report.zero_coverage_hotspots %}
+<section class="card">
+  <h2 style="margin-top:0">🎯 跨家族零覆盖研究空白热点</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    {% for h in report.zero_coverage_hotspots %}
+      <a class="badge info" href="{{ h.director_url }}">🏛️ {{ h.family }} ({{ h.family_total_ciphers }} 算法) × {{ h.bucket_label }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

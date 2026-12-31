@@ -6,7 +6,7 @@
     <div>
       <h1 style="margin:0 0 6px 0">🧭 研究立项自主查重与科研价值雷达（Prior-Art &amp; Feasibility Gate）</h1>
       <p class="muted" style="margin:0">
-        在投入昂贵求解算力前，自动联动 <strong>本地 356 算法 / 691 核验攻击 / 1,050 文献 / 15 份全文 PDF</strong>、
+        在投入昂贵求解算力前，自动联动 <strong>本地 {{ live_counts.ciphers }} 算法 / {{ live_counts.attacks }} 核验攻击 / {{ live_counts.papers }} 文献 / 15 份全文 PDF</strong>、
         <strong>在线 5 大公开学术库（IACR ePrint · OpenAlex · Crossref · arXiv · DBLP）</strong> 与
         <strong>平台历史实验 / GRAVEYARD 死路记忆</strong>，回答两个核心问题：
         <strong>① 当前内容有没有别人做过？② 值不值得继续做？</strong>
@@ -23,7 +23,7 @@
 
 {% if recommendations %}
 <section class="card">
-  <h2 style="margin-top:0">🎯 AI 智能选题推荐（今天最值得研究什么？——自动挖掘 356 算法 × 691 攻击空白）</h2>
+  <h2 style="margin-top:0">🎯 AI 智能选题推荐（今天最值得研究什么？——自动挖掘 {{ live_counts.ciphers }} 算法 × {{ live_counts.attacks }} 攻击空白）</h2>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px">
     {% for rec in recommendations %}
       <div style="padding:12px;border:1px solid var(--border,#334155);border-left:4px solid #22c55e;border-radius:8px;background:rgba(15,23,42,0.45)">
@@ -123,7 +123,7 @@
 
 <div id="rg-loading" class="card" style="display:none">
   <strong>⏳ 正在并行检索本地知识库、活记忆 GRAVEYARD 与 5 大在线学术数据库…</strong>
-  <p class="small muted" style="margin:6px 0 0 0">单源超时硬边界 10s，离线环境下自动平滑降级至本地 1,050 篇核验文献与 691 条攻击前沿。</p>
+  <p class="small muted" style="margin:6px 0 0 0">单源超时硬边界 10s，离线环境下自动平滑降级至本地 {{ live_counts.papers }} 篇核验文献与 {{ live_counts.attacks }} 条攻击前沿。</p>
 </div>
 
 <section id="rg-result" style="display:none">
@@ -362,7 +362,7 @@
     const ba = loc.best_attack;
     const cinfo = loc.cipher_info;
     document.getElementById('rg-local-card').innerHTML =
-      `<h3 style="margin-top:0">📚 本地核验知识库前沿（356 算法 / 691 攻击 / 1,050 文献）</h3>` +
+      `<h3 style="margin-top:0">📚 本地核验知识库前沿（{{ live_counts.ciphers }} 算法 / {{ live_counts.attacks }} 攻击 / {{ live_counts.papers }} 文献）</h3>` +
       (cinfo
         ? `<p class="small"><strong>${esc(cinfo.name)}</strong> (<code>${esc(cinfo.slug)}</code> · ${esc(cinfo.family)} · ${esc(cinfo.block_bits || '-')}b / ${esc(cinfo.key_bits || '-')}b / ${esc(cinfo.total_rounds || '-')} 轮) · 安全边际 <strong>${loc.security_margin_pct != null ? esc(loc.security_margin_pct) + '%' : '-'}</strong> · 弃用状态=<code>${esc(loc.is_deprecated)}</code></p>`
         : `<p class="small muted">未匹配到具体内置算法档案（开放方向检索）。</p>`) +

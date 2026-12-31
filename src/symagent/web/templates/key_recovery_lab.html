@@ -17,7 +17,7 @@
 </div>
 
 <div class="card">
-  <h3>🎛️ 交互式跨家族缝合求解器（24 算法 × 3 种攻击范式 + SVG / LaTeX TikZ 论文图）</h3>
+  <h3>🎛️ 交互式跨家族缝合求解器（{{ report.supported_ciphers|length }} 算法 × 3 种攻击范式 + SVG / LaTeX TikZ 论文图）</h3>
   <form id="stitch-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" onsubmit="runCustomStitch(event)">
     <label>算法：<select id="st-cipher">{% for c in report.supported_ciphers %}<option value="{{ c }}" {{ 'selected' if c=='present' else '' }}>{{ c }}</option>{% endfor %}</select></label>
     <label>攻击模式：<select id="st-mode"><option value="differential" selected>Differential（差分）</option><option value="linear_hull">Linear Hull（线性壳 + FFT）</option><option value="differential_linear">Differential-Linear（差分-线性）</option></select></label>

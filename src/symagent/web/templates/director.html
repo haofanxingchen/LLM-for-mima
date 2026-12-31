@@ -25,7 +25,7 @@
   <h2 style="margin-top:0">1. 提出您的研究主题（零配置 · 支持并行 DAG 加速与多轮续研）</h2>
   {% if recommendations %}
   <div style="margin-bottom:12px;padding:10px;border-radius:8px;background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.22)">
-    <div class="small" style="margin-bottom:6px"><strong>🎯 AI 自动选题推荐（从 356 算法 × 691 攻击中挖掘高安全边际方法空白，点击一键填入）：</strong></div>
+    <div class="small" style="margin-bottom:6px"><strong>🎯 AI 自动选题推荐（从 {{ live_counts.ciphers }} 算法 × {{ live_counts.attacks }} 攻击中挖掘高安全边际方法空白，点击一键填入）：</strong></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       {% for rec in recommendations %}
         <button type="button" class="btn-secondary small dir-preset-btn" data-topic="{{ rec.suggested_topic }}" title="{{ rec.rationale }}">

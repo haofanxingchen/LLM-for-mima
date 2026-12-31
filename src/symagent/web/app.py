@@ -73,7 +73,28 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.context_processor
     def inject_globals():
-        return {"platform_name": cfg["platform"]["name"], "platform_version": cfg["platform"]["version"]}
+        counts = {"ciphers": 372, "attacks": 784, "papers": 1050, "standards": 270, "vectors": 806, "kr_ciphers": 28, "spn_ciphers": 24, "dag_presets": 46}
+        try:
+            conn = get_db()
+            st = kb.stats(conn)
+            from ..analysis import cipher_ir as _cir, key_recovery_stitcher as _krs, spn_ciphers as _spnc
+            counts = {
+                "ciphers": int(st.get("ciphers") or 0),
+                "attacks": int(st.get("attacks") or 0),
+                "papers": int(st.get("papers") or 0),
+                "standards": int(st.get("standards") or 0),
+                "vectors": int(st.get("verified_vectors") or st.get("test_vectors") or 0),
+                "kr_ciphers": len(_krs.ALL_STITCH_CIPHERS),
+                "spn_ciphers": len(_spnc.ALL_SPN_SPECS),
+                "dag_presets": len(_cir.list_preset_dags()),
+            }
+        except Exception:
+            pass
+        return {
+            "platform_name": cfg["platform"]["name"],
+            "platform_version": cfg["platform"]["version"],
+            "live_counts": counts,
+        }
 
     def _dashboard_analytics(conn) -> Dict[str, Any]:
         fam_rows = [dict(r) for r in query(conn, "SELECT family, COUNT(*) AS n FROM ciphers GROUP BY family ORDER BY n DESC")]
@@ -227,7 +248,8 @@ def create_app(db_path: Path | None = None) -> Flask:
             {"title": "🧮 ZK 素域 Gröbner / CICO 实验室", "url": "/zk-algebraic-lab", "kind": "page", "desc": "MiMC / Poseidon2 / Anemoi 素域求根与复杂度"},
             {"title": "🧪 SymAgent-Eval-40 消融评测", "url": "/eval-bench", "kind": "page", "desc": "Config A/B/C 40 题对照与 --live-llm 评测"},
             {"title": "📊 科学基准证据报告", "url": "/benchmarks-report", "kind": "page", "desc": "21 项全核验基准报告"},
-            {"title": "⚔️ 全算法攻击轮数总览", "url": "/attack-rounds", "kind": "page", "desc": "364 算法最优轮数、安全裕度分布图与 740 攻击基准"},
+            {"title": "⚔️ 全算法攻击轮数总览", "url": "/attack-rounds", "kind": "page", "desc": "全库算法最优轮数、安全裕度分布图与已核验攻击基准"},
+            {"title": "🔥 家族 × 攻击方法安全热力图 (/heatmap)", "url": "/heatmap", "kind": "page", "desc": "跨密码家族 × 10 大攻击方法覆盖度与安全裕度矩阵（支持 CSV/LaTeX 导出）"},
             {"title": "🎯 数据库审计与空白猎手 (/db-audit)", "url": "/db-audit", "kind": "page", "desc": "100% KB 就绪度评分卡导出（MD/LaTeX）与研究空白自动扫描"},
             {"title": "🕸️ 全平台知识图谱", "url": "/graph", "kind": "page", "desc": "0 孤立节点算法-文献-攻击关联图"},
             {"title": "📊 LLM 用量、预算上限与缓存监控", "url": "/usage", "kind": "page", "desc": "DeepSeek 预算熔断护栏、KV 缓存命中率与费用预估"},
@@ -3844,6 +3866,44 @@ def create_app(db_path: Path | None = None) -> Flask:
             tex,
             mimetype="application/x-tex; charset=utf-8",
             headers={"Content-Disposition": 'attachment; filename="symagent_scorecard.tex"'},
+        )
+
+    @app.route("/heatmap")
+    def heatmap_page():
+        from .. import heatmap as _hm
+
+        conn = get_db()
+        return render_template("heatmap.html", report=_hm.build_security_heatmap(conn))
+
+    @app.route("/api/heatmap")
+    def api_heatmap():
+        from .. import heatmap as _hm
+
+        conn = get_db()
+        return jsonify(_hm.build_security_heatmap(conn))
+
+    @app.route("/api/heatmap.csv")
+    def api_heatmap_csv():
+        from .. import heatmap as _hm
+
+        conn = get_db()
+        csv_txt = _hm.to_csv(_hm.build_security_heatmap(conn))
+        return Response(
+            csv_txt,
+            mimetype="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="symagent_security_heatmap.csv"'},
+        )
+
+    @app.route("/api/heatmap.tex")
+    def api_heatmap_tex():
+        from .. import heatmap as _hm
+
+        conn = get_db()
+        tex = _hm.to_latex_table(_hm.build_security_heatmap(conn))
+        return Response(
+            tex,
+            mimetype="application/x-tex; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="symagent_security_heatmap.tex"'},
         )
 
     @app.route("/health")
