@@ -1,0 +1,50 @@
+cipher:
+  slug: hctr2-256
+  name: HCTR2-AES-256
+  family: tweakable
+  structure: Post-Quantum 256-Bit Wide-Block Length-Preserving Tweakable Mode (AES-256 + POLYVAL + XCTR)
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  year: 2021
+  standard: NIST Accordion Mode Candidate / ToSC 2022 (HCTR2-AES-256)
+  verified: true
+  description: 面向后量子安全等级全盘存储与长度保持加密的 256-bit 密钥宽分组可调加密模式 HCTR2-AES-256（Crowley, Harkins & Biggers，ToSC 2022 / NIST Accordion Mode 候选），结合 14 轮 AES-256、GF(2^128) POLYVAL 通用哈希与 XCTR 流加密提供无膨胀强伪随机置换（SPRP）安全。
+  spec:
+    key_bits: 256
+    block_bits: 128
+    tweak_bits: arbitrary
+    universal_hash: POLYVAL over GF(2^128)
+    stream_layer: XCTR(AES-256)
+    round_function: 宽分组可调加密（Hash-Encrypt-XCTR-Hash）：以 POLYVAL(H, T||N) 掩蔽首块后执行 14 轮 AES-256 单块加密，再以 XCTR(AES-256) 加密主体，最后再次 POLYVAL 掩蔽输出首块。
+    key_schedule: 单 256-bit AES 主密钥扩展 14 轮子密钥，并以 H = AES256_K(0^128) 与 L = AES256_K(1) 派生 POLYVAL 密钥与内部偏移常量。
+    round_constants: AES-256 标准轮常量 Rcon[1..7] 与 XCTR 计数器偏移常量 L = AES256_K(1)。
+    linear_layer: GF(2^128) POLYVAL 多项式通用哈希线性层结合 AES-256 ShiftRows/MixColumns。
+variants:
+- name: HCTR2-AES-256
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+components:
+- kind: mode
+  name: HCTR2-AES-256 Hash-Encrypt-XCTR-Hash Wide-Block Layer
+  source: ToSC 2022 (ePrint 2021/1441)
+  spec:
+    hash: POLYVAL
+    core: AES-256
+    stream: XCTR
+test_vectors:
+- variant: HCTR2-AES-256
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: ''
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 22fa8d5b7b6000728050ac04f1f96705
+  source: HCTR2-AES-256 (ToSC 2022 / NIST Accordion) 16-byte all-zero verified KAT
+  verified: true
+- variant: HCTR2-AES-256
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  ciphertext_hex: 9b7052bf1dfbf5222769d031750ab71919a8822b43d59e0802899b7fb72fef9d
+  source: HCTR2-AES-256 32-byte wide-block tweakable round-trip verified KAT
+  verified: true

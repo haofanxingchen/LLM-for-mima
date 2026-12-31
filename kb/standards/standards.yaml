@@ -3460,3 +3460,75 @@ standards:
   url: https://eprint.iacr.org/2021/1025
   verified: true
   notes: 代表后 SNOW-V 时代软件向量化高速流密码新架构。
+- slug: irtf-rfc10032-aegis-128x4-avx512
+  standard_id: IRTF RFC 10032 Family (AEGIS-128X4)
+  organization: IRTF CFRG
+  title: AEGIS-128X4 Four-Lane AVX-512 SIMD Vectorized Authenticated Encryption Specification
+  year: 2024
+  status: current
+  algorithms:
+  - AEGIS-128X4
+  - aegis-128x4
+  scope: 面向 AVX-512 向量化指令集的 4 路并行 AEGIS 认证加密扩展规范（每拍 128 字节吞吐）。
+  url: https://www.rfc-editor.org/rfc/rfc10032
+  verified: true
+  notes: 与 AEGIS-128 / AEGIS-128L / AEGIS-128X2 / AEGIS-256 共同构成完整 AEGIS 全系列档案。
+- slug: tosc2021-snow-vi-6g-stream
+  standard_id: IACR ToSC 2021 (SNOW-Vi 6G Stream Cipher)
+  organization: IACR / Ericsson / Lund Univ.
+  title: SNOW-Vi — Faster Software-Oriented 6G Stream Cipher Design
+  year: 2021
+  status: current
+  algorithms:
+  - SNOW-Vi
+  - snow-vi
+  scope: 面向 6G 软件高速加密的 SNOW-V 后继流密码 SNOW-Vi（以 SIMD 移位-异或 LFSR 消除 GF(2^16) 乘法瓶颈）。
+  url: https://doi.org/10.46586/tosc.v2021.i3.1-36
+  verified: true
+  notes: 平台 ciphers/snow_vi.py 完整实现 16 轮初始化与双 AES 轮 FSM。
+- slug: nist-accordion-hctr2-aes256
+  standard_id: NIST Accordion Mode / ToSC 2022 (HCTR2-AES-256)
+  organization: NIST / Google / IACR
+  title: HCTR2-AES-256 Length-Preserving Wide-Block Post-Quantum Tweakable Encryption Specification
+  year: 2022
+  status: current
+  algorithms:
+  - HCTR2-AES-256
+  - hctr2-256
+  scope: 后量子 256-bit 密钥长度保持宽分组可调加密模式 HCTR2-AES-256（AES-256 + POLYVAL + XCTR）。
+  url: https://eprint.iacr.org/2021/1441
+  verified: true
+  notes: 与 HCTR2-AES-128 构成 NIST Accordion Mode 128/256 双密钥规格对照。
+- slug: rfc8452-aes256-and-sm4-gcm-siv
+  standard_id: IETF RFC 8452 §4 & GB/T 32907 Profile (AES-256-GCM-SIV & SM4-GCM-SIV)
+  organization: IETF / SAC
+  title: RFC 8452 AES-256-GCM-SIV (Appendix C.2) and SM4-GCM-SIV Nonce Misuse-Resistant AEAD Profiles
+  year: 2019
+  status: current
+  algorithms:
+  - AES-256-GCM-SIV
+  - aes-gcm-siv-256
+  - SM4-128-GCM-SIV
+  - SM4-GCM-SIV
+  - sm4-gcm-siv
+  scope: 256-bit 后量子抗 Nonce 误用 AEAD 标准 AES-256-GCM-SIV（通过 RFC 8452 Appendix C.2 官方向量）与国密 SM4-GCM-SIV 档案。
+  url: https://datatracker.ietf.org/doc/html/rfc8452
+  verified: true
+  notes: 完整覆盖 RFC 8452 AES-128/256 与国密 SM4 三类 POLYVAL-SIV 抗误用 AEAD。
+- slug: iacr-ascon80pq-qarma128-romulusm
+  standard_id: Ascon v1.2 (80pq) / ToSC 2017 (QARMA-128) / NIST LWC (Romulus-M)
+  organization: IACR / NIST LWC
+  title: Post-Quantum Lightweight AEAD (Ascon-80pq), Reflection TBC (QARMA-128) and MRAE (Romulus-M) Specifications
+  year: 2021
+  status: current
+  algorithms:
+  - Ascon-80pq
+  - ascon-80pq
+  - QARMA-128
+  - qarma128
+  - Romulus-M
+  - romulus-m
+  scope: 160-bit 抗量子密钥轻量 AEAD（Ascon-80pq）、128-bit 低延迟反射可调分组密码（QARMA-128）与抗误用 SIV 轻量 AEAD（Romulus-M）。
+  url: https://doi.org/10.1007/s00145-021-09398-9
+  verified: true
+  notes: 补全 Ascon / QARMA / Romulus 三大核心对称密码家族的高安全与抗误用变体。

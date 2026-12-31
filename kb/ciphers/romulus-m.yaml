@@ -1,0 +1,49 @@
+cipher:
+  slug: romulus-m
+  name: Romulus-M
+  family: aead
+  structure: Nonce-Misuse-Resistant Two-Pass SIV Tweakable AEAD over Skinny-128-384+ (NIST LWC Finalist)
+  block_bits: 128
+  key_bits: 128
+  rounds: 40
+  year: 2020
+  standard: NIST LWC Finalist Romulus v1.3 (Romulus-M MRAE, ToSC 2020)
+  verified: true
+  description: NIST 轻量级密码决赛入围家族 Romulus v1.3 的抗 Nonce 误用认证加密模式 Romulus-M（Guo, Khairallah, Minematsu & Peyrin，ToSC 2020），基于 40 轮 Skinny-128-384+ 可调分组密码采用两遍 SIV 架构（第一遍对关联数据、明文与 Nonce 计算合成 128-bit 标签 T，第二遍以 T 为初态执行 TBC-CTR 加密），在 Nonce 重复时仍保持 128-bit 不可伪造与最优确定性机密性。
+  spec:
+    key_bits: 128
+    iv_bits: 128
+    tag_bits: 128
+    rounds: 40
+    round_function: 两遍 SIV 模式：第一遍按域分离字节 0x28/0x2C/0x30..0x3F 吸收 (AD, M, N) 并以线性反馈矩阵 G 输出 128-bit 标签 T；第二遍以域 0x24 驱动 Skinny-128-384+ CTR 模式加密明文。
+    key_schedule: 128-bit 主密钥置于 Skinny-128-384+ 的 TK3 通道，56-bit 计数器与域分离字节置于 TK1，消息块/Nonce 置于 TK2，每轮执行 TWEAKEY 单元置换 P_T 与 LFSR2/LFSR3 更新。
+    round_constants: Skinny-128-384+ 40 轮 6-bit LFSR 轮常量及 Romulus-M 域分离常量 0x24/0x28/0x2C/0x30..0x3F。
+    linear_layer: Skinny-128 4×4 字节行移位 ShiftRows、二进制低开销列混合 MixColumns 与 8-bit 线性反馈矩阵 G。
+variants:
+- name: Romulus-M
+  block_bits: 128
+  key_bits: 128
+  rounds: 40
+components:
+- kind: aead
+  name: Romulus-M Two-Pass SIV over Skinny-128-384+
+  source: NIST LWC Finalist Romulus v1.3 / ToSC 2020
+  spec:
+    tbc: Skinny-128-384+
+    rounds: 40
+    mrae: true
+test_vectors:
+- variant: Romulus-M
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 5d9311e54df4cadd5ccead7c05f2d0e7
+  source: Romulus-M (NIST LWC Finalist v1.3 MRAE) empty-msg verified KAT
+  verified: true
+- variant: Romulus-M
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  ciphertext_hex: 9e6f6b2679f6d785221f0fefad0002131fe3f6c2121d3d2751ac24295d3af3ca6716953ed916e97140fc644ef2d31ab5
+  source: Romulus-M 32-byte MRAE two-pass seal/open verified KAT
+  verified: true

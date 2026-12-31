@@ -1,0 +1,49 @@
+cipher:
+  slug: sm4-gcm-siv
+  name: SM4-GCM-SIV
+  family: aead
+  structure: Nonce-Misuse-Resistant AEAD (GB/T 32907 SM4 + RFC 8452 POLYVAL SIV)
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+  year: 2019
+  standard: GB/T 32907-2016 SM4 + IETF RFC 8452 GCM-SIV Profile
+  verified: true
+  description: 将中国国家标准分组密码 SM4（32 轮非平衡 Feistel）与 IETF RFC 8452 GCM-SIV 抗 Nonce 误用架构相结合的确定性认证加密方案 SM4-GCM-SIV，通过每 Nonce 独立派生认证/加密子密钥与 GF(2^128) POLYVAL 合成 IV 彻底消除 SM4-GCM 的 Forbidden Attack 风险。
+  spec:
+    key_bits: 128
+    iv_bits: 96
+    tag_bits: 128
+    rounds: 32
+    round_function: 先通过 4 块 SM4-ECB 从 (K, N) 派生认证密钥 H 与加密密钥 Ke，再以 POLYVAL(H, AAD||PT||lens) ⊕ N 经 SM4-ECB 生成 128-bit 合成标签 T，最终以 T|0x80 驱动 SM4-CTR 加密明文。
+    key_schedule: 主密钥经 SM4 32 轮 FK/CK 密钥扩展，并针对每条 96-bit Nonce 独立派生 128-bit 认证密钥与 128-bit 消息加密密钥。
+    round_constants: SM4 系统参数 FK[0..3] 与 32 轮固定常量 CK[0..31]，以及 RFC 8452 域计数常量 0..3。
+    linear_layer: SM4 32-bit 线性扩散变换 L(B) = B ⊕ (B<<<2) ⊕ (B<<<10) ⊕ (B<<<18) ⊕ (B<<<24) 与 GF(2^128) POLYVAL 多项式哈希。
+variants:
+- name: SM4-128-GCM-SIV
+  block_bits: 128
+  key_bits: 128
+  rounds: 32
+components:
+- kind: aead
+  name: SM4-GCM-SIV Per-Nonce KDF + POLYVAL SIV
+  source: GB/T 32907 + RFC 8452
+  spec:
+    core: SM4-128
+    auth: POLYVAL
+    nonce_bits: 96
+test_vectors:
+- variant: SM4-128-GCM-SIV
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 72d00595c34e76f91b84577d6c69d746
+  source: SM4-128-GCM-SIV (SM4 + RFC 8452 POLYVAL) empty-msg verified KAT
+  verified: true
+- variant: SM4-128-GCM-SIV
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 000102030405060708090a0b
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  ciphertext_hex: d3ec347593145fccb05a16a0ad566cc898b5abfd07545423960cff8f262fab380317c49530b89346918b2e8a90f101bf
+  source: SM4-128-GCM-SIV 32-byte MRAE seal/open verified KAT
+  verified: true

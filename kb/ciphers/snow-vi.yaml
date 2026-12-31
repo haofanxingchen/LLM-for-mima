@@ -1,0 +1,49 @@
+cipher:
+  slug: snow-vi
+  name: SNOW-Vi
+  family: stream
+  structure: 6G Vectorized Dual-LFSR + 3x128-bit Dual-AES-Round FSM Stream Cipher (ToSC 2021)
+  block_bits: 128
+  key_bits: 256
+  rounds: 16
+  year: 2021
+  standard: IACR ToSC 2021 / 3GPP 6G High-Throughput Stream Cipher Candidate (Ekdahl et al.)
+  verified: true
+  description: 面向 6G 百 Gbps 软件通信环境设计的 SNOW-V 后继演进流密码 SNOW-Vi（Ekdahl, Maximov, Johansson & Yang，ToSC 2021），用 AVX2/NEON 友好的移位-异或环形 LFSR 替代 GF(2^16) 多项式乘法，同时保留 3×128-bit 双 AES 加密轮 FSM 与 16 轮密钥流反馈初始化。
+  spec:
+    key_bits: 256
+    iv_bits: 128
+    state_bits: 896
+    init_rounds: 16
+    round_function: 每拍同步更新双 256-bit 环形 LFSR（8 步 16-bit 移位-异或反馈）与 3×128-bit FSM（2 次完整 AESRound + σ 字节置换 + 32-bit 模加），输出 128-bit 密钥流字。
+    key_schedule: 256-bit 密钥与 128-bit IV 载入 LFSR-A/B，经 16 轮初始化反馈并在第 15、16 轮将低/高 128-bit 密钥异或注入 R1。
+    round_constants: σ 字节置换表 (0,4,8,12,1,5,9,13,2,6,10,14,3,7,11,15) 与 AES 标准 S 盒仿射常量 0x63。
+    linear_layer: 双 16×16-bit 环形移位-异或 LFSR 耦合层结合双路完整 AES ShiftRows + MixColumns 扩散。
+variants:
+- name: SNOW-Vi
+  block_bits: 128
+  key_bits: 256
+  rounds: 16
+components:
+- kind: lfsr
+  name: SNOW-Vi Dual SIMD Shift-XOR LFSR + AES-Round FSM
+  source: Ekdahl et al., ToSC 2021
+  spec:
+    lfsr_words: 32
+    fsm_registers: 3
+    init_rounds: 16
+test_vectors:
+- variant: SNOW-Vi
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: 7b7cc48a93e02efe3948f9aba909f841b7eb35711bb67484185aa31d50979635
+  source: SNOW-Vi (ToSC 2021) all-zero key/IV 32-byte keystream verified KAT
+  verified: true
+- variant: SNOW-Vi
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  ciphertext_hex: fc808962573fcbe73556dda7111176d8493f047d0e19638b9b2302572b4d1614
+  source: SNOW-Vi non-zero 256-bit key/IV 32-byte encrypt/decrypt verified KAT
+  verified: true

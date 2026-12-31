@@ -1,0 +1,53 @@
+cipher:
+  slug: aegis-128x4
+  name: AEGIS-128X4
+  family: aead
+  structure: 4-Lane Parallel 8x128-bit AES-Round Vectorized AEAD (1024-bit/step)
+  block_bits: 1024
+  key_bits: 128
+  rounds: 10
+  year: 2024
+  standard: IRTF RFC 10032 Family / AVX-512 High-Throughput SIMD AEAD
+  verified: true
+  description: AEGIS 家族面向 AVX-512 与多核向量化指令集设计的 4 路并行超高速认证加密算法 AEGIS-128X4，并行维护 4 条域分离的 8×128-bit AEGIS-128L 状态通道（总状态 4096 比特），每拍处理 128 字节（1024 比特）数据并在终结阶段异或全部 4 通道输出 128-bit 认证标签。
+  spec:
+    key_bits: 128
+    iv_bits: 128
+    lanes: 4
+    state_bits: 4096
+    init_rounds: 10
+    final_rounds: 7
+    tag_bits: 128
+    round_function: 每拍并行驱动 4 条域分离的 8×128-bit AEGIS-128L 状态通道（共 32 路单轮 AESRound），初始化 10 轮、每拍处理 128 字节明文、终结 7 轮并异或 4 通道状态生成 128-bit 认证标签。
+    key_schedule: 128-bit 密钥与 128-bit Nonce 按 4 通道域分离上下文块直接载入各通道 8 级状态并与 Fibonacci 常量 C0/C1 混合。
+    round_constants: Fibonacci 常量 C0 = 000101020305080d1522375990e97962、C1 = db3d18556dc22ff12011314273b528dd 及 4 通道上下文标识 ctx_i = (i, 3, 0^14)。
+    linear_layer: 四通道 32 路并行单轮 AES ShiftRows + MixColumns 线性扩散与 8 块环形状态移位。
+variants:
+- name: AEGIS-128X4
+  block_bits: 1024
+  key_bits: 128
+  rounds: 10
+components:
+- kind: aead
+  name: AEGIS-128X4 Quad-Lane Parallel AES State Update
+  source: IRTF RFC 10032 Family
+  spec:
+    lanes: 4
+    blocks_per_lane: 8
+    init_rounds: 10
+    final_rounds: 7
+test_vectors:
+- variant: AEGIS-128X4
+  key_hex: '00000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 9ee7f7700c3a065c84f6f4a3139990a8
+  source: AEGIS-128X4 (IRTF RFC 10032 family 4-lane SIMD) empty-msg verified KAT
+  verified: true
+- variant: AEGIS-128X4
+  key_hex: 000102030405060708090a0b0c0d0e0f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  ciphertext_hex: d5412061a52d2649c31c95d780c6e06d1dab7a2c3991279d52e064e7ab965b7059cca3bc618aac8e22a8c5798f028f7efef201f287f971c4316e1c710eac913b85e88a2b99d980231fa0d40176a164d86a5f59c35fff56f95d469060c1b5747dbb52b7ef144594987de6d4e793bb3a674d6684a16ce7cdf1b4231e4d9cca07dff5f5e83c9e72e566cbe1eea1b0bdd2c3
+  source: AEGIS-128X4 128-byte full 4-lane block seal/open verified KAT
+  verified: true

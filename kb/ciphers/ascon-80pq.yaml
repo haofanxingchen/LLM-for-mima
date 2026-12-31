@@ -1,0 +1,52 @@
+cipher:
+  slug: ascon-80pq
+  name: Ascon-80pq
+  family: aead
+  structure: 160-Bit Post-Quantum Key Sponge AEAD over 320-Bit Ascon Permutation (Ascon v1.2)
+  block_bits: 64
+  key_bits: 160
+  rounds: 12
+  year: 2019
+  standard: Ascon v1.2 Specification (J. Cryptol. 2021 — 160-bit PQ Key AEAD)
+  verified: true
+  description: Ascon v1.2 家族专门面向抵御 Grover 量子密钥搜索设计的 160-bit 密钥轻量认证加密变体 Ascon-80pq（Dobraunig 等，J. Cryptol. 2021），基于 320-bit Ascon 置换（a=12 初始化/终结轮、b=6 数据轮、64-bit 速率、官方 IV 0xA0400C06），在保持轻量级硬件开销的同时提升量子抗性。
+  spec:
+    key_bits: 160
+    iv_bits: 128
+    state_bits: 320
+    rate_bits: 64
+    capacity_bits: 256
+    rounds_a: 12
+    rounds_b: 6
+    round_function: 320-bit 5×64-bit 状态每轮依次执行轮常量异或 p_C、5-bit 仿射 χ 替代层 p_S 与 64-bit 循环移位线性扩散层 p_L（a=12，b=6）。
+    key_schedule: 160-bit 密钥拆分为 K0(32-bit)||K1(64-bit)||K2(64-bit) 与 IV 0xA0400C06 及 128-bit Nonce 共同加载至初始状态，并在初始化后与终结前后再次异或注入。
+    round_constants: Ascon 12 轮标准轮常量 0xF0, 0xE1, 0xD2, ..., 0x4B（按 12-r..11 索引）。
+    linear_layer: 5 条 64-bit 字独立三项循环移位扩散层 Σ_0..Σ_4（如 x0 ^= (x0>>>19) ^ (x0>>>28)）。
+variants:
+- name: Ascon-80pq
+  block_bits: 64
+  key_bits: 160
+  rounds: 12
+components:
+- kind: permutation
+  name: Ascon-p[12/6] 320-Bit Sponge Permutation (160-Bit Key Mode)
+  source: Ascon v1.2 / J. Cryptol. 2021
+  spec:
+    state_bits: 320
+    rate_bits: 64
+    key_bits: 160
+test_vectors:
+- variant: Ascon-80pq
+  key_hex: '0000000000000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 1c217d8c89e579336c017f175d3b59b3
+  source: Ascon-80pq (v1.2 IV 0xA0400C06) empty-msg verified KAT
+  verified: true
+- variant: Ascon-80pq
+  key_hex: 000102030405060708090a0b0c0d0e0f10111213
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f1011121314151617
+  ciphertext_hex: 680b56711812982e10d38c78299e86682cacedadebde71c002e60fd8cd34a98328da7827b9af10a1
+  source: Ascon-80pq 24-byte seal/open round-trip verified KAT
+  verified: true

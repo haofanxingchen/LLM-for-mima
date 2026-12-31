@@ -1149,6 +1149,14 @@ CAPABILITIES: List[Dict[str, Any]] = [
     ("neptune", "algebraic", "tosc2025-neptune-subspace-groebner-audit", "ao-algebraic"),
     ("schwaemm", "differential", "tosc2020-schwaemm256-128-sparkle384-aead-audit", "aead-empirical"),
     ("rocca", "forgery-audit", "tosc2022-rocca-6g-aead-key-recovery-audit", "aead-empirical"),
+    ("aegis-128x4", "committing-audit", "rfc10032-aegis128x4-4lane-simd-aead-audit", "aead-empirical"),
+    ("snow-vi", "linear", "tosc2021-snowvi-6g-vectorized-stream-audit", "stream-empirical"),
+    ("hctr2-256", "mode-audit", "tosc2022-hctr2-aes256-accordion-sprp-audit", "mode-empirical"),
+    ("sm4-gcm-siv", "aead-misuse-resistance", "rfc8452-sm4-gcm-siv-polyval-mrae-audit", "aead-empirical"),
+    ("aes-gcm-siv-256", "aead-misuse-resistance", "rfc8452-aes256-gcm-siv-polyval-mrae-audit", "aead-empirical"),
+    ("ascon-80pq", "differential-linear", "ascon-v12-80pq-160bit-pq-aead-audit", "aead-empirical"),
+    ("qarma128", "differential", "tosc2017-qarma128-reflection-tweakable-audit", "tweakable-empirical"),
+    ("romulus-m", "aead-misuse-resistance", "nist-lwc-romulus-m-skinny128-384plus-mrae-audit", "aead-empirical"),
         )
     ],
 ]

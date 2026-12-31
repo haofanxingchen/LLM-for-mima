@@ -353,6 +353,14 @@ from .ciminion import CiminionCipher
 from .neptune import NeptunePermutation
 from .schwaemm import SchwaemmCipher
 from .rocca import RoccaCipher
+from .aegis_128x4 import Aegis128X4Cipher
+from .snow_vi import SnowViCipher
+from .hctr2_256 import Hctr2Aes256Cipher
+from .sm4_gcm_siv import Sm4GcmSivCipher
+from .aes_gcm_siv_256 import Aes256GcmSivCipher
+from .ascon_80pq import Ascon80pqCipher
+from .qarma128 import Qarma128Cipher
+from .romulus_m import RomulusMCipher
 
 IMPLEMENTATIONS = {
     "piccolo": PiccoloCipher,
@@ -990,6 +998,22 @@ def create_cipher(slug: str, key_hex: str, variant: Optional[str] = None,
         return TwofishGcmCipher(key, nonce, variant=variant or "Twofish-128-GCM", counter=counter)
     if slug == "sm4-kw":
         return Sm4KwCipher(key, nonce, variant=variant or "SM4-128-KW", counter=counter)
+    if slug == "aegis-128x4":
+        return Aegis128X4Cipher(key, nonce or bytes(16), variant=variant or "AEGIS-128X4", counter=counter)
+    if slug == "snow-vi":
+        return SnowViCipher(key, nonce or bytes(16), variant=variant or "SNOW-Vi", counter=counter)
+    if slug == "hctr2-256":
+        return Hctr2Aes256Cipher(key, nonce or b"", variant=variant or "HCTR2-AES-256", counter=counter)
+    if slug == "sm4-gcm-siv":
+        return Sm4GcmSivCipher(key, nonce or bytes(12), variant=variant or "SM4-128-GCM-SIV", counter=counter)
+    if slug == "aes-gcm-siv-256":
+        return Aes256GcmSivCipher(key, nonce or bytes(12), variant=variant or "AES-256-GCM-SIV", counter=counter)
+    if slug == "ascon-80pq":
+        return Ascon80pqCipher(key, nonce or bytes(16), variant=variant or "Ascon-80pq", counter=counter)
+    if slug == "qarma128":
+        return Qarma128Cipher(key, nonce or bytes(16), variant=variant or "QARMA-128-9")
+    if slug == "romulus-m":
+        return RomulusMCipher(key, nonce or bytes(16), variant=variant or "Romulus-M", counter=counter)
     if slug == "mantis":
         return MantisCipher(key, nonce or bytes(8), variant=variant)
     if slug == "katan":
@@ -1148,4 +1172,6 @@ def supported() -> list[str]:
                      "aes-256-ocb", "aes-256-cmac", "aes-256-xts", "aes-256-siv", "kuznyechik-ofb",
                      "kuznyechik-cfb", "magma-cbc", "magma-ofb", "magma-cfb", "hmac-sha512-256",
                      "hkdf-sha512-256", "pbkdf2-sha512-256", "serpent-gcm", "twofish-gcm", "sm4-kw",
-                     "hctr2", "aegis-128x2", "ciminion", "neptune", "schwaemm", "rocca"})
+                     "hctr2", "aegis-128x2", "ciminion", "neptune", "schwaemm", "rocca",
+                     "aegis-128x4", "snow-vi", "hctr2-256", "sm4-gcm-siv",
+                     "aes-gcm-siv-256", "ascon-80pq", "qarma128", "romulus-m"})

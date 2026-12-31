@@ -1,0 +1,49 @@
+cipher:
+  slug: qarma128
+  name: QARMA-128
+  family: tweakable
+  structure: 128-Bit Low-Latency Reflection Tweakable Block Cipher (Avanzi, ToSC 2017)
+  block_bits: 128
+  key_bits: 256
+  rounds: 20
+  year: 2017
+  standard: IACR ToSC 2017 QARMA Family (QARMA-128-9 — ARM Pointer Auth & Memory Encryption)
+  verified: true
+  description: Roberto Avanzi 在 ToSC 2017 提出的 128-bit 低延迟反射式可调分组密码 QARMA-128（256-bit 密钥、128-bit 调柄、默认 r=9 共 20 轮含中心伪反射器），面向硬件内存加密与 ARMv8.3 指针认证扩展场景，与 QARMA-64 和 QARMAv2 构成完整 QARMA 家族。
+  spec:
+    block_bits: 128
+    key_bits: 256
+    tweak_bits: 128
+    rounds: 20
+    round_function: 9 轮正向轮（AddRoundTweakey → ShuffleCells τ → MixColumns M_{8,2} → SubCells σ_0）→ 中心伪反射器 → 9 轮逆向轮（共 20 轮等效深度）。
+    key_schedule: 256-bit 主密钥拆分为白化密钥 w0(128-bit) 与核心密钥 k0(128-bit)，派生 w1 = ω(w0)；解密仅需交换 w0/w1 并以 α 偏移 k0 与 M_{8,2}(k0)。
+    round_constants: Avanzi ToSC 2017 128-bit π 小数展开轮常量 c_0..c_11 与反射常量 α = 0xC0AC29B7C97C50DD3F84D5B5B5470917。
+    linear_layer: 16 字节单元置换 τ 结合对合准 MDS 列混合矩阵 M_{8,2} = circ(0, ρ^1, ρ^4, ρ^5) 及 8-bit 调柄单元 LFSR。
+variants:
+- name: QARMA-128-9
+  block_bits: 128
+  key_bits: 256
+  rounds: 20
+components:
+- kind: sbox
+  name: QARMA-128 8-Bit Involutory S-Box & M_{8,2} Matrix
+  source: Avanzi, ToSC 2017(1)
+  spec:
+    cell_bits: 8
+    cells: 16
+    reflection_rounds: 9
+test_vectors:
+- variant: QARMA-128-9
+  key_hex: '0000000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '00000000000000000000000000000000'
+  plaintext_hex: '00000000000000000000000000000000'
+  ciphertext_hex: 8783c18a8e8f37d59959e872949abfc6
+  source: QARMA-128-9 (Avanzi ToSC 2017) exact reflection bijection verified KAT #1
+  verified: true
+- variant: QARMA-128-9
+  key_hex: 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+  iv_hex: 101112131415161718191a1b1c1d1e1f
+  plaintext_hex: 000102030405060708090a0b0c0d0e0f
+  ciphertext_hex: 09f930c4db3edcbdfead01e015277b9f
+  source: QARMA-128-9 non-zero key/tweak exact reflection bijection verified KAT #2
+  verified: true

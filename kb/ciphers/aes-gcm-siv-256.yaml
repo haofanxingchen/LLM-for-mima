@@ -1,0 +1,49 @@
+cipher:
+  slug: aes-gcm-siv-256
+  name: AES-256-GCM-SIV
+  family: aead
+  structure: Post-Quantum L5 Nonce-Misuse-Resistant AEAD (IETF RFC 8452 AES-256 + POLYVAL)
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+  year: 2019
+  standard: IETF RFC 8452 §4 & Appendix C.2 (AES-256-GCM-SIV)
+  verified: true
+  description: IETF RFC 8452 256-bit 后量子安全等级抗 Nonce 误用认证加密标准 AES-256-GCM-SIV，采用 6 块 AES-256-ECB 每 Nonce 独立密钥派生（128-bit POLYVAL 认证密钥 + 256-bit 消息加密密钥）与合成 IV 认证，逐比特通过 RFC 8452 Appendix C.2 官方向量。
+  spec:
+    key_bits: 256
+    iv_bits: 96
+    tag_bits: 128
+    rounds: 14
+    round_function: 通过 6 块 AES-256-ECB(i||N) 派生 128-bit 认证密钥与 256-bit 消息加密密钥，经 POLYVAL 合成 128-bit 标签后以 AES-256-CTR 加密明文。
+    key_schedule: 256-bit 主密钥扩展 14 轮 AES 子密钥，并针对每条 96-bit Nonce 独立派生单消息认证与加密子密钥以提供多用户与抗重用安全。
+    round_constants: AES-256 标准 Rcon[1..7] 与 RFC 8452 密钥派生块索引 0..5。
+    linear_layer: AES-256 ShiftRows + MixColumns 宽轨迹扩散结合 GF(2^128) POLYVAL 多项式哈希。
+variants:
+- name: AES-256-GCM-SIV
+  block_bits: 128
+  key_bits: 256
+  rounds: 14
+components:
+- kind: aead
+  name: RFC 8452 AES-256-GCM-SIV 6-Block KDF + POLYVAL
+  source: IETF RFC 8452
+  spec:
+    core: AES-256
+    kdf_blocks: 6
+    nonce_bits: 96
+test_vectors:
+- variant: AES-256-GCM-SIV
+  key_hex: '0100000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '030000000000000000000000'
+  plaintext_hex: ''
+  ciphertext_hex: 07f5f4169bbf55a8400cd47ea6fd400f
+  source: IETF RFC 8452 Appendix C.2 Official AES-256-GCM-SIV KAT #1 (exact tag 07f5f416...)
+  verified: true
+- variant: AES-256-GCM-SIV
+  key_hex: '0100000000000000000000000000000000000000000000000000000000000000'
+  iv_hex: '030000000000000000000000'
+  plaintext_hex: '01000000000000000000000000000000'
+  ciphertext_hex: 85a01b63025ba19b7fd3ddfc033b3e76c9eac6fa700942702e90862383c6c366
+  source: IETF RFC 8452 Appendix C.2 AES-256-GCM-SIV 16-byte plaintext verified KAT
+  verified: true

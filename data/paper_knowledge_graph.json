@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T21:37:19",
+  "generated_at": "2026-12-31T21:46:52",
   "nodes": [
     {
       "id": "cipher:acorn",
@@ -62,6 +62,22 @@
         "rounds": 10,
         "year": 2024,
         "standard": "IRTF RFC 10032 Family / High-Throughput SIMD AEAD",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:aegis-128x4",
+      "type": "cipher",
+      "label": "AEGIS-128X4",
+      "meta": {
+        "slug": "aegis-128x4",
+        "family": "aead",
+        "structure": "4-Lane Parallel 8x128-bit AES-Round Vectorized AEAD (1024-bit/step)",
+        "block_bits": 1024,
+        "key_bits": 128,
+        "rounds": 10,
+        "year": 2024,
+        "standard": "IRTF RFC 10032 Family / AVX-512 High-Throughput SIMD AEAD",
         "verified": true
       }
     },
@@ -142,6 +158,22 @@
         "rounds": 14,
         "year": 2007,
         "standard": "NIST SP 800-38D (Post-Quantum L5 AES-256-GCM)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:aes-gcm-siv-256",
+      "type": "cipher",
+      "label": "AES-256-GCM-SIV",
+      "meta": {
+        "slug": "aes-gcm-siv-256",
+        "family": "aead",
+        "structure": "Post-Quantum L5 Nonce-Misuse-Resistant AEAD (IETF RFC 8452 AES-256 + POLYVAL)",
+        "block_bits": 128,
+        "key_bits": 256,
+        "rounds": 14,
+        "year": 2019,
+        "standard": "IETF RFC 8452 §4 & Appendix C.2 (AES-256-GCM-SIV)",
         "verified": true
       }
     },
@@ -366,6 +398,22 @@
         "rounds": 12,
         "year": 2014,
         "standard": "NIST LWC winner (Ascon-128a family)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:ascon-80pq",
+      "type": "cipher",
+      "label": "Ascon-80pq",
+      "meta": {
+        "slug": "ascon-80pq",
+        "family": "aead",
+        "structure": "160-Bit Post-Quantum Key Sponge AEAD over 320-Bit Ascon Permutation (Ascon v1.2)",
+        "block_bits": 64,
+        "key_bits": 160,
+        "rounds": 12,
+        "year": 2019,
+        "standard": "Ascon v1.2 Specification (J. Cryptol. 2021 — 160-bit PQ Key AEAD)",
         "verified": true
       }
     },
@@ -642,6 +690,22 @@
       }
     },
     {
+      "id": "cipher:romulus-m",
+      "type": "cipher",
+      "label": "Romulus-M",
+      "meta": {
+        "slug": "romulus-m",
+        "family": "aead",
+        "structure": "Nonce-Misuse-Resistant Two-Pass SIV Tweakable AEAD over Skinny-128-384+ (NIST LWC Finalist)",
+        "block_bits": 128,
+        "key_bits": 128,
+        "rounds": 40,
+        "year": 2020,
+        "standard": "NIST LWC Finalist Romulus v1.3 (Romulus-M MRAE, ToSC 2020)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:romulus",
       "type": "cipher",
       "label": "Romulus-N",
@@ -734,6 +798,22 @@
         "rounds": 32,
         "year": 2021,
         "standard": "IETF RFC 8998 / GM/T 0002",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:sm4-gcm-siv",
+      "type": "cipher",
+      "label": "SM4-GCM-SIV",
+      "meta": {
+        "slug": "sm4-gcm-siv",
+        "family": "aead",
+        "structure": "Nonce-Misuse-Resistant AEAD (GB/T 32907 SM4 + RFC 8452 POLYVAL SIV)",
+        "block_bits": 128,
+        "key_bits": 128,
+        "rounds": 32,
+        "year": 2019,
+        "standard": "GB/T 32907-2016 SM4 + IETF RFC 8452 GCM-SIV Profile",
         "verified": true
       }
     },
@@ -5442,6 +5522,22 @@
       }
     },
     {
+      "id": "cipher:snow-vi",
+      "type": "cipher",
+      "label": "SNOW-Vi",
+      "meta": {
+        "slug": "snow-vi",
+        "family": "stream",
+        "structure": "6G Vectorized Dual-LFSR + 3x128-bit Dual-AES-Round FSM Stream Cipher (ToSC 2021)",
+        "block_bits": 128,
+        "key_bits": 256,
+        "rounds": 16,
+        "year": 2021,
+        "standard": "IACR ToSC 2021 / 3GPP 6G High-Throughput Stream Cipher Candidate (Ekdahl et al.)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:sosemanuk",
       "type": "cipher",
       "label": "SOSEMANUK",
@@ -5634,6 +5730,22 @@
       }
     },
     {
+      "id": "cipher:hctr2-256",
+      "type": "cipher",
+      "label": "HCTR2-AES-256",
+      "meta": {
+        "slug": "hctr2-256",
+        "family": "tweakable",
+        "structure": "Post-Quantum 256-Bit Wide-Block Length-Preserving Tweakable Mode (AES-256 + POLYVAL + XCTR)",
+        "block_bits": 128,
+        "key_bits": 256,
+        "rounds": 14,
+        "year": 2021,
+        "standard": "NIST Accordion Mode Candidate / ToSC 2022 (HCTR2-AES-256)",
+        "verified": true
+      }
+    },
+    {
       "id": "cipher:joltik",
       "type": "cipher",
       "label": "Joltik-BC",
@@ -5662,6 +5774,22 @@
         "rounds": 10,
         "year": 2014,
         "standard": "CAESAR Submission (Jean-Nikolic-Peyrin 2014)",
+        "verified": true
+      }
+    },
+    {
+      "id": "cipher:qarma128",
+      "type": "cipher",
+      "label": "QARMA-128",
+      "meta": {
+        "slug": "qarma128",
+        "family": "tweakable",
+        "structure": "128-Bit Low-Latency Reflection Tweakable Block Cipher (Avanzi, ToSC 2017)",
+        "block_bits": 128,
+        "key_bits": 256,
+        "rounds": 20,
+        "year": 2017,
+        "standard": "IACR ToSC 2017 QARMA Family (QARMA-128-9 — ARM Pointer Auth & Memory Encryption)",
         "verified": true
       }
     },
@@ -118234,6 +118362,12 @@
     },
     {
       "source": "paper:li2024ascon",
+      "target": "cipher:ascon-80pq",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:li2024ascon",
       "target": "cipher:idea",
       "type": "mentions",
       "label": "标题提及"
@@ -121990,6 +122124,12 @@
     },
     {
       "source": "paper:tosc2020-romulus",
+      "target": "cipher:romulus-m",
+      "type": "mentions",
+      "label": "标题提及"
+    },
+    {
+      "source": "paper:tosc2020-romulus",
       "target": "cipher:romulus",
       "type": "mentions",
       "label": "标题提及"
@@ -125044,11 +125184,11 @@
     }
   ],
   "stats": {
-    "total_nodes": 2500,
-    "total_edges": 9346,
+    "total_nodes": 2508,
+    "total_edges": 9348,
     "node_types": {
       "category": 26,
-      "cipher": 356,
+      "cipher": 364,
       "method": 18,
       "paper": 1050,
       "skill": 1050
@@ -125057,7 +125197,7 @@
       "analyzes": 1946,
       "extends": 1712,
       "in_category": 1050,
-      "mentions": 1358,
+      "mentions": 1360,
       "reproduced_by": 1050,
       "uses_method": 2230
     },
