@@ -1,8 +1,9 @@
 """End-to-End Automated Key-Recovery Stitching & Complexity Verification Engine (Engine #49).
 
-Supports **24 symmetric ciphers across 4 architectural families** and **3 attack modes**:
-  - 12 × 4-bit SPN (exact CP-SAT + GF(2) bit-matrix inversion):
-      PRESENT, GIFT, SKINNY, MIDORI, LED, PRINCE, RECTANGLE, CRAFT, KLEIN, QARMA-64, Joltik-BC, PRIDE
+Supports **28 symmetric ciphers across 4 architectural families** and **3 attack modes**:
+  - 16 × 4-bit SPN (exact CP-SAT + GF(2) bit-matrix inversion):
+      PRESENT, GIFT, SKINNY, MIDORI, LED, PRINCE, RECTANGLE, CRAFT, KLEIN, QARMA-64,
+      Joltik-BC, PRIDE, ForkSkinny-64, Saturnin-64, Orthros-128, Spook (Clyde-128)
   - 4 × 8-bit SPN / Byte-Feistel:
       AES-128, SM4-128, Camellia-128, ARIA-128
   - 4 × ARX:
@@ -28,7 +29,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import spn, spn_ciphers
 
-# 12 × 4-bit SPN ciphers (exact CP-SAT + exact GF(2) bit-level linear layer inversion)
+# 16 × 4-bit SPN ciphers (exact CP-SAT + exact GF(2) bit-level linear layer inversion)
 STITCH_CIPHER_META: Dict[str, Dict[str, Any]] = {
     "present": {"name": "PRESENT-80", "family": "spn_4bit", "block_bits": 64, "key_bits": 80, "total_rounds": 31, "cell_bits": 4, "num_cells": 16, "best_kb_rounds": 28},
     "gift": {"name": "GIFT-64", "family": "spn_4bit", "block_bits": 64, "key_bits": 128, "total_rounds": 28, "cell_bits": 4, "num_cells": 16, "best_kb_rounds": 26},
@@ -42,6 +43,10 @@ STITCH_CIPHER_META: Dict[str, Dict[str, Any]] = {
     "qarma64": {"name": "QARMA-64", "family": "spn_4bit", "block_bits": 64, "key_bits": 128, "total_rounds": 16, "cell_bits": 4, "num_cells": 16, "best_kb_rounds": 11},
     "joltik": {"name": "Joltik-BC-64", "family": "spn_4bit", "block_bits": 64, "key_bits": 64, "total_rounds": 24, "cell_bits": 4, "num_cells": 16, "best_kb_rounds": 15},
     "pride": {"name": "PRIDE-64", "family": "spn_4bit", "block_bits": 64, "key_bits": 128, "total_rounds": 20, "cell_bits": 4, "num_cells": 16, "best_kb_rounds": 19},
+    "forkskinny": {"name": "ForkSkinny-64-192", "family": "spn_4bit", "block_bits": 64, "key_bits": 192, "total_rounds": 40, "cell_bits": 4, "num_cells": 16, "best_kb_rounds": 26},
+    "saturnin": {"name": "Saturnin-64-Slice", "family": "spn_4bit", "block_bits": 64, "key_bits": 128, "total_rounds": 20, "cell_bits": 4, "num_cells": 16, "best_kb_rounds": 14},
+    "orthros": {"name": "Orthros-128", "family": "spn_4bit", "block_bits": 128, "key_bits": 128, "total_rounds": 12, "cell_bits": 4, "num_cells": 32, "best_kb_rounds": 6},
+    "spook": {"name": "Spook (Clyde-128)", "family": "spn_4bit", "block_bits": 128, "key_bits": 128, "total_rounds": 12, "cell_bits": 4, "num_cells": 32, "best_kb_rounds": 6},
 }
 
 # 12 × Extended Cross-Family Ciphers (8-bit SPN / Byte-Feistel, ARX, GFN)
@@ -1993,7 +1998,7 @@ def run_key_recovery_stitching_lab(mode: str = "all") -> Dict[str, Any]:
         "elapsed_seconds": round(time.perf_counter() - t0, 4),
         "model_boundary": (
             "Automated CP-SAT / cross-family distinguisher -> backward/forward exact GF(2)/cell/word stitching -> "
-            "concrete empirical diffusion envelope verification across 24 ciphers (4-bit SPN, 8-bit SPN, ARX, GFN) -> "
+            "concrete empirical diffusion envelope verification across 28 ciphers (4-bit SPN, 8-bit SPN, ARX, GFN) -> "
             "Differential, Linear-Hull (FFT), and Differential-Linear key-recovery complexity verifier with hard D < 2^n and T < 2^k gates."
         ),
     }

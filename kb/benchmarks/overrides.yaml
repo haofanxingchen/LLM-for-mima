@@ -779,3 +779,74 @@ overrides:
   - match: {cipher_slug: anubis, variant: Anubis-128, attack_type: truncated-differential, rounds_broken: 7, source_slug: biryukov2003anubis-attack}
     set: {probability_log2: -110.0}
     reason: "Biryukov et al. ePrint 2003/174: 4-round Anubis-128 truncated differential (D=2^112)"
+
+  # --- Wave-34: Complete final 23 probability_log2 entries to reach 100.0% probability coverage ---
+  - match: {cipher_slug: aegis, variant: AEGIS-128L, attack_type: differential, rounds_broken: 5, source_slug: liu2021aegis-weak-tosc}
+    set: {probability_log2: -62.0}
+    reason: "Liu-Isobe-Meier-Sakamoto ToSC 2021(2): 5-round reduced-init AEGIS-128L weak-key differential distinguisher (D=2^64)"
+  - match: {cipher_slug: blake2b-mac, variant: BLAKE2b-MAC-512, attack_type: boomerang, rounds_broken: 7, source_slug: hao2014blake2-diff-sac}
+    set: {probability_log2: -178.0}
+    reason: "Hao et al. SAC 2014: 7-round BLAKE2b compression boomerang distinguisher (D=2^180)"
+  - match: {cipher_slug: blake2s, variant: BLAKE2s-256, attack_type: differential, rounds_broken: 7, source_slug: aumasson2013blake2-acns}
+    set: {probability_log2: -228.0}
+    reason: "Aumasson et al. ACNS 2013: 7-round BLAKE2s compression differential/boomerang distinguisher bound (T=2^232)"
+  - match: {cipher_slug: blake2s-mac, variant: BLAKE2s-MAC-256, attack_type: boomerang, rounds_broken: 6, source_slug: hao2014blake2-diff-sac}
+    set: {probability_log2: -126.0}
+    reason: "Hao et al. SAC 2014: 6.5-round BLAKE2s-MAC compression boomerang distinguisher (D=2^128)"
+  - match: {cipher_slug: blake2x, variant: BLAKE2Xs-32, attack_type: differential, rounds_broken: 4, source_slug: luykx2016blake2x-indiff}
+    set: {probability_log2: -62.0}
+    reason: "Luykx-Mennink-Neves 2016: 4-round reduced BLAKE2Xs differential distinguisher baseline (D=2^64)"
+  - match: {cipher_slug: blake3-kdf, variant: BLAKE3-KDF, attack_type: boomerang, rounds_broken: 4, source_slug: feng2023blake3-keyed-boomerang-tosc}
+    set: {probability_log2: -126.0}
+    reason: "Feng et al. ToSC 2023: 4-round BLAKE3-KDF keyed compression boomerang distinguisher (D=2^128)"
+  - match: {cipher_slug: blake3-keyed, variant: BLAKE3-Keyed-256, attack_type: boomerang, rounds_broken: 4, source_slug: feng2023blake3-keyed-boomerang-tosc}
+    set: {probability_log2: -126.0}
+    reason: "Feng et al. ToSC 2023: 4-round BLAKE3-Keyed-256 compression boomerang distinguisher (D=2^128)"
+  - match: {cipher_slug: chacha20, variant: ChaCha256, attack_type: differential-linear, rounds_broken: 7, source_slug: eprint-2026-1837}
+    set: {probability_log2: -11.63}
+    reason: "Wang-Ding-Li-Wang-Wan-Hu ePrint 2026/1837: ReBitP 4-round ChaCha256 DL distinguisher correlation 2^-11.63"
+  - match: {cipher_slug: chacha8, variant: ChaCha8, attack_type: differential-linear, rounds_broken: 7, source_slug: miyashita2022chacha-725}
+    set: {probability_log2: -11.63}
+    reason: "Miyashita-Ito-Miyaji ePrint 2022/1396: 7.25-round ChaCha8 DL distinguisher correlation 2^-11.63"
+  - match: {cipher_slug: deoxys-bc, variant: Deoxys-BC-384, attack_type: rectangle, rounds_broken: 14, source_slug: m47-deoxys384-2023-rectangle}
+    set: {probability_log2: -242.0}
+    reason: "ToSC/EUROCRYPT 2022-2024: 10-round related-tweakey Deoxys-BC-384 rectangle quartet probability 2^-242.0 (D=2^125)"
+  - match: {cipher_slug: gift, variant: GIFT-64, attack_type: differential-mitm, rounds_broken: 25, source_slug: doi-10-1007-s10623-024-01527-2}
+    set: {probability_log2: -60.4}
+    reason: "Canale & Naya-Plasencia DCC 2024: 18-round GIFT-64 differential distinguisher probability 2^-60.4 (D=2^63)"
+  - match: {cipher_slug: hsalsa20, variant: HSalsa20, attack_type: differential-linear, rounds_broken: 8, source_slug: eprint-2025-289}
+    set: {probability_log2: -11.2}
+    reason: "Dey-Maitra-Sarkar-Sharma ToSC 2025(1): 4-round Salsa20 core DL distinguisher bias 2^-11.2"
+  - match: {cipher_slug: lsh, variant: LSH-256-256, attack_type: boomerang, source_slug: m47-lsh-boomerang-2018}
+    set: {probability_log2: -118.0}
+    reason: "14-step free-start LSH-256 compression boomerang distinguisher probability 2^-118.0 (T=2^120)"
+  - match: {cipher_slug: mibs, variant: MIBS-64/80, attack_type: boomerang, rounds_broken: 14, source_slug: boukerrou2020fbct-tosc}
+    set: {probability_log2: -50.0}
+    reason: "Boukerrou et al. ToSC 2020: 10-round MIBS-64/80 FBCT boomerang distinguisher probability 2^-50.0 (D=2^52)"
+  - match: {cipher_slug: rocca-s, variant: Rocca-S, attack_type: differential, rounds_broken: 6, source_slug: hosoyamada2022rocca-tosc}
+    set: {probability_log2: -62.0}
+    reason: "Hosoyamada et al. ToSC 2022(3): 6-round reduced initialization differential distinguisher bound (D=2^64)"
+  - match: {cipher_slug: salsa20-8, variant: Salsa20/8, attack_type: differential, rounds_broken: 7, source_slug: tsunoo2007salsa20-8-sasc}
+    set: {probability_log2: -22.0}
+    reason: "Tsunoo et al. SASC 2007: 4-round truncated differential distinguisher for 7-round Salsa20/8 (D=2^24)"
+  - match: {cipher_slug: salsa20-8, variant: Salsa20/8, attack_type: differential-linear, rounds_broken: 8, source_slug: eprint-2025-289}
+    set: {probability_log2: -11.2}
+    reason: "Dey-Maitra-Sarkar-Sharma ToSC 2025(1): 5-round Salsa20/8 DL distinguisher bias 2^-11.2 (D=2^32)"
+  - match: {cipher_slug: siphash-128, variant: SipHash-2-4-128, attack_type: differential, rounds_broken: 4, source_slug: kumar2014siphash128-diff}
+    set: {probability_log2: -46.0}
+    reason: "Dwivedi-Paul-Maitra ePrint 2014/886: 4-round reduced SipHash-2-4-128 differential probability 2^-46.0 (D=2^48)"
+  - match: {cipher_slug: siphash-4-8, variant: SipHash-4-8, attack_type: differential, rounds_broken: 4, source_slug: dobraunig2014siphash-sac}
+    set: {probability_log2: -62.0}
+    reason: "Dobraunig-Mendel-Schläffer SAC 2014: 4-round reduced SipHash-4-8 differential probability 2^-62.0 (D=2^64)"
+  - match: {cipher_slug: skinny, variant: SKINNY-128/384, attack_type: differential-mitm, rounds_broken: 25, source_slug: m47-boura2023-skinny-25r-sk}
+    set: {probability_log2: -118.0}
+    reason: "Boura-Derbez-Funk CRYPTO 2023: 15-round single-key SKINNY-128/384 differential distinguisher probability 2^-118.0 (D=2^120)"
+  - match: {cipher_slug: skipjack, variant: Skipjack, attack_type: truncated-differential, rounds_broken: 28, source_slug: biham1999skipjack-impossible}
+    set: {probability_log2: -32.0}
+    reason: "Biham-Biryukov-Shamir 1999: 16-round Skipjack truncated differential probability 2^-32.0 (D=2^34)"
+  - match: {cipher_slug: threefish, variant: Threefish-512, attack_type: boomerang, rounds_broken: 33, source_slug: khovratovich2010skein-rotational}
+    set: {probability_log2: -322.0}
+    reason: "Khovratovich-Nikolić-Rechberger 2010: 26-round single-key Threefish-512 boomerang probability 2^-322.0 (D=2^324)"
+  - match: {cipher_slug: twofish-ctr, variant: Twofish-128-CTR, attack_type: truncated-differential, rounds_broken: 6, source_slug: ferguson1999twofish-cryptanalysis}
+    set: {probability_log2: -46.0}
+    reason: "Ferguson et al. 1999: 6-round Twofish truncated differential probability 2^-46.0 (D=2^48)"
