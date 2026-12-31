@@ -214,16 +214,17 @@ def create_app(db_path: Path | None = None) -> Flask:
         ql = q.lower()
         conn = get_db()
         pages = [
-            {"title": "✨ 智能副驾 Copilot", "url": "/copilot", "kind": "page", "desc": "DeepSeek R1/V3 混合编排 · 实时 SSE 流式研究"},
-            {"title": "🧬 自定义密码零代码体检 (Designer)", "url": "/designer", "kind": "page", "desc": "YAML/JSON 自定义 SPN 一键 S 盒/雪崩/CP-SAT/TikZ 体检"},
+            {"title": "✨ 智能副驾 Copilot", "url": "/copilot", "kind": "page", "desc": "DeepSeek R1/V3 混合编排 · 多轮续聊 · 内联 SVG/TikZ"},
+            {"title": "🧭 研究查重与价值雷达 (/research-gate)", "url": "/research-gate", "kind": "page", "desc": "立项前自主查资料（本地 KB + 5 源在线文献 + GRAVEYARD）判断有没有人做过、值不值得做"},
+            {"title": "🧬 自定义密码零代码体检 (Designer)", "url": "/designer", "kind": "page", "desc": "4 架构（SPN4/ARX/Feistel/8-bit S 盒）一键 S 盒/雪崩/CP-SAT/TikZ 体检"},
             {"title": "🔑 自动化密钥恢复缝合 & Joint CP-SAT 实验室", "url": "/key-recovery-lab", "kind": "page", "desc": "24 算法 × 3 范式 + SVG/LaTeX TikZ 论文传播图"},
             {"title": "⚙️ 模型与系统配置中心 (/settings)", "url": "/settings", "kind": "page", "desc": "DeepSeek 路由、Failover 容灾链、连通性测试"},
-            {"title": "👥 多角色研究团队 (/team)", "url": "/team", "kind": "page", "desc": "SSE 实时多角色协同与失败单步重试"},
+            {"title": "👥 多角色研究团队 (/team)", "url": "/team", "kind": "page", "desc": "立项前自动查重预审 + SSE 实时多角色协同与失败单步重试"},
             {"title": "📚 全文 PDF 文献库 (/library)", "url": "/library", "kind": "page", "desc": "拖放 PDF 上传、知识卡蒸馏、攻击轮数 KB Diff 抽取"},
             {"title": "🧮 ZK 素域 Gröbner / CICO 实验室", "url": "/zk-algebraic-lab", "kind": "page", "desc": "MiMC / Poseidon2 / Anemoi 素域求根与复杂度"},
             {"title": "🧪 SymAgent-Eval-40 消融评测", "url": "/eval-bench", "kind": "page", "desc": "Config A/B/C 40 题对照与 --live-llm 评测"},
-            {"title": "📊 科学基准证据报告", "url": "/benchmarks-report", "kind": "page", "desc": "20 项全核验基准报告"},
-            {"title": "⚔️ 全算法攻击轮数总览", "url": "/attack-rounds", "kind": "page", "desc": "350 算法最优轮数与安全裕度"},
+            {"title": "📊 科学基准证据报告", "url": "/benchmarks-report", "kind": "page", "desc": "21 项全核验基准报告"},
+            {"title": "⚔️ 全算法攻击轮数总览", "url": "/attack-rounds", "kind": "page", "desc": "356 算法最优轮数与安全裕度"},
             {"title": "🕸️ 全平台知识图谱", "url": "/graph", "kind": "page", "desc": "0 孤立节点算法-文献-攻击关联图"},
             {"title": "📊 LLM 用量与 DeepSeek 缓存监控", "url": "/usage", "kind": "page", "desc": "KV 缓存命中率与费用统计"},
             {"title": "📦 下载论文/毕设附录包 (.zip)", "url": "/api/export/thesis-pack.zip", "kind": "page", "desc": "LaTeX 表格 + SVG/TikZ 图 + 1,050 BibTeX + SHA-256"},
@@ -2868,6 +2869,120 @@ def create_app(db_path: Path | None = None) -> Flask:
             mimetype="text/plain; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{fname}"'},
         )
+
+    @app.route("/research-gate")
+    def research_gate_page():
+        from .. import prior_art
+
+        conn = get_db()
+        presets = [
+            {
+                "label": "高价值前沿：Ascon-AEAD128 6r 差分-线性",
+                "goal": "我想对 Ascon-AEAD128 做 6 轮差分-线性分析，看看有没有人做过、值不值得做？",
+                "cipher": "ascon-aead128",
+                "method": "differential-linear",
+                "rounds": 6,
+            },
+            {
+                "label": "2025–2026 新原语：HCTR2 / Neptune 方法空白",
+                "goal": "评估对 HCTR2 开展不可区分与多密钥承诺安全分析有没有人做过、值不值得立项",
+                "cipher": "hctr2",
+                "method": "committing",
+                "rounds": "",
+            },
+            {
+                "label": "低轮基线拦截：PRESENT 5r 差分",
+                "goal": "我想对 PRESENT-80 做 5 轮差分特征搜索，看看值不值得当新攻击发表",
+                "cipher": "present",
+                "method": "differential",
+                "rounds": 5,
+            },
+            {
+                "label": "已弃用原语拦截：DES / MD5 新攻击立项",
+                "goal": "尝试对 MD5 做新的碰撞攻击立项，评估科研意义",
+                "cipher": "md5",
+                "method": "collision",
+                "rounds": "",
+            },
+        ]
+        return render_template(
+            "research_gate.html",
+            presets=presets,
+            default_goal=request.args.get("goal", presets[0]["goal"]),
+            history=prior_art.list_recent_checks(conn, limit=15),
+        )
+
+    @app.route("/api/research-gate/assess", methods=["POST"])
+    def api_research_gate_assess():
+        from .. import prior_art
+
+        body = request.get_json(silent=True) or {}
+        goal = str(body.get("goal") or "").strip()
+        if not goal:
+            return jsonify({"ok": False, "error": "goal is required"}), 400
+        tr = body.get("target_rounds")
+        try:
+            target_rounds = int(tr) if tr not in (None, "") else None
+        except (TypeError, ValueError):
+            target_rounds = None
+        try:
+            res = prior_art.assess_research_value(
+                get_db(),
+                goal,
+                cipher=(str(body.get("cipher") or "").strip() or None),
+                method=(str(body.get("method") or "").strip() or None),
+                target_rounds=target_rounds,
+                attack_model=(str(body.get("attack_model") or "").strip() or None),
+                online=bool(body.get("online", True)),
+                since=str(body.get("since") or "2018-01-01"),
+                auto_ingest_drafts=bool(body.get("auto_ingest_drafts", False)),
+                record=True,
+            )
+            res["markdown"] = prior_art.render_markdown(res)
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.route("/api/research-gate/history")
+    def api_research_gate_history():
+        from .. import prior_art
+
+        conn = get_db()
+        cid = request.args.get("id")
+        if cid and cid.isdigit():
+            item = prior_art.get_check(conn, int(cid))
+            if not item:
+                return jsonify({"ok": False, "error": "not found"}), 404
+            return jsonify({"ok": True, **item})
+        limit = max(1, min(100, int(request.args.get("limit", "20") or 20)))
+        return jsonify({"ok": True, "items": prior_art.list_recent_checks(conn, limit=limit)})
+
+    @app.route("/api/literature/search-online", methods=["POST"])
+    def api_literature_search_online():
+        from .. import prior_art
+
+        body = request.get_json(silent=True) or {}
+        q = str(body.get("query") or "").strip()
+        if not q:
+            return jsonify({"ok": False, "error": "query is required"}), 400
+        conn = get_db()
+        cslug = str(body.get("cipher") or "").strip().lower() or None
+        cname = None
+        if cslug:
+            crow = kb.get_cipher(conn, cslug)
+            if crow:
+                cname = str(crow.get("name") or "")
+        res = prior_art.search_online_literature(
+            conn,
+            q,
+            cipher_name=cname,
+            cipher_slug=cslug,
+            method=(str(body.get("method") or "").strip() or None),
+            since=str(body.get("since") or "2020-01-01"),
+            limit_per_source=max(1, min(10, int(body.get("limit_per_source") or 5))),
+            auto_ingest_drafts=bool(body.get("auto_ingest_drafts", False)),
+        )
+        return jsonify({"ok": True, **res})
 
     @app.route("/health")
     def health():

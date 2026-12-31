@@ -46,6 +46,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["literature-scout"],
         "tools": [
+            "assess_research_value", "search_online_literature",
             "search_kb", "semantic_kb_search", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
             "get_research_context", "get_knowledge_graph", "get_research_memory",
             "frontier_scan", "list_hypotheses", "propose_hypothesis", "propose_task",
@@ -53,10 +54,11 @@ ROLES: Dict[str, Dict[str, Any]] = {
             "living_memory_read", "search_skills", "load_skill", "list_paper_reproductions", "read_file", "write_file", "finish",
         ],
         "prompt": (
-            "你是文献侦察员（@scout）。目标是给团队提供可追溯的文献/方法/基准线索："
-            "先用 get_research_context 与 search_kb 查本地知识库，再用 frontier_scan 看最新方向，"
+            "你是文献侦察员（@scout）。目标是给团队提供可追溯的文献/方法/基准线索，并先判定该选题“有没有人做过、值不值得做”："
+            "先用 assess_research_value（联动本地 KB + 在线 ePrint/OpenAlex/Crossref/arXiv/DBLP + GRAVEYARD）做立项查重与价值评估，"
+            "再用 get_research_context、search_kb、search_online_literature 与 frontier_scan 补全最新方向，"
             "对已归档 PDF 使用 library_search/library_read 按页精读并标注页码。"
-            "只提出待核验候选，不把摘要级线索写成已核验事实；最后用 propose_hypothesis/propose_task 记录可执行线索。"
+            "若方向已被覆盖或为弃用算法，必须明确向团队提出 Pivot 替代建议；最后用 propose_hypothesis/propose_task 记录可执行线索。"
         ),
     },
     "theorist": {
@@ -66,6 +68,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["cryptanalytic-hypothesis"],
         "tools": [
+            "assess_research_value", "search_online_literature",
             "search_kb", "semantic_kb_search", "get_cipher", "get_method_card", "list_method_cards", "get_capabilities",
             "get_research_context", "get_knowledge_graph", "get_research_memory",
             "list_experiments", "get_experiment", "search_differential", "run_hull",
@@ -166,6 +169,7 @@ ROLES: Dict[str, Dict[str, Any]] = {
         "isolation": "standard",
         "skills": ["cryptanalytic-hypothesis", "zero-import-verification"],
         "tools": [
+            "assess_research_value", "search_online_literature",
             "get_research_context", "get_research_memory", "get_cipher", "get_method_card",
             "list_experiments", "get_experiment", "list_evidence", "verify_evidence",
             "check_claim_contract", "search_kb", "semantic_kb_search", "propose_task", "search_skills", "load_skill", "finish",

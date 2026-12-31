@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from . import capabilities, contracts, evidence, kb, memory, novelty, plans, review, usage
+from . import capabilities, contracts, evidence, kb, memory, novelty, plans, prior_art, review, usage
 from .agent.llm import LLMClient, LLMError, chat_json_safe, create_llm_client
 from .ciphers import supported
 from .config import KB_DIR, load_config
@@ -35,6 +35,7 @@ CAMPAIGN_PROMPT = """你是 SymAgent 的研究主任（research director）。
 你只输出 JSON，不输出 Markdown。你要把一个研究目标拆成 2-4 个可被平台执行的步骤。
 
 硬约束：
+- 先读 context.prior_art_gate（系统自动完成的本地 KB + 在线学术文献查重与科研价值预审）：若 verdict 为 `STOP_ALREADY_BROKEN` / `BASELINE_ONLY` / `PIVOT_RECOMMENDED`，必须如实说明原因，并优先采纳 `pivot_suggestions` 或明确标注“仅作基线复现”，绝不盲目重复已被公开文献充分覆盖的设定。
 - 先读 context.knowledge_pack：它包含算法档案、已验证基准、缺口雷达、近期实验、研究记忆、文献/标准/模板与声明契约。不要把未核验记录当作事实。
 - 只能使用 context.capabilities 中 status=implemented/implemented-heuristic 的 cipher+method+engine 组合；不要假设未列出的模型已经实现。
 - 不得声称“首次/新颖”；novelty 只能写“需查文献确认”。
@@ -318,7 +319,14 @@ def tree_text(result: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _context(conn: sqlite3.Connection, goal: str) -> Dict[str, Any]:
+def _context(conn: sqlite3.Connection, goal: str, *, online_prior_art: bool = True) -> Dict[str, Any]:
+    prior_gate: Optional[Dict[str, Any]] = None
+    try:
+        prior_gate = prior_art.assess_research_value(
+            conn, goal, online=online_prior_art, timeout_seconds=6.0, record=True
+        )
+    except Exception:
+        prior_gate = None
     papers = kb.search(conn, goal, limit=8)
     recent = pipeline.list_experiments(conn, 8)
     summary = pipeline.experiment_summary(conn)
@@ -349,6 +357,20 @@ def _context(conn: sqlite3.Connection, goal: str) -> Dict[str, Any]:
         knowledge_pack = ""
     return {
         "goal": goal,
+        "prior_art_gate": {
+            "verdict": prior_gate.get("verdict"),
+            "verdict_label_zh": prior_gate.get("verdict_label_zh"),
+            "overall_score": prior_gate.get("overall_score"),
+            "scores": prior_gate.get("scores"),
+            "summary_reasons": prior_gate.get("summary_reasons"),
+            "warnings": prior_gate.get("warnings"),
+            "pivot_suggestions": prior_gate.get("pivot_suggestions"),
+            "online_status": (prior_gate.get("online_literature") or {}).get("online_status"),
+            "online_hits": [
+                {"title": h.get("title"), "year": h.get("year"), "claimed_rounds": h.get("claimed_rounds"), "url": h.get("url")}
+                for h in ((prior_gate.get("online_literature") or {}).get("hits") or [])[:5]
+            ],
+        } if prior_gate else None,
         "supported_ciphers": sorted(supported()),
         "capabilities": capabilities.matrix(),
         "capability_plan_types": capabilities.supported_plan_types(),
@@ -405,12 +427,13 @@ def _validate_step(step: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def start(conn: sqlite3.Connection, title: str, goal: str, steps: int = 3,
-          timeout: float = 180.0, budget_tokens: int = 12000) -> Dict[str, Any]:
+          timeout: float = 180.0, budget_tokens: int = 12000,
+          online_prior_art: bool = True) -> Dict[str, Any]:
     cfg = load_config()
     llm = cfg.get("llm", {})
     if not (llm.get("api_key") and llm.get("model")):
         return {"ok": False, "error": "LLM not configured"}
-    context = _context(conn, goal)
+    context = _context(conn, goal, online_prior_art=online_prior_art)
     client, used_model = create_llm_client(LLMClient, llm, tier="reasoning", timeout=int(timeout))
     try:
         data, brief, text = chat_json_safe(
@@ -441,6 +464,7 @@ def start(conn: sqlite3.Connection, title: str, goal: str, steps: int = 3,
         "known": brief.get("known") or [],
         "gap": brief.get("gap") or "",
         "risks": brief.get("risks") or [],
+        "prior_art_gate": context.get("prior_art_gate"),
         "steps": [],
         "history": [],
     }

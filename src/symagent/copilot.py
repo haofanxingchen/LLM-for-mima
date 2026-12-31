@@ -30,6 +30,11 @@ from .db import jdump, jload, query, utcnow
 
 QUICK_MISSIONS: List[Dict[str, str]] = [
     {
+        "title": "自主查重与立项价值评估（Ascon 差分-线性）",
+        "tag": "Prior-Art Gate",
+        "prompt": "我想对 Ascon-AEAD128 做 6 轮差分-线性分析，先自主查资料看看有没有人做过、值不值得做，并给出下一步研究建议",
+    },
+    {
         "title": "SPECK32 全面分析 + 形式化导出",
         "tag": "ARX / CLAASP",
         "prompt": "帮我全面分析 SPECK32 的差分、线性与进化区分器，并导出 SAT CNF 和 SMT-LIB2 模型验证",
@@ -351,6 +356,12 @@ _CIPHER_ALIASES: Dict[str, str] = {
     "serpent-gcm": "serpent-gcm",
     "twofish-gcm": "twofish-gcm",
     "sm4-kw": "sm4-kw",
+    "hctr2": "hctr2",
+    "aegis-128x2": "aegis-128x2", "aegis128x2": "aegis-128x2",
+    "ciminion": "ciminion",
+    "neptune": "neptune",
+    "schwaemm": "schwaemm", "schwaemm256-128": "schwaemm",
+    "rocca": "rocca",
 }
 
 _SPN7 = {
@@ -459,6 +470,11 @@ def _extract_rounds(prompt: str) -> Optional[int]:
 def _detect_intents(prompt: str) -> List[str]:
     low = (prompt or "").lower()
     rules: List[Tuple[str, Sequence[str]]] = [
+        ("prior_art_gate", (
+            "有没有人做过", "有人做过", "别人做过", "值不值得", "值得做", "有没有意义", "有意义吗",
+            "研究价值", "研究意义", "立项", "选题", "查重", "查资料", "前人工作", "前人研究",
+            "prior art", "worth doing", "feasibility", "可行性评估", "是否重复", "创新空间",
+        )),
         ("blind_bench", ("盲测", "blind", "benchmark", "基准测试", "能力评估", "自测")),
         ("formal_export", ("导出", "export", "cnf", "dimacs", "smt-lib", "smt2", "minizinc", "mzn", "cplex", "lp模型", "形式化模型")),
         ("evolve_dl", ("进化", "alphaevolve", "evolve", "演化", "自动发现区分器")),
@@ -576,6 +592,37 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
             "tool": tool,
             "arguments": arguments,
         })
+
+    # 0. Autonomous Prior-Art & Feasibility Gate (check whether others already did it / worth doing)
+    _research_attack_intents = {
+        "differential", "linear", "boomerang", "differential_linear", "integral",
+        "impossible", "key_recovery", "key_recovery_stitcher", "mitm_preimage",
+        "conditional_cube", "ao_cico", "zk_algebraic_solver", "quantum",
+    }
+    if "prior_art_gate" in intents:
+        add_step(
+            "自主查资料与立项价值评估（本地 KB + 在线文献 + 活记忆）",
+            "自动对照本地 356 算法/691 核验攻击/1,050 文献，并并发查询 ePrint/OpenAlex/Crossref/arXiv/DBLP 与 GRAVEYARD 死路，研判“有没有人做过、值不值得做”与替代方向。",
+            "assess_research_value",
+            {
+                "goal": prompt,
+                "cipher": ciphers[0] if ciphers else None,
+                "target_rounds": r_hint,
+                "online": True,
+            },
+        )
+    elif ciphers and (set(intents) & _research_attack_intents):
+        add_step(
+            f"立项前快速查重与价值预审（{ciphers[0].upper()}）",
+            "在启动求解前先检索本地核验前沿、同方法空白度与内部历史记忆，明确本次是冲击前沿还是复现基线。",
+            "assess_research_value",
+            {
+                "goal": prompt,
+                "cipher": ciphers[0],
+                "target_rounds": r_hint,
+                "online": False,
+            },
+        )
 
     # 1. Knowledge grounding step (hybrid semantic + cipher profile when ciphers mentioned)
     if intents or ciphers:
@@ -1123,6 +1170,19 @@ def _summarize_step_result(tool: str, ok: bool, res: Any) -> str:
             f"DAG({res.get('summary', {}).get('name')})：差分 `2^{d.get('probability_log2')}`、"
             f"精确线性相关 `2^{l.get('correlation_log2')}`、雪崩均值 `{st.get('avalanche_mean')}`、SAC 最大偏差 `{st.get('sac_max_deviation')}`"
         )
+    if tool == "assess_research_value" and isinstance(res, dict):
+        onl = res.get("online_literature") or {}
+        loc = res.get("local_kb") or {}
+        return (
+            f"立项结论 **`{res.get('verdict')}`**（{res.get('verdict_label_zh')}，综合评分 **{res.get('overall_score')}/100**）；"
+            f"本地前沿 `{loc.get('overall_best_rounds') or '-'}` 轮（安全边际 `{loc.get('security_margin_pct') if loc.get('security_margin_pct') is not None else '-'}%`），"
+            f"在线查重 `{onl.get('online_status')}`（命中 `{onl.get('hit_count', 0)}` 篇，其中 `{onl.get('new_not_in_kb_count', 0)}` 篇为 KB 未收录新文献）"
+        )
+    if tool == "search_online_literature" and isinstance(res, dict):
+        return (
+            f"在线 5 源检索状态=`{res.get('online_status')}`（{res.get('sources_ok')}/{res.get('sources_total')} 源响应），"
+            f"命中 **{res.get('hit_count', 0)}** 篇密码论文（KB 未收录新文献 `{res.get('new_not_in_kb_count', 0)}` 篇）"
+        )
     if tool == "reproduce_paper":
         return f"论文 `{res.get('paper_slug')}` 复现通过（耗时 {res.get('elapsed_seconds')}s），边界：{res.get('scope_boundary')}"
     # Advanced primitives & other tools
@@ -1473,6 +1533,13 @@ def _render_report_md(
         badge = "✅" if s.get("ok") else "⚠️"
         lines.append(f"{s['step']}. {badge} **{s['title']}**（`{s['tool']}`, `{s['elapsed_seconds']}s`）")
         lines.append(f"   - {s['highlight']}")
+    # Surface full Prior-Art & Feasibility Gate detail if executed
+    for s in executed_steps:
+        if s.get("tool") == "assess_research_value" and isinstance(s.get("result"), dict):
+            from . import prior_art as _pa
+
+            lines.extend(["", _pa.render_markdown(s["result"])])
+            break
     kb_hits = info.get("top_kb_hits") or []
     if kb_hits:
         lines.extend(["", "## 📚 关联知识库参考（语义匹配）"])

@@ -19,7 +19,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-from . import living_memory, roles
+from . import living_memory, prior_art, roles
 from .agent import loop as loop_lib
 from .agent import sessions as sessions_lib
 from .config import DATA_DIR, load_config
@@ -173,6 +173,10 @@ def _write_blackboard(run: Dict[str, Any]) -> Path:
         lines.append("")
         lines.append(str(step.get("summary") or step.get("error") or "（无交接摘要）"))
         lines.append("")
+    gate = state.get("prior_art_gate")
+    if isinstance(gate, dict) and gate.get("verdict"):
+        lines.insert(5, "")
+        lines.insert(5, prior_art.render_markdown(gate))
     path = _blackboard_path(run)
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
@@ -195,13 +199,24 @@ def _handoff_prompt(run: Dict[str, Any], role: str, step_index: int) -> str:
             "为防止自我确认偏差，系统已故意隐藏前序角色的实验结论与数值摘要。"
             "请仅依据研究目标、目标算法/方法、纯原语（PRIMITIVES）与你的独立复算/探针得出结论。"
         )
-    elif prev:
-        lines.append("\n## 前序角色交接摘要（只读参考，仍须自行验证）")
-        for item in prev[-4:]:
-            text = str(item.get("summary") or "")
-            if len(text) > 1800:
-                text = text[:1800].rstrip() + "…"
-            lines.append(f"### {item.get('role')}（session #{item.get('session_id')}）\n{text or '（空）'}")
+    else:
+        gate = state.get("prior_art_gate")
+        if isinstance(gate, dict) and gate.get("verdict"):
+            lines.append("\n## 立项前自主查重与科研价值预审（系统自动检索）")
+            lines.append(
+                f"- 研判结论：`{gate.get('verdict')}`（{gate.get('verdict_label_zh')}，综合评分 **{gate.get('overall_score')}/100**，在线状态=`{(gate.get('online_literature') or {}).get('online_status')}`）"
+            )
+            for reason in (gate.get("summary_reasons") or [])[:3]:
+                lines.append(f"- 依据：{reason}")
+            for piv in (gate.get("pivot_suggestions") or [])[:2]:
+                lines.append(f"- 替代方向参考：{piv.get('title')}")
+        if prev:
+            lines.append("\n## 前序角色交接摘要（只读参考，仍须自行验证）")
+            for item in prev[-4:]:
+                text = str(item.get("summary") or "")
+                if len(text) > 1800:
+                    text = text[:1800].rstrip() + "…"
+                lines.append(f"### {item.get('role')}（session #{item.get('session_id')}）\n{text or '（空）'}")
     lines.append(
         "\n## 本步要求\n"
         "1. 根据角色职责与已加载技能，调用允许的工具完成本步（不超过 max_tool_rounds 次工具轮）。\n"
@@ -255,6 +270,27 @@ def run_existing(conn: sqlite3.Connection, ident: Any, *, resume: bool = False,
         living_memory.sync_from_db(conn)
     except Exception:
         pass
+    if not state.get("prior_art_gate"):
+        try:
+            gate_res = prior_art.assess_research_value(
+                conn,
+                run["goal"],
+                cipher=state.get("cipher"),
+                method=state.get("method"),
+                online=bool(options.get("online_prior_art", True)),
+                timeout_seconds=6.0,
+            )
+            state["prior_art_gate"] = gate_res
+            _emit({
+                "type": "prior_art_checked",
+                "run_id": run["id"],
+                "verdict": gate_res.get("verdict"),
+                "verdict_label_zh": gate_res.get("verdict_label_zh"),
+                "overall_score": gate_res.get("overall_score"),
+                "online_status": (gate_res.get("online_literature") or {}).get("online_status"),
+            })
+        except Exception:
+            pass
     total_budget = float(options.get("total_seconds") or 0)
     global_deadline = (dt.datetime.now().timestamp() + total_budget) if total_budget > 0 else None
     per_role_seconds = float(options.get("max_seconds_per_role") or 240.0)

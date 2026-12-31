@@ -210,6 +210,41 @@ def create_mission(
         raise ValueError(f"unknown cipher: {cipher_slug}")
     now = utcnow()
     m_title = (title or f"{slug.upper()} 长程自主探索（{direction}）").strip()
+    cfg_dict = dict(config or {})
+    # Pre-flight Iteration-0 Autonomous Prior-Art & Feasibility Gate (does not consume probe iterations)
+    prior_gate: Optional[Dict[str, Any]] = None
+    if cfg_dict.get("run_prior_art_gate", True):
+        try:
+            from . import prior_art as _pa
+
+            meth_hint = None if (direction or "auto").strip().lower() in ("auto", "", "all") else direction
+            rep = _pa.assess_research_value(
+                conn,
+                goal.strip(),
+                cipher=slug,
+                method=meth_hint,
+                online=bool(cfg_dict.get("online_prior_art", False)),
+                timeout_seconds=4.0,
+                record=True,
+            )
+            prior_gate = {
+                "check_id": rep.get("check_id"),
+                "verdict": rep.get("verdict"),
+                "verdict_label_zh": rep.get("verdict_label_zh"),
+                "overall_score": rep.get("overall_score"),
+                "scores": rep.get("scores"),
+                "online_status": (rep.get("online_literature") or {}).get("online_status"),
+                "online_hit_count": (rep.get("online_literature") or {}).get("hit_count", 0),
+                "new_papers_count": (rep.get("online_literature") or {}).get("new_not_in_kb_count", 0),
+                "local_best_rounds": (rep.get("local_kb") or {}).get("overall_best_rounds"),
+                "security_margin_pct": (rep.get("local_kb") or {}).get("security_margin_pct"),
+                "pivot_suggestions": (rep.get("pivot_suggestions") or [])[:3],
+                "warnings": (rep.get("warnings") or [])[:3],
+            }
+            cfg_dict["prior_art_gate"] = prior_gate
+        except Exception:
+            prior_gate = None
+
     cur = conn.execute(
         "INSERT INTO long_horizon_missions "
         "(title, goal, cipher_slug, direction, status, max_iterations, stop_on_discovery, config_json, created_at, updated_at) "
@@ -221,13 +256,34 @@ def create_mission(
             (direction or "auto").strip().lower(),
             max(1, min(500, int(max_iterations))),
             1 if stop_on_discovery else 0,
-            jdump(config or {}),
+            jdump(cfg_dict),
             now,
             now,
         ),
     )
+    mid = int(cur.lastrowid)
+    if prior_gate is not None:
+        gate_summary = (
+            f"立项前自主查重与价值预审 [{prior_gate['verdict']} · {prior_gate['overall_score']}/100]："
+            f"{prior_gate['verdict_label_zh']}（安全边际 {prior_gate['security_margin_pct'] if prior_gate['security_margin_pct'] is not None else '-'}%，"
+            f"在线状态={prior_gate['online_status']}）"
+        )
+        conn.execute(
+            "INSERT INTO long_horizon_attempts "
+            "(mission_id, iteration, strategy, params_json, signature, status, score, is_discovery, summary, metrics_json, elapsed_seconds, created_at) "
+            "VALUES (?, 0, 'prior_art_gate', ?, ?, 'passed', ?, 0, ?, ?, 0.0, ?)",
+            (
+                mid,
+                jdump({"cipher": slug, "direction": direction, "goal": goal.strip()}),
+                _sig("prior_art_gate", {"cipher": slug, "direction": direction}),
+                round(max(0.5, min(3.5, float(prior_gate["overall_score"]) / 30.0)), 2),
+                gate_summary,
+                jdump(prior_gate),
+                now,
+            ),
+        )
     conn.commit()
-    return get_mission(conn, int(cur.lastrowid))
+    return get_mission(conn, mid)
 
 
 def get_mission(conn: sqlite3.Connection, mission_id: int) -> Dict[str, Any]:
@@ -238,6 +294,7 @@ def get_mission(conn: sqlite3.Connection, mission_id: int) -> Dict[str, Any]:
     m = dict(row)
     m["stop_on_discovery"] = bool(m.get("stop_on_discovery"))
     m["config"] = jload(m.get("config_json")) or {}
+    m["prior_art_gate"] = m["config"].get("prior_art_gate")
     attempts = [
         dict(r)
         for r in query(
@@ -280,7 +337,7 @@ def _candidate_probe_ladder(
     from .analysis import paper_repro_suite
 
     probes: List[Tuple[str, Dict[str, Any]]] = []
-    # 1. Always start with KAT baseline verification
+    # 1. Always start with KAT baseline verification (Iteration 0 already ran prior_art_gate)
     probes.append(("kat_baseline", {"cipher": cipher_slug}))
 
     # 2. Frontier cipher dedicated analyzer (if present)
@@ -336,6 +393,47 @@ def _execute_probe(
     params: Dict[str, Any],
 ) -> Tuple[str, float, bool, str, Dict[str, Any]]:
     """Run one concrete cryptanalytic probe and return (status, score, is_discovery, summary, metrics)."""
+    if strategy == "prior_art_gate":
+        from . import prior_art
+
+        slug = str(params["cipher"])
+        direction = str(params.get("direction") or "auto")
+        meth = None if direction in ("auto", "", "all") else direction
+        rep = prior_art.assess_research_value(
+            conn,
+            str(params.get("goal") or f"{slug} {direction}"),
+            cipher=slug,
+            method=meth,
+            online=bool(params.get("online", True)),
+            timeout_seconds=4.0,
+            record=True,
+        )
+        verdict = str(rep.get("verdict") or "GO_INCREMENTAL")
+        ov = float(rep.get("overall_score") or 50.0)
+        onl = rep.get("online_literature") or {}
+        loc = rep.get("local_kb") or {}
+        summary = (
+            f"立项前自主查重与价值预审 [{verdict} · {ov}/100]：{rep.get('verdict_label_zh')}；"
+            f"本地前沿 {loc.get('overall_best_rounds') or '-'} 轮（边际 {loc.get('security_margin_pct') if loc.get('security_margin_pct') is not None else '-'}%），"
+            f"在线状态={onl.get('online_status')}（命中 {onl.get('hit_count', 0)} 篇 / 新文献 {onl.get('new_not_in_kb_count', 0)} 篇）"
+        )
+        metrics = {
+            "check_id": rep.get("check_id"),
+            "verdict": verdict,
+            "verdict_label_zh": rep.get("verdict_label_zh"),
+            "overall_score": ov,
+            "scores": rep.get("scores"),
+            "online_status": onl.get("online_status"),
+            "online_hit_count": onl.get("hit_count", 0),
+            "new_papers_count": onl.get("new_not_in_kb_count", 0),
+            "local_best_rounds": loc.get("overall_best_rounds"),
+            "security_margin_pct": loc.get("security_margin_pct"),
+            "pivot_suggestions": rep.get("pivot_suggestions", [])[:3],
+            "warnings": rep.get("warnings", [])[:3],
+        }
+        scaled_score = round(max(0.5, min(3.5, ov / 30.0)), 2)
+        return ("passed", scaled_score, False, summary, metrics)
+
     if strategy == "kat_baseline":
         from . import health
 

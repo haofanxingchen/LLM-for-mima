@@ -627,6 +627,40 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "required": ["paper_id"],
         },
     },
+    {
+        "name": "symagent_assess_research_value",
+        "description": "Autonomous Research Prior-Art & Feasibility Gate: check whether a proposed cryptanalysis direction/attack has already been done (local 356-cipher/691-attack/1,050-paper KB + live online IACR ePrint/OpenAlex/Crossref/arXiv/DBLP + internal experiments/GRAVEYARD) and whether it is meaningful to pursue (5-axis 0-100 score, GO/PIVOT/BASELINE_ONLY/STOP verdict, and concrete pivot suggestions).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "goal": {"type": "string", "description": "Research goal/idea in Chinese or English"},
+                "cipher": {"type": "string", "description": "Optional cipher slug"},
+                "method": {"type": "string", "description": "Optional attack method"},
+                "target_rounds": {"type": "integer", "description": "Optional target round count"},
+                "attack_model": {"type": "string", "description": "Optional attack model"},
+                "online": {"type": "boolean", "default": True},
+                "since": {"type": "string", "default": "2018-01-01"},
+                "auto_ingest_drafts": {"type": "boolean", "default": False},
+            },
+            "required": ["goal"],
+        },
+    },
+    {
+        "name": "symagent_search_online_literature",
+        "description": "Live multi-source academic literature search across IACR ePrint, OpenAlex, Crossref, arXiv, and DBLP with automatic round extraction, local 1,050-paper KB deduplication, and optional draft capture to kb/literature/inbox.yaml.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "cipher": {"type": "string"},
+                "method": {"type": "string"},
+                "since": {"type": "string", "default": "2020-01-01"},
+                "limit_per_source": {"type": "integer", "default": 5},
+                "auto_ingest_drafts": {"type": "boolean", "default": False},
+            },
+            "required": ["query"],
+        },
+    },
 ]
 
 
@@ -1100,6 +1134,42 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 str(args["paper_id"]),
                 mode=str(args.get("mode") or "auto"),
                 apply=bool(args.get("apply", False)),
+            )
+
+        if name == "symagent_assess_research_value":
+            from . import prior_art
+
+            tr = args.get("target_rounds")
+            return prior_art.assess_research_value(
+                conn,
+                str(args["goal"]),
+                cipher=args.get("cipher") or None,
+                method=args.get("method") or None,
+                target_rounds=int(tr) if tr is not None else None,
+                attack_model=args.get("attack_model") or None,
+                online=bool(args.get("online", True)),
+                since=str(args.get("since") or "2018-01-01"),
+                auto_ingest_drafts=bool(args.get("auto_ingest_drafts", False)),
+            )
+
+        if name == "symagent_search_online_literature":
+            from . import prior_art
+
+            cslug = str(args.get("cipher") or "").strip().lower() or None
+            cname = None
+            if cslug:
+                crow = kb.get_cipher(conn, cslug)
+                if crow:
+                    cname = str(crow.get("name") or "")
+            return prior_art.search_online_literature(
+                conn,
+                str(args["query"]),
+                cipher_name=cname,
+                cipher_slug=cslug,
+                method=args.get("method") or None,
+                since=str(args.get("since") or "2020-01-01"),
+                limit_per_source=int(args.get("limit_per_source") or 5),
+                auto_ingest_drafts=bool(args.get("auto_ingest_drafts", False)),
             )
 
         raise KeyError(f"unknown MCP tool: {name}")

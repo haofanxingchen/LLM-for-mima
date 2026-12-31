@@ -4526,6 +4526,28 @@ def build_parser() -> argparse.ArgumentParser:
     le_p.add_argument("--json", action="store_true")
     le_p.set_defaults(func=cmd_library_extract_attacks)
 
+    ar_p = sub.add_parser("assess-research", help="🧭 立项前自主查资料/查重与科研价值评估（本地 KB + 在线 5 源文献 + GRAVEYARD 死路）")
+    ar_p.add_argument("goal", nargs="+", help="研究目标或问题，如：'对 Ascon-AEAD128 做 6 轮差分-线性分析，看看有没有人做过、值不值得做'")
+    ar_p.add_argument("--cipher", default=None, help="可选：显式指定算法 slug")
+    ar_p.add_argument("--method", default=None, help="可选：显式指定方法（differential/linear/boomerang/integral/...）")
+    ar_p.add_argument("--rounds", type=int, default=None, help="可选：显式指定目标轮数")
+    ar_p.add_argument("--model", default=None, help="可选：攻击模型（single-key/related-key/weak-key/nonce-misuse/committing/quantum）")
+    ar_p.add_argument("--offline", action="store_true", help="仅查本地 KB 与活记忆，不联网查外部文献")
+    ar_p.add_argument("--since", default="2018-01-01", help="在线检索起始日期（默认 2018-01-01）")
+    ar_p.add_argument("--auto-ingest-drafts", action="store_true", help="将本地 KB 尚未收录的在线新文献自动暂存至 kb/literature/inbox.yaml")
+    ar_p.add_argument("--json", action="store_true")
+    ar_p.set_defaults(func=cmd_assess_research)
+
+    so_p = sub.add_parser("search-online", help="🌐 并发检索 IACR ePrint / OpenAlex / Crossref / arXiv / DBLP 在线密码文献并与本地 KB 去重")
+    so_p.add_argument("query", nargs="+", help="检索关键词，如：'Ascon differential-linear cryptanalysis'")
+    so_p.add_argument("--cipher", default=None, help="可选：目标算法 slug（严格相关过滤）")
+    so_p.add_argument("--method", default=None, help="可选：攻击方法")
+    so_p.add_argument("--since", default="2020-01-01")
+    so_p.add_argument("--limit", type=int, default=5, help="每个数据源最多返回条数")
+    so_p.add_argument("--auto-ingest-drafts", action="store_true", help="将未收录新文献自动写入 kb/literature/inbox.yaml 草稿")
+    so_p.add_argument("--json", action="store_true")
+    so_p.set_defaults(func=cmd_search_online)
+
     return p
 
 
@@ -5361,6 +5383,64 @@ def cmd_library_extract_attacks(args: argparse.Namespace) -> int:
             d = r.get("kb_diff") or {}
             print(f"  - {r['cipher_slug']} {r['attack_type']} {r.get('rounds_broken') or r.get('distinguisher_rounds')}r (p.{r.get('source_page')}) -> {d.get('summary')}")
     return 0 if res.get("ok") else 1
+
+
+def cmd_assess_research(args: argparse.Namespace) -> int:
+    from . import prior_art
+
+    goal = " ".join(args.goal).strip()
+    res = prior_art.assess_research_value(
+        _conn(),
+        goal,
+        cipher=args.cipher,
+        method=args.method,
+        target_rounds=args.rounds,
+        attack_model=args.model,
+        online=not bool(args.offline),
+        since=str(args.since),
+        auto_ingest_drafts=bool(args.auto_ingest_drafts),
+        record=True,
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(prior_art.render_markdown(res))
+    return 0
+
+
+def cmd_search_online(args: argparse.Namespace) -> int:
+    from . import prior_art
+
+    conn = _conn()
+    q = " ".join(args.query).strip()
+    cslug = str(args.cipher or "").strip().lower() or None
+    cname = None
+    if cslug:
+        crow = kb.get_cipher(conn, cslug)
+        if crow:
+            cname = str(crow.get("name") or "")
+    res = prior_art.search_online_literature(
+        conn,
+        q,
+        cipher_name=cname,
+        cipher_slug=cslug,
+        method=args.method,
+        since=str(args.since),
+        limit_per_source=int(args.limit),
+        auto_ingest_drafts=bool(args.auto_ingest_drafts),
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(
+            f"=== 在线 5 源文献检索 ({res['online_status']} · {res['sources_ok']}/{res['sources_total']} 源) | "
+            f"命中 {res['hit_count']} 篇（KB 未收录 {res['new_not_in_kb_count']} 篇） ==="
+        )
+        for h in res["hits"]:
+            tag = "NEW" if not h.get("in_local_kb") else "KB "
+            rtxt = f" rounds={h['claimed_rounds']}" if h.get("claimed_rounds") else ""
+            print(f"  [{tag}] ({h.get('year') or '-'} · {h.get('source')}) {h.get('title')}{rtxt}\n        {h.get('url') or ''}")
+    return 0
 
 
 def main(argv: Optional[list[str]] = None) -> int:

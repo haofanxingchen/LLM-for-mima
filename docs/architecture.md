@@ -1,9 +1,10 @@
 # 平台架构设计
 
-> **2026-12-30 最新同步（Wave-19）**：平台已从早期原型演进为全栈对称密码分析与设计自主科研平台：
+> **2026-12-31 最新同步（Wave-20）**：平台已从早期原型演进为全栈对称密码分析与设计自主科研平台：
 > - **数据与知识层**：**356/356 算法（774/774 官方 KAT 全过）**、**1,050 篇唯一结构化文献与 1,050 篇 3 级深度可运行复现（Tier-1+2 深度占比 83.3%）**、**245 项标准**、**691 条 100% 已核验带出处攻击基准**、**56/56 全部已实现方法卡**、**175 模板**、**1,116 `SKILL.md`**、**15 份全文 PDF/30 张核准卡**（支持 PDF 全文攻击抽取与 KB 最优轮数 Diff）、**17 维 `kb-audit`（已入 CI）** 与 **0 孤立知识图谱**；
+> - **自主查资料与立项评估层（`prior_art.py` · `/research-gate`）**：研究前/研究中自动联动本地 KB + 在线 5 源（IACR ePrint / OpenAlex / Crossref / arXiv / DBLP，离线自动平滑降级）+ 历史实验与 GRAVEYARD 死路，输出 5 维透明评分（原创空间/科研意义/方法空白/可执行性/防重复）、`GO/PIVOT/BASELINE_ONLY/STOP` 研判与具体 Pivot 方向，深度嵌入 Agent、Copilot、多角色团队黑板、Campaign 研究主任与长程探索第 0 轮预审；
 > - **求解与分析层**：**20 SPN / 40 `CipherDAG` 统一 IR**、**4 格式导出（CNF/SMT2/LP/MZN）**、**24 算法跨家族自动化密钥恢复缝合 + ToSC 级差分/线性 Joint CP-SAT + SVG/LaTeX TikZ 传播图**、**自定义新密码 4 架构零代码安全体检（`/designer`：4-bit SPN / ARX / Feistel / 8-bit S-box）**、**ZK 素域 Gröbner/CICO**、**51 高级分析引擎**、**九大实时攻防实验室**与 **21 大科学基准评测**；
-> - **智能体与交互层**：**DeepSeek V3/R1 双模型路由 + `hybrid-deepseek` 混合编排 + 多供应商 Failover 容灾链 + 保 KV 缓存上下文压缩 + 统一 `chat_json()`**、**83 Agent 工具（动态意图路由）**、**47 原生 MCP 2.5 工具**、**`/copilot` 多轮续聊 + 内联 SVG/LaTeX TikZ 卡片 + SSE 模型切换/压缩事件**、**`/team` SSE 实时流 + 单步重试**、**`/settings` 脱敏配置中心**、**可选 `SYMAGENT_WEB_TOKEN` 鉴权 + 全局 `Ctrl+K` 速跳**、**一键论文附录包 `.zip`（`export-thesis-pack`）** 与 **Docker 一键部署**。
+> - **智能体与交互层**：**DeepSeek V3/R1 双模型路由 + `hybrid-deepseek` 混合编排 + 多供应商 Failover 容灾链 + 保 KV 缓存上下文压缩 + 统一 `chat_json()`**、**85 Agent 工具（动态意图路由）**、**49 原生 MCP 2.6 工具**、**`/copilot` 多轮续聊 + 内联 SVG/LaTeX TikZ 卡片 + SSE 模型切换/压缩事件**、**`/team` SSE 实时流 + 单步重试**、**`/settings` 脱敏配置中心**、**可选 `SYMAGENT_WEB_TOKEN` 鉴权 + 全局 `Ctrl+K` 速跳**、**一键论文附录包 `.zip`（`export-thesis-pack`）** 与 **Docker 一键部署**。
 
 ## 1. 设计目标
 

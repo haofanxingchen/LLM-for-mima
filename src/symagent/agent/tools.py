@@ -1360,10 +1360,51 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "assess_research_value",
+            "description": "Autonomous Prior-Art & Feasibility Gate: BEFORE starting any new cryptanalysis direction or experiment, check whether others have already done it (local 356-cipher/691-attack/1,050-paper KB + live online IACR ePrint/OpenAlex/Crossref/arXiv/DBLP + internal experiments/GRAVEYARD memory) and evaluate whether it is worthwhile (5-axis 0-100 score, GO/PIVOT/BASELINE_ONLY/STOP verdict, and concrete pivot suggestions). Gracefully falls back to offline KB if network is unavailable.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "goal": {"type": "string", "description": "Research topic or question in Chinese or English, e.g. '对 Ascon-AEAD128 做 6 轮差分-线性分析，看看有没有人做过、值不值得做'"},
+                    "cipher": {"type": "string", "description": "Optional explicit cipher slug (auto-detected from goal if omitted)"},
+                    "method": {"type": "string", "description": "Optional explicit attack method (differential, linear, boomerang, impossible-differential, differential-linear, integral, cube, algebraic, committing, quantum, ...)"},
+                    "target_rounds": {"type": "integer", "description": "Optional target round count (auto-extracted from goal if omitted)"},
+                    "attack_model": {"type": "string", "description": "Optional attack model (single-key, related-key, weak-key, nonce-misuse, committing, quantum)"},
+                    "online": {"type": "boolean", "default": True, "description": "Whether to query live online academic databases (ePrint/OpenAlex/Crossref/arXiv/DBLP)"},
+                    "since": {"type": "string", "default": "2018-01-01"},
+                    "auto_ingest_drafts": {"type": "boolean", "default": False, "description": "Append newly discovered online papers not yet in KB to kb/literature/inbox.yaml as drafts"},
+                },
+                "required": ["goal"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_online_literature",
+            "description": "Live multi-source academic literature lookup across IACR ePrint, OpenAlex, Crossref, arXiv, and DBLP with automatic round-number extraction, local 1,050-paper KB deduplication, and optional draft capture to kb/literature/inbox.yaml.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Search query (cipher + attack method or cryptanalysis topic)"},
+                    "cipher": {"type": "string", "description": "Optional cipher slug for strict relevance filtering"},
+                    "method": {"type": "string", "description": "Optional attack method"},
+                    "since": {"type": "string", "default": "2020-01-01"},
+                    "limit_per_source": {"type": "integer", "default": 5},
+                    "auto_ingest_drafts": {"type": "boolean", "default": False},
+                },
+                "required": ["query"],
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
 CORE_TOOL_NAMES: tuple[str, ...] = (
+    "assess_research_value",
     "semantic_kb_search",
     "search_kb",
     "get_cipher",
@@ -1413,6 +1454,8 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "render_attack_diagram",
     ),
     "research_planning": (
+        "assess_research_value",
+        "search_online_literature",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -1435,6 +1478,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "extract_kb_record",
     ),
     "library_memory": (
+        "search_online_literature",
         "library_search",
         "library_read",
         "library_cards",
@@ -1487,6 +1531,8 @@ _GROUP_TRIGGER_KEYWORDS: Dict[str, tuple[str, ...]] = {
     "research_planning": (
         "计划", "规划", "实验", "假设", "前沿", "推进", "战役", "证据", "抽取", "候选",
         "plan", "campaign", "hypothesis", "frontier", "experiment", "evidence", "extract",
+        "有没有人做过", "有人做过", "值不值得", "有没有意义", "选题", "立项", "查重", "前人",
+        "prior art", "worth doing", "feasibility", "novelty", "在线文献", "eprint", "arxiv",
     ),
     "library_memory": (
         "pdf", "全文", "文献库", "知识卡", "活记忆", "library", "card", "memory", "摘录", "页码",
@@ -3161,6 +3207,48 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 apply=bool(arguments.get("apply", False)),
             )
             return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "assess_research_value":
+        from .. import prior_art
+
+        try:
+            tr = arguments.get("target_rounds")
+            res = prior_art.assess_research_value(
+                ctx.conn,
+                str(arguments.get("goal") or ""),
+                cipher=arguments.get("cipher") or None,
+                method=arguments.get("method") or None,
+                target_rounds=int(tr) if tr is not None else None,
+                attack_model=arguments.get("attack_model") or None,
+                online=bool(arguments.get("online", True)),
+                since=str(arguments.get("since") or "2018-01-01"),
+                auto_ingest_drafts=bool(arguments.get("auto_ingest_drafts", False)),
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "search_online_literature":
+        from .. import prior_art
+
+        try:
+            cslug = str(arguments.get("cipher") or "").strip().lower() or None
+            cname = None
+            if cslug:
+                crow = kb.get_cipher(ctx.conn, cslug)
+                if crow:
+                    cname = str(crow.get("name") or "")
+            res = prior_art.search_online_literature(
+                ctx.conn,
+                str(arguments.get("query") or ""),
+                cipher_name=cname,
+                cipher_slug=cslug,
+                method=arguments.get("method") or None,
+                since=str(arguments.get("since") or "2020-01-01"),
+                limit_per_source=int(arguments.get("limit_per_source") or 5),
+                auto_ingest_drafts=bool(arguments.get("auto_ingest_drafts", False)),
+            )
+            return {"ok": True, "result": res}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":

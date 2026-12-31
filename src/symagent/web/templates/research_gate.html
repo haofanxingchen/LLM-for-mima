@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}研究查重与价值雷达 — {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="card" style="border-left:4px solid var(--accent,#38bdf8)">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+    <div>
+      <h1 style="margin:0 0 6px 0">🧭 研究立项自主查重与科研价值雷达（Prior-Art &amp; Feasibility Gate）</h1>
+      <p class="muted" style="margin:0">
+        在投入昂贵求解算力前，自动联动 <strong>本地 356 算法 / 691 核验攻击 / 1,050 文献 / 15 份全文 PDF</strong>、
+        <strong>在线 5 大公开学术库（IACR ePrint · OpenAlex · Crossref · arXiv · DBLP）</strong> 与
+        <strong>平台历史实验 / GRAVEYARD 死路记忆</strong>，回答两个核心问题：
+        <strong>① 当前内容有没有别人做过？② 值不值得继续做？</strong>
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary small" href="{{ url_for('copilot_page') }}">✨ 智能副驾</a>
+      <a class="btn-secondary small" href="{{ url_for('missions_page') }}">🔭 长程探索</a>
+      <a class="btn-secondary small" href="{{ url_for('team_page') }}">👥 多角色团队</a>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">1. 输入研究想法 / 选题目标</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    {% for ex in presets %}
+      <button type="button" class="btn-secondary small preset-btn"
+              data-goal="{{ ex.goal }}"
+              data-cipher="{{ ex.cipher or '' }}"
+              data-method="{{ ex.method or '' }}"
+              data-rounds="{{ ex.rounds or '' }}">{{ ex.label }}</button>
+    {% endfor %}
+  </div>
+  <form id="rg-form">
+    <div style="margin-bottom:10px">
+      <label class="small muted" for="rg-goal">自然语言研究目标（中英文均可，自动识别算法、方法、轮数与攻击模型）</label>
+      <textarea id="rg-goal" rows="3" style="width:100%;margin-top:4px;font-size:0.96rem" placeholder="例如：我想对 Ascon-AEAD128 做 6 轮差分-线性分析，看看有没有人做过、值不值得做？">{{ default_goal }}</textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px">
+      <div>
+        <label class="small muted" for="rg-cipher">算法 slug（可选，留空自动解析）</label>
+        <input id="rg-cipher" type="text" placeholder="如 ascon / hctr2 / present">
+      </div>
+      <div>
+        <label class="small muted" for="rg-method">攻击方法（可选）</label>
+        <select id="rg-method">
+          <option value="">自动识别</option>
+          <option value="differential">differential（差分）</option>
+          <option value="linear">linear（线性/线性壳）</option>
+          <option value="differential-linear">differential-linear（差分-线性）</option>
+          <option value="boomerang">boomerang（回旋镖/矩形）</option>
+          <option value="impossible-differential">impossible-differential（不可能差分）</option>
+          <option value="zero-correlation">zero-correlation（零相关）</option>
+          <option value="integral">integral（积分/可分性）</option>
+          <option value="cube">cube（立方/条件立方）</option>
+          <option value="algebraic">algebraic（代数/CICO/Gröbner）</option>
+          <option value="mitm">mitm（中间相遇）</option>
+          <option value="rebound">rebound（回弹）</option>
+          <option value="committing">committing（密钥承诺）</option>
+          <option value="forgery">forgery（伪造/Nonce 误用）</option>
+          <option value="quantum">quantum（量子 Grover/Simon）</option>
+          <option value="key-recovery">key-recovery（密钥恢复）</option>
+        </select>
+      </div>
+      <div>
+        <label class="small muted" for="rg-rounds">目标轮数（可选）</label>
+        <input id="rg-rounds" type="number" min="1" max="512" placeholder="自动提取">
+      </div>
+      <div>
+        <label class="small muted" for="rg-model">攻击模型</label>
+        <select id="rg-model">
+          <option value="">自动识别</option>
+          <option value="single-key">single-key（标准单密钥）</option>
+          <option value="related-key">related-key（相关密钥/调柄）</option>
+          <option value="weak-key">weak-key（弱密钥）</option>
+          <option value="nonce-misuse">nonce-misuse（Nonce 误用）</option>
+          <option value="committing">committing（多密钥承诺）</option>
+          <option value="quantum">quantum（量子模型）</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+        <label class="small"><input id="rg-online" type="checkbox" checked> 联网实时查询 ePrint / OpenAlex / Crossref / arXiv / DBLP（离线自动平滑降级）</label>
+        <label class="small"><input id="rg-drafts" type="checkbox"> 自动将 KB 未收录在线新文献暂存至 <code>kb/literature/inbox.yaml</code> 草稿</label>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="rg-submit" type="submit">🧭 立即自主查重与价值评估</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<div id="rg-loading" class="card" style="display:none">
+  <strong>⏳ 正在并行检索本地知识库、活记忆 GRAVEYARD 与 5 大在线学术数据库…</strong>
+  <p class="small muted" style="margin:6px 0 0 0">单源超时硬边界 10s，离线环境下自动平滑降级至本地 1,050 篇核验文献与 691 条攻击前沿。</p>
+</div>
+
+<section id="rg-result" style="display:none">
+  <div id="rg-verdict-banner" class="card"></div>
+
+  <div class="card">
+    <h2 style="margin-top:0">2. 五维透明评分（0–100）</h2>
+    <div id="rg-scores-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px"></div>
+    <div id="rg-reasons" style="margin-top:14px"></div>
+    <div id="rg-warnings" style="margin-top:10px"></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+    <div class="card" id="rg-local-card"></div>
+    <div class="card" id="rg-online-card"></div>
+  </div>
+
+  <div class="card" id="rg-memory-tooling-card"></div>
+  <div class="card" id="rg-pivots-card"></div>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">3. 历史自主查重与价值评估记录</h2>
+  {% if history %}
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>时间</th>
+            <th>研究目标</th>
+            <th>算法 / 方法 / 轮数</th>
+            <th>研判结论</th>
+            <th>总分</th>
+            <th>在线状态 / 命中</th>
+          </tr>
+        </thead>
+        <tbody id="rg-history-body">
+          {% for h in history %}
+            <tr>
+              <td><button type="button" class="btn-secondary small load-check-btn" data-id="{{ h.id }}">#{{ h.id }}</button></td>
+              <td class="small muted">{{ h.created_at }}</td>
+              <td>{{ h.goal[:68] }}{% if h.goal|length > 68 %}…{% endif %}</td>
+              <td class="small"><code>{{ h.cipher_slug or '-' }}</code> / <code>{{ h.method or '-' }}</code> / {{ h.target_rounds or '-' }}r</td>
+              <td><span class="badge {{ h.verdict_tone }}">{{ h.verdict }}</span></td>
+              <td><strong>{{ h.overall_score }}</strong></td>
+              <td class="small muted">{{ h.online_status }} · {{ h.online_hits_count }} 篇 ({{ h.new_papers_count }} 新)</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="small muted" id="rg-history-empty">尚无历史评估记录；提交上方表单后会自动落库持久化。</p>
+  {% endif %}
+</section>
+
+<script>
+(function() {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const form = document.getElementById('rg-form');
+  const loading = document.getElementById('rg-loading');
+  const resBox = document.getElementById('rg-result');
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('rg-goal').value = btn.dataset.goal || '';
+      document.getElementById('rg-cipher').value = btn.dataset.cipher || '';
+      document.getElementById('rg-method').value = btn.dataset.method || '';
+      document.getElementById('rg-rounds').value = btn.dataset.rounds || '';
+    });
+  });
+
+  function toneColor(tone) {
+    if (tone === 'good') return '#22c55e';
+    if (tone === 'info') return '#38bdf8';
+    if (tone === 'warn') return '#f59e0b';
+    return '#f43f5e';
+  }
+
+  function renderReport(r) {
+    resBox.style.display = 'block';
+    const col = toneColor(r.verdict_tone);
+    const tgt = r.target || {};
+    const onl = r.online_literature || {};
+    const loc = r.local_kb || {};
+    const mem = r.internal_memory || {};
+    const tool = r.platform_tooling || {};
+
+    const vb = document.getElementById('rg-verdict-banner');
+    vb.style.borderLeft = '5px solid ' + col;
+    vb.innerHTML =
+      `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">` +
+      `<div><div class="small muted">自主研判结论 · 耗时 ${esc(r.elapsed_seconds)}s · 在线查重：<code>${esc(onl.online_status)}</code></div>` +
+      `<h2 style="margin:4px 0;color:${col}">${esc(r.verdict)} — ${esc(r.verdict_label_zh)}</h2>` +
+      `<div class="small">算法=<code>${esc(tgt.cipher_slug || '未指定')}</code> · 方法=<code>${esc(tgt.method || '未指定')}</code> · 轮数=<code>${esc(tgt.target_rounds || '未指定')}</code> · 模型=<code>${esc(tgt.attack_model || 'single-key')}</code></div></div>` +
+      `<div style="text-align:right"><div style="font-size:2rem;font-weight:700;color:${col}">${esc(r.overall_score)}<span class="small muted">/100</span></div>` +
+      `<a class="btn-secondary small" href="/copilot?prompt=${encodeURIComponent(tgt.goal || '')}&autorun=1">✨ 携带此目标进入智能副驾</a></div></div>`;
+
+    const axes = [
+      ['原创/未重叠空间 (30%)', (r.scores || {}).originality_headroom],
+      ['科研意义与安全边际 (25%)', (r.scores || {}).scientific_significance],
+      ['方法空白度 (20%)', (r.scores || {}).method_gap],
+      ['平台可执行性 (15%)', (r.scores || {}).platform_feasibility],
+      ['内部防重复健康度 (10%)', (r.scores || {}).memory_dedup_health],
+    ];
+    document.getElementById('rg-scores-grid').innerHTML = axes.map(([lbl, val]) => {
+      const v = Number(val || 0);
+      const bc = v >= 70 ? '#22c55e' : (v >= 48 ? '#38bdf8' : '#f59e0b');
+      return `<div style="padding:10px;border:1px solid var(--border,#334155);border-radius:8px">` +
+        `<div class="small muted">${esc(lbl)}</div>` +
+        `<div style="font-size:1.3rem;font-weight:700;margin:4px 0">${v}</div>` +
+        `<div style="height:6px;background:rgba(148,163,184,0.2);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100, Math.max(0, v))}%;background:${bc}"></div></div></div>`;
+    }).join('');
+
+    document.getElementById('rg-reasons').innerHTML = (r.summary_reasons || []).length
+      ? '<strong>核心研判依据：</strong><ul style="margin:6px 0">' + r.summary_reasons.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
+      : '';
+    document.getElementById('rg-warnings').innerHTML = (r.warnings || []).length
+      ? '<div style="padding:10px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35)"><strong>⚠️ 风险与边界提醒：</strong><ul style="margin:6px 0">' + r.warnings.map(x => `<li>${esc(x)}</li>`).join('') + '</ul></div>'
+      : '';
+
+    const ba = loc.best_attack;
+    const cinfo = loc.cipher_info;
+    document.getElementById('rg-local-card').innerHTML =
+      `<h3 style="margin-top:0">📚 本地核验知识库前沿（356 算法 / 691 攻击 / 1,050 文献）</h3>` +
+      (cinfo
+        ? `<p class="small"><strong>${esc(cinfo.name)}</strong> (<code>${esc(cinfo.slug)}</code> · ${esc(cinfo.family)} · ${esc(cinfo.block_bits || '-')}b / ${esc(cinfo.key_bits || '-')}b / ${esc(cinfo.total_rounds || '-')} 轮) · 安全边际 <strong>${loc.security_margin_pct != null ? esc(loc.security_margin_pct) + '%' : '-'}</strong> · 弃用状态=<code>${esc(loc.is_deprecated)}</code></p>`
+        : `<p class="small muted">未匹配到具体内置算法档案（开放方向检索）。</p>`) +
+      (ba
+        ? `<div class="small" style="padding:8px;border-radius:6px;background:rgba(56,189,248,0.08);margin-bottom:8px"><strong>最高已知攻击</strong>：${esc(ba.rounds_broken || ba.distinguisher_rounds)} 轮（<code>${esc(ba.model)}</code> · <code>${esc(ba.attack_type)}</code> · T=2^${esc(ba.time_log2)} / D=2^${esc(ba.data_log2)}）<br>出处：${ba.source_url ? `<a href="${esc(ba.source_url)}" target="_blank">${esc(ba.source_title || ba.source_slug)}</a>` : esc(ba.source_title || ba.source_slug)} (${esc(ba.year || '-')})</div>`
+        : '') +
+      `<div class="small">同方法记录：<strong>${esc(loc.same_method_count || 0)}</strong> 条（最高 <strong>${esc(loc.same_method_best_rounds || '-')}</strong> 轮）；已覆盖攻击类型：<code>${esc((loc.covered_methods || []).join(', ') || '无')}</code></div>` +
+      ((loc.local_papers || []).length
+        ? '<ul class="small" style="margin:8px 0">' + loc.local_papers.slice(0, 5).map(p => `<li>(${esc(p.year || '-')}) ${p.url ? `<a href="${esc(p.url)}" target="_blank">${esc(p.title)}</a>` : esc(p.title)} <span class="muted">[${esc(p.match_reason)}]</span></li>`).join('') + '</ul>'
+        : '');
+
+    const hits = onl.hits || [];
+    const draftNote = onl.draft_ingest && onl.draft_ingest.added_count > 0
+      ? `<div class="small" style="color:#22c55e;margin-bottom:6px">✅ 已自动暂存 ${esc(onl.draft_ingest.added_count)} 篇新发现文献至 <code>kb/literature/inbox.yaml</code> 草稿箱</div>`
+      : '';
+    document.getElementById('rg-online-card').innerHTML =
+      `<h3 style="margin-top:0">🌐 在线 5 源学术文献实时查重（ePrint / OpenAlex / Crossref / arXiv / DBLP）</h3>` +
+      `<p class="small muted">状态：<code>${esc(onl.online_status)}</code> · 响应源：<strong>${esc(onl.sources_ok)}/${esc(onl.sources_total)}</strong> · 命中 <strong>${esc(onl.hit_count)}</strong> 篇（KB 未收录新文献 <strong>${esc(onl.new_not_in_kb_count)}</strong> 篇） · 最高提及轮数：<strong>${esc(onl.max_claimed_rounds || '-')}</strong></p>` +
+      draftNote +
+      (hits.length
+        ? '<ul class="small" style="margin:8px 0">' + hits.slice(0, 8).map(h => {
+            const tag = h.in_local_kb ? '<span class="badge">已在KB</span>' : '<span class="badge good">🆕 KB未收录</span>';
+            const rbadge = (h.claimed_rounds || []).length ? ` <span class="badge info">提及 ${esc(h.claimed_rounds.join('/'))}r</span>` : '';
+            return `<li style="margin-bottom:6px">${tag}${rbadge} (${esc(h.year || '-')} · <code>${esc(h.source)}</code>) ${h.url ? `<a href="${esc(h.url)}" target="_blank"><strong>${esc(h.title)}</strong></a>` : `<strong>${esc(h.title)}</strong>`}</li>`;
+          }).join('') + '</ul>'
+        : `<p class="small muted">${onl.online_status === 'offline_kb_only' ? '当前为离线或外部网络受限状态，已自动回退至本地 1,050 篇核验文献完成评估。' : '未检索到匹配的高相关外部新论文。'}</p>`);
+
+    document.getElementById('rg-memory-tooling-card').innerHTML =
+      `<h3 style="margin-top:0">🧠 内部历史记忆 / GRAVEYARD 死路 &amp; 平台求解可行性</h3>` +
+      `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px" class="small">` +
+      `<div><strong>历史实验 &amp; 活记忆防重复</strong><ul>` +
+      `<li>同类历史实验：<strong>${esc(mem.past_experiments_count || 0)}</strong> 条</li>` +
+      `<li>研究记忆教训：<strong>${esc(mem.memory_lessons_count || 0)}</strong> 条</li>` +
+      `<li>GRAVEYARD 已证伪死路：<strong>${esc(mem.graveyard_dead_ends_count || 0)}</strong> 条</li></ul>` +
+      ((mem.graveyard_dead_ends || []).length ? `<div style="color:#f43f5e">${mem.graveyard_dead_ends.map(x => `<div>⛔ ${esc(x)}</div>`).join('')}</div>` : '') +
+      `</div>` +
+      `<div><strong>平台工具就绪度：<code>${esc(tool.readiness)}</code></strong><ul>` +
+      `<li>SPN CP-SAT=<code>${esc(tool.supports_spn_cpsat)}</code> · CipherDAG=<code>${esc(tool.supports_cipher_dag)}</code> · 24密码密钥恢复缝合=<code>${esc(tool.supports_key_recovery_stitcher)}</code></li>` +
+      `<li>已实现方法：<code>${esc((tool.implemented_methods || []).join(', ') || '需自定义建模')}</code></li>` +
+      `<li>关联开源求解模板：<strong>${esc(tool.templates_count || 0)}</strong> 个</li></ul></div></div>`;
+
+    const pivots = r.pivot_suggestions || [];
+    document.getElementById('rg-pivots-card').innerHTML =
+      `<h3 style="margin-top:0">🚀 推荐研究方向与调整建议（Pivot Suggestions）</h3>` +
+      (pivots.length
+        ? pivots.map((p, i) =>
+            `<div style="padding:10px;margin-bottom:8px;border:1px solid var(--border,#334155);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">` +
+            `<div><strong>${i + 1}. ${esc(p.title)}</strong><div class="small muted" style="margin-top:4px">${esc(p.rationale)}</div></div>` +
+            `<a class="btn-secondary small" href="/copilot?prompt=${encodeURIComponent(p.suggested_prompt || p.title)}&autorun=1">✨ 用此方向启动副驾</a></div>`
+          ).join('')
+        : '<p class="small muted">当前方向结构清晰，可直接进入实验或立项。</p>') +
+      `<p class="small muted" style="margin-top:10px">${esc(r.claim_boundary)}</p>`;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const goal = document.getElementById('rg-goal').value.trim();
+    if (!goal) return;
+    loading.style.display = 'block';
+    resBox.style.display = 'none';
+    const submitBtn = document.getElementById('rg-submit');
+    submitBtn.disabled = true;
+    try {
+      const roundsRaw = document.getElementById('rg-rounds').value.trim();
+      const payload = {
+        goal,
+        cipher: document.getElementById('rg-cipher').value.trim() || null,
+        method: document.getElementById('rg-method').value || null,
+        target_rounds: roundsRaw ? parseInt(roundsRaw, 10) : null,
+        attack_model: document.getElementById('rg-model').value || null,
+        online: document.getElementById('rg-online').checked,
+        auto_ingest_drafts: document.getElementById('rg-drafts').checked,
+      };
+      const resp = await fetch('/api/research-gate/assess', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok || data.error) throw new Error(data.error || ('HTTP ' + resp.status));
+      renderReport(data);
+    } catch (err) {
+      alert('评估失败：' + (err && err.message ? err.message : err));
+    } finally {
+      loading.style.display = 'none';
+      submitBtn.disabled = false;
+    }
+  });
+
+  document.querySelectorAll('.load-check-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        const resp = await fetch('/api/research-gate/history?id=' + encodeURIComponent(btn.dataset.id));
+        const data = await resp.json();
+        if (data && data.report) renderReport(data.report);
+      } catch (err) {
+        alert('加载历史记录失败：' + err);
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}
