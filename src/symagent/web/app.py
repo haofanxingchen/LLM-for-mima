@@ -329,6 +329,8 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/")
     def index():
+        from .. import prior_art, watchlist as watchlist_lib
+
         conn = get_db()
         stats = kb.stats(conn)
         recent = pipeline.list_experiments(conn, 6)
@@ -350,6 +352,8 @@ def create_app(db_path: Path | None = None) -> Flask:
             repro_total=counts["repro_total"],
             skills_total=counts["skills_total"],
             cards_total=counts["method_cards"],
+            watchlist_count=len(watchlist_lib.list_watches(conn, limit=50)),
+            inbox_count=len(prior_art.list_inbox_drafts(limit=100)),
         )
 
     @app.route("/api/dashboard/analytics")
@@ -513,7 +517,8 @@ def create_app(db_path: Path | None = None) -> Flask:
         conn = get_db()
         rows = kb.list_ciphers(conn)
         frontiers = {f["cipher_slug"]: f for f in long_horizon_lib.list_all_attack_frontiers(conn)}
-        return render_template("ciphers.html", ciphers=rows, frontiers=frontiers)
+        fam_list = sorted({str(r.get("family") or "").strip() for r in rows if r.get("family")})
+        return render_template("ciphers.html", ciphers=rows, frontiers=frontiers, families=fam_list)
 
     @app.route("/ciphers/<slug>")
     def cipher_detail(slug: str):
@@ -557,8 +562,11 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/literature")
     def literature():
+        from .. import prior_art
+
         conn = get_db()
         category = request.args.get("category", "").strip()
+        initial_q = request.args.get("q", "").strip()
         if category:
             papers = query(
                 conn,
@@ -568,7 +576,28 @@ def create_app(db_path: Path | None = None) -> Flask:
         else:
             papers = query(conn, "SELECT * FROM papers ORDER BY category, subcategory, year")
         cats = query(conn, "SELECT DISTINCT category FROM papers WHERE category IS NOT NULL ORDER BY category")
-        return render_template("literature.html", papers=[dict(r) for r in papers], categories=[r["category"] for r in cats], selected=category)
+        repro_slugs = set(paper_repro_suite.REPRODUCTIONS.keys())
+        return render_template(
+            "literature.html",
+            papers=[dict(r) for r in papers],
+            categories=[r["category"] for r in cats],
+            selected=category,
+            initial_q=initial_q,
+            repro_slugs=repro_slugs,
+            inbox_count=len(prior_art.list_inbox_drafts(limit=100)),
+        )
+
+    @app.route("/api/papers/<slug>/bibtex")
+    def api_paper_bibtex(slug: str):
+        from .. import bibtex_export
+
+        conn = get_db()
+        row = query(conn, "SELECT * FROM papers WHERE slug=?", (slug,))
+        if not row:
+            return jsonify({"ok": False, "error": "paper not found"}), 404
+        p = dict(row[0])
+        bib = bibtex_export.format_paper_bibtex(p, reproduced=(slug in paper_repro_suite.REPRODUCTIONS))
+        return Response(bib + "\n", mimetype="application/x-bibtex; charset=utf-8")
 
     @app.route("/skills")
     def skills_page():
@@ -1775,7 +1804,8 @@ def create_app(db_path: Path | None = None) -> Flask:
                                roles=roles_lib.list_roles(),
                                role_tiers=roles_lib.ROLE_MODEL_TIERS,
                                web_jobs=web_jobs_lib.list_jobs(conn, limit=30),
-                               skills=skills_lib.list_skills())
+                               skills=skills_lib.list_skills(),
+                               repro_total=len(paper_repro_suite.list_reproductions()))
 
     @app.route("/api/team/<int:run_id>/retry-step", methods=["POST"])
     def api_team_retry_step(run_id: int):

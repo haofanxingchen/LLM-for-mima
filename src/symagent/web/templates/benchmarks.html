@@ -19,12 +19,14 @@
       <option value="1" {{ 'selected' if selected_verified == '1' else '' }}>已核验</option>
       <option value="0" {{ 'selected' if selected_verified == '0' else '' }}>待核验</option>
     </select>
-    <span class="small muted">共 {{ attacks|length }} 条</span>
+    <input id="bm-filter" type="text" placeholder="即时过滤算法 / 攻击 / 出处 / 年份…" style="min-width:200px">
+    <button type="button" class="btn-secondary small" id="bm-export-csv">⬇ 导出 CSV</button>
+    <span class="small muted" id="bm-count">共 {{ attacks|length }} 条</span>
   </form>
 </div>
 
 <div class="table-wrap">
-  <table>
+  <table id="bm-table" data-sortable>
     <thead>
       <tr><th>算法</th><th>变体</th><th>攻击</th><th>模型</th><th>区分器</th><th>攻破/总轮</th><th>Time</th><th>Data</th><th>Memory</th><th>概率/相关</th><th>出处</th><th>状态</th></tr>
     </thead>
@@ -56,4 +58,26 @@
     </tbody>
   </table>
 </div>
+<script>
+(function () {
+  const inp = document.getElementById('bm-filter');
+  const tbl = document.getElementById('bm-table');
+  const cnt = document.getElementById('bm-count');
+  const rows = Array.from(tbl.querySelectorAll('tbody tr'));
+  if (inp) {
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      let n = 0;
+      rows.forEach(tr => {
+        const ok = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = ok ? '' : 'none';
+        if (ok) n++;
+      });
+      if (cnt) cnt.textContent = `显示 ${n} / ${rows.length} 条`;
+    });
+  }
+  const btn = document.getElementById('bm-export-csv');
+  if (btn) btn.addEventListener('click', () => window.symagentExportTableCsv && window.symagentExportTableCsv(tbl, 'symagent_benchmarks.csv'));
+})();
+</script>
 {% endblock %}

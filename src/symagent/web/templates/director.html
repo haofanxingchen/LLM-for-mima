@@ -111,6 +111,43 @@
 </section>
 
 <section class="card">
+  <details>
+    <summary style="cursor:pointer;font-weight:600">🚀 无人值守批量科研流水线（AutoPipeline · 自动选题 → 加入防撞车监控 → AI 团队并行求解 → Overleaf 论文包）</summary>
+    <div style="margin-top:12px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label class="small">自动选题数：
+          <select id="ap-topn" style="width:auto">
+            <option value="1" selected>1 个最高价值空白课题</option>
+            <option value="2">2 个最高价值空白课题</option>
+            <option value="3">3 个最高价值空白课题</option>
+          </select>
+        </label>
+        <label class="small">算法家族：
+          <select id="ap-family" style="width:auto">
+            <option value="">全部家族</option>
+            <option value="aead">aead</option>
+            <option value="block">block</option>
+            <option value="hash">hash</option>
+            <option value="permutation">permutation</option>
+            <option value="tweakable">tweakable</option>
+          </select>
+        </label>
+        <label class="small">论文模板：
+          <select id="ap-style" style="width:auto">
+            <option value="zh_thesis" selected>中文毕设 (ctexart)</option>
+            <option value="iacr_lncs">IACR 英文 (LaTeX)</option>
+            <option value="ieee_trans">IEEE 双栏 (IEEEtran)</option>
+          </select>
+        </label>
+        <button type="button" id="ap-run-btn" class="btn-secondary">🚀 一键启动无人值守批量流水线</button>
+      </div>
+      <div id="ap-status" class="small muted" style="margin-top:8px"></div>
+      <div id="ap-results" style="margin-top:8px"></div>
+    </div>
+  </details>
+</section>
+
+<section class="card">
   <h2 style="margin-top:0">5. 历史 AI 自主统筹研究记录</h2>
   {% if history %}
     <div style="overflow:auto">
@@ -297,7 +334,49 @@
     if (!currentReportMd) return;
     navigator.clipboard && navigator.clipboard.writeText(currentReportMd);
     statusBar.textContent = '✅ 已复制完整 Markdown 研究报告到剪贴板';
+    window.symagentToast && window.symagentToast('✅ 已复制完整 Markdown 研究报告', 'good');
   });
+
+  // Web AutoPipeline batch launcher
+  const apBtn = document.getElementById('ap-run-btn');
+  const apStatus = document.getElementById('ap-status');
+  const apResults = document.getElementById('ap-results');
+  if (apBtn) {
+    apBtn.addEventListener('click', async () => {
+      apBtn.disabled = true;
+      apStatus.textContent = '⏳ 正在执行全自动批量科研流水线（自动选题 → 加入防撞车监控 → AI 团队并行求解 → 生成复现包与 Overleaf 论文包）…';
+      apResults.innerHTML = '';
+      try {
+        const resp = await fetch('/api/autopipeline/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            top_n: Number(document.getElementById('ap-topn').value || 1),
+            family: document.getElementById('ap-family').value || null,
+            mode: document.getElementById('dir-mode').value || 'local',
+            paper_style: document.getElementById('ap-style').value || 'zh_thesis',
+            online_prior_art: false,
+            register_watchlist: true,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+        apStatus.textContent = `✅ 批量流水线完成：${data.completed_count}/${data.topics_count} 课题交付成功（耗时 ${data.elapsed_seconds}s）！`;
+        window.symagentToast && window.symagentToast(`🚀 批量科研流水线完成 (${data.completed_count}/${data.topics_count})`, 'good');
+        apResults.innerHTML = (data.items || []).map(it =>
+          `<div class="small" style="padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">` +
+          `<div><strong>#${esc(it.director_run_id)} ${esc(it.topic)}</strong> · <span class="badge info">${esc(it.prior_art_verdict)} (${esc(it.prior_art_score)})</span> · ${esc(it.researcher_count)} 人 · ${esc(it.citations_count)} 引文</div>` +
+          `<div style="display:flex;gap:6px"><a class="btn-secondary small" href="/api/director/runs/${esc(it.director_run_id)}/bundle.zip">📦 ZIP</a>` +
+          `<a class="btn-secondary small" href="/api/director/runs/${esc(it.director_run_id)}/overleaf.zip?style=${encodeURIComponent(data.paper_style || 'zh_thesis')}">📑 Overleaf</a></div></div>`
+        ).join('');
+      } catch (err) {
+        apStatus.textContent = '❌ 流水线执行失败：' + (err && err.message ? err.message : err);
+        window.symagentToast && window.symagentToast('流水线失败：' + err, 'warn');
+      } finally {
+        apBtn.disabled = false;
+      }
+    });
+  }
 
   stopBtn.addEventListener('click', async () => {
     if (!currentRunId) return;
@@ -467,7 +546,7 @@
           statusBar.textContent = `已加载历史统筹记录 #${data.id} (${data.slug})`;
         }
       } catch (err) {
-        alert('加载失败：' + err);
+        window.symagentToast ? window.symagentToast('加载失败：' + err, 'warn') : alert('加载失败：' + err);
       }
     });
   });

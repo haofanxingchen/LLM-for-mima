@@ -4,7 +4,7 @@
 <section class="hero">
   <h1>👥 多角色研究团队与后台任务队列（Web Dispatch &amp; Queue）</h1>
   <p>
-    可直接从 Web 派发后台研究作业（智能副驾 / 多角色团队 / 5 项盲测基准 / 80 篇论文复现 / 13 项前沿专题），由持久化串行队列异步执行并支持取消与重试；同时强制执行 CipherLab <strong>纪律 #1</strong>（核心推理角色不因瞬时网络抖动降级）。
+    可直接从 Web 派发后台研究作业（智能副驾 / 多角色团队 / 5 项盲测基准 / {{ repro_total or 1050 }} 篇论文复现 / 13 项前沿专题），由持久化串行队列异步执行并支持取消与重试；同时强制执行 CipherLab <strong>纪律 #1</strong>（核心推理角色不因瞬时网络抖动降级）。
   </p>
   <div style="margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <div>
@@ -23,7 +23,7 @@
         <option value="copilot">✨ 智能副驾自主分析（本地/LLM）</option>
         <option value="frontier_demo">🚀 前沿密码原语专题演示</option>
         <option value="blind_bench">🎯 5 项隐藏真值盲测发现基准</option>
-        <option value="repro_paper">📄 80 篇论文复现实验</option>
+        <option value="repro_paper">📄 {{ repro_total or 1050 }} 篇论文复现实验</option>
         <option value="team">👥 多角色研究团队（需配置 LLM）</option>
       </select>
     </label>

@@ -342,3 +342,85 @@ button {
   border: 1px solid rgba(66, 211, 146, 0.4);
 }
 footer { border-top: 1px solid var(--line); color: #61708c; font-size: 0.8rem; padding: 18px 20px; text-align: center; }
+
+/* Wave-24: Light Mode Theme (high-contrast, screenshot & thesis-friendly) */
+[data-theme="light"] {
+  --bg: #f4f7fb;
+  --panel: #ffffff;
+  --panel-2: #f1f5f9;
+  --line: #d4deec;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #0284c7;
+  --accent-2: #6366f1;
+  --good: #059669;
+  --warn: #d97706;
+  --bad: #dc2626;
+}
+[data-theme="light"] body {
+  background: radial-gradient(1200px 600px at 15% -10%, #e0f2fe 0%, var(--bg) 48%, #eef2ff 100%);
+  color: var(--text);
+}
+[data-theme="light"] header { background: rgba(255, 255, 255, 0.9); }
+[data-theme="light"] h1, [data-theme="light"] h2, [data-theme="light"] h3,
+[data-theme="light"] .stat .value, [data-theme="light"] .big,
+[data-theme="light"] .kpi-pill .k-val, [data-theme="light"] .score-badge-big,
+[data-theme="light"] .mission-card .m-title, [data-theme="light"] .step-title { color: #0f172a; }
+[data-theme="light"] .nav a.active { color: #0284c7; }
+[data-theme="light"] .nav-dropmenu { background: rgba(255, 255, 255, 0.98); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14); }
+[data-theme="light"] .copilot-box { background: linear-gradient(135deg, #ffffff, #f8fafc); border-color: rgba(2, 132, 199, 0.35); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+[data-theme="light"] pre { background: #f8fafc; color: #1e293b; }
+[data-theme="light"] .report-box ul, [data-theme="light"] .report-box ol, [data-theme="light"] .step-highlight { color: #1e293b; }
+[data-theme="light"] .pill-filter.active { color: #0284c7; background: rgba(2, 132, 199, 0.12); }
+[data-theme="light"] .bar-label, [data-theme="light"] .col-num { color: #334155; }
+[data-theme="light"] .bar-track { background: rgba(15, 23, 42, 0.08); }
+[data-theme="light"] .followup-chip, [data-theme="light"] .cmd-chip { color: #0369a1; }
+
+/* Wave-24: Global Toast Stack, Copy-Code Button, Sortable Tables, Compare Tray, Back-to-Top */
+.sym-toast-wrap {
+  position: fixed; right: 20px; bottom: 24px; z-index: 10500;
+  display: flex; flex-direction: column; gap: 8px; max-width: 380px; pointer-events: none;
+}
+.sym-toast {
+  pointer-events: auto; padding: 10px 14px; border-radius: 10px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-left: 4px solid var(--accent); font-size: 0.86rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  animation: symToastIn 0.18s ease-out;
+}
+.sym-toast.good { border-left-color: var(--good); }
+.sym-toast.warn { border-left-color: var(--warn); }
+.sym-toast.bad { border-left-color: var(--bad); }
+@keyframes symToastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.sym-pre-wrap { position: relative; }
+.sym-copy-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  padding: 3px 9px; font-size: 0.74rem; border-radius: 6px;
+  background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+  cursor: pointer; opacity: 0.78; transition: opacity 0.15s, border-color 0.15s;
+}
+.sym-copy-btn:hover { opacity: 1; color: var(--accent); border-color: var(--accent); }
+
+th.sym-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+th.sym-sort:hover { color: var(--accent); }
+th.sym-sort::after { content: " ⇅"; opacity: 0.35; font-size: 0.74em; }
+th.sym-sort.asc::after { content: " ▲"; opacity: 0.95; color: var(--accent); }
+th.sym-sort.desc::after { content: " ▼"; opacity: 0.95; color: var(--accent); }
+
+.compare-tray {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 95;
+  display: none; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 16px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--accent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.compare-tray.show { display: flex; }
+
+.sym-top-btn {
+  position: fixed; right: 20px; bottom: 76px; z-index: 75;
+  display: none; padding: 7px 11px; border-radius: 999px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  font-size: 0.82rem; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+.sym-top-btn:hover { border-color: var(--accent); color: var(--accent); }

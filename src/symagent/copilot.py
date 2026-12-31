@@ -1006,12 +1006,15 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
         _tk_alias = {"deoxys-bc": "deoxys", "kiasu-bc": "kiasu"}
         _tk_norm = _tk_alias.get(primary or "", primary or "")
         tk_c = _tk_norm if _tk_norm in ("deoxys", "skinny", "joltik", "kiasu", "mantis", "qarma64", "qarmav2", "craft", "forkskinny") else ""
-        add_step(
-            f"运行 {tk_c.upper() if tk_c else '全 9 种可调分组密码'} SK vs TK1/TK2/TK3 相关调柄密钥 CP-SAT 活跃 S 盒证明",
-            "基于 Jean–Nikolić–Peyrin TWEAKEY 抵消约束与精确列混合支持表求解并独立核验最小活跃 S 盒下界。",
-            "run_advanced_primitive",
-            {"primitive": "tweakey_cpsat_analyze", "cipher": tk_c, "params": {"rounds": min(8, max(3, r_hint or 5))}},
-        )
+        # Avoid redundant 4-model solve when deoxys-bc already ran its dedicated SK vs RTK-TK2 steps above
+        _already_ran_deoxys = (tk_c == "deoxys" and "deoxys-bc" in ciphers and not any(k in prompt.lower() for k in ("tk3", "tk1", "全部", "9 种", "9种", "all")))
+        if not _already_ran_deoxys:
+            add_step(
+                f"运行 {tk_c.upper() if tk_c else '全 9 种可调分组密码'} SK vs TK1/TK2/TK3 相关调柄密钥 CP-SAT 活跃 S 盒证明",
+                "基于 Jean–Nikolić–Peyrin TWEAKEY 抵消约束与精确列混合支持表求解并独立核验最小活跃 S 盒下界。",
+                "run_advanced_primitive",
+                {"primitive": "tweakey_cpsat_analyze", "cipher": tk_c, "params": {"rounds": min(8, max(3, r_hint or 5)), "timeout": 20.0}},
+            )
     if "arx_dl_sweep" in intents:
         add_step(
             "运行 Lipmaa–Moriai XDP+ / Wallén LAC+ 精确证明、ARX 全位差分-线性扫描与 Feistel 中间相遇审计",

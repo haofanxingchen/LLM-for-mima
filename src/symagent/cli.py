@@ -4324,7 +4324,7 @@ def build_parser() -> argparse.ArgumentParser:
     ms_p.add_argument("--json", action="store_true")
     ms_p.set_defaults(func=cmd_mission)
 
-    sh_p = sub.add_parser("spn-hull", help="🕸️ 通用 SPN 差分壳 / 线性壳多轨迹聚类估计（支持全部 19 个统一 SPN）")
+    sh_p = sub.add_parser("spn-hull", help="🕸️ 通用 SPN 差分壳 / 线性壳多轨迹聚类估计（支持全部 20 个统一 SPN）")
     sh_p.add_argument("cipher", help="SPN 算法名（如 present/gift/skinny/princev2/klein/qarmav2/joltik）")
     sh_p.add_argument("--rounds", type=int, default=2)
     sh_p.add_argument("--linear", action="store_true", help="计算线性壳 ELP 而非差分壳")
@@ -4343,7 +4343,7 @@ def build_parser() -> argparse.ArgumentParser:
     rb_p.set_defaults(func=cmd_rebound)
 
     mt_p = sub.add_parser("mitm-dag", help="🤝 基于 CipherDAG 的自动化中间相遇 (MitM) 双向匹配与复杂度分析")
-    mt_p.add_argument("preset", help="27 个 CipherDAG 预设之一")
+    mt_p.add_argument("preset", help="40 个 CipherDAG 预设之一")
     mt_p.add_argument("--rounds", type=int, default=3)
     mt_p.add_argument("--key-bits", type=int, default=128)
     mt_p.add_argument("--timeout", type=float, default=15.0)
@@ -4351,7 +4351,7 @@ def build_parser() -> argparse.ArgumentParser:
     mt_p.set_defaults(func=cmd_mitm_dag)
 
     ev2_p = sub.add_parser("empirical-verify", help="🎲 新鲜随机密钥区分器实测统计校准（差分 / 差分-线性 / 回旋镖四元组）")
-    ev2_p.add_argument("cipher", help="19 个统一 SPN 或 speck32 / simon32")
+    ev2_p.add_argument("cipher", help="20 个统一 SPN 或 speck32 / simon32")
     ev2_p.add_argument("--mode", choices=["diff", "dl", "boomerang"], default="diff")
     ev2_p.add_argument("--rounds", type=int, default=2)
     ev2_p.add_argument("--in-diff", default="0xf", help="十六进制输入差分 / alpha")
@@ -4367,7 +4367,7 @@ def build_parser() -> argparse.ArgumentParser:
     s8_p.set_defaults(func=cmd_audit_sboxes_8bit)
 
     dp_p = sub.add_parser("dag-prove", help="🛡️ 基于 CipherDAG 的完备 CP-SAT 形式化不可能差分 / 零相关证明")
-    dp_p.add_argument("preset", help="27 个 CipherDAG 预设之一")
+    dp_p.add_argument("preset", help="40 个 CipherDAG 预设之一")
     dp_p.add_argument("--mode", choices=["impossible", "zero-correlation"], default="impossible")
     dp_p.add_argument("--rounds", type=int, default=2)
     dp_p.add_argument("--in-hex", default="0x1", help="首输入字十六进制值")

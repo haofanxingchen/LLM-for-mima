@@ -7,9 +7,10 @@
     <p style="margin-bottom:0">按方向 1.1 / 1.2 / 1.3 与 A–K 方法类别系统组织，覆盖经典设计与 2024–2026 前沿对称密码分析论文。</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn-secondary" href="{{ url_for('research_gate_page') }}#inbox-section">📥 待审草稿箱 ({{ inbox_count or 0 }})</a>
     <a class="btn" href="{{ url_for('literature_add') }}">＋ 手动添加论文</a>
     <a class="btn-secondary" href="{{ url_for('api_bibliography_bib') }}">⬇ 导出全库 BibTeX (.bib)</a>
-    <a class="btn-secondary" href="{{ url_for('workbench_page') }}">🔎 语义检索工作台</a>
+    <button type="button" class="btn-secondary" id="lit-export-csv">⬇ 导出筛选 CSV</button>
   </div>
 </div>
 
@@ -36,7 +37,7 @@
       {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == selected else '' }}>{{ c }}</option>{% endfor %}
     </select>
   </form>
-  <input id="lit-filter" type="text" placeholder="即时过滤标题 / 作者 / 会议 / 标签…" style="min-width:260px;flex:1">
+  <input id="lit-filter" type="text" value="{{ initial_q or '' }}" placeholder="即时过滤标题 / 作者 / 会议 / 标签 / slug…" style="min-width:260px;flex:1">
   <select id="lit-year">
     <option value="">全部年份</option>
     <option value="2026">2026</option>
@@ -48,23 +49,30 @@
 </div>
 
 <div class="table-wrap">
-  <table id="lit-table">
-    <thead><tr><th>方向/类别</th><th>标题与摘要</th><th>作者</th><th>年份</th><th>发表</th><th>状态</th></tr></thead>
+  <table id="lit-table" data-sortable>
+    <thead><tr><th>方向/类别</th><th>标题与摘要</th><th>作者</th><th>年份</th><th>发表</th><th>状态</th><th data-nosort="1">快捷操作</th></tr></thead>
     <tbody>
     {% for p in papers %}
-      <tr data-year="{{ p.year or 0 }}" data-hay="{{ (p.title ~ ' ' ~ (p.authors or '') ~ ' ' ~ (p.venue or '') ~ ' ' ~ (p.tags or '') ~ ' ' ~ (p.notes or ''))|lower }}">
+      <tr data-year="{{ p.year or 0 }}" data-hay="{{ (p.slug ~ ' ' ~ p.title ~ ' ' ~ (p.authors or '') ~ ' ' ~ (p.venue or '') ~ ' ' ~ (p.tags or '') ~ ' ' ~ (p.notes or ''))|lower }}">
         <td><span class="badge info">{{ p.category or '-' }}{% if p.subcategory %}-{{ p.subcategory }}{% endif %}</span></td>
         <td>
           {% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noreferrer"><strong>{{ p.title }}</strong></a>{% else %}<strong>{{ p.title }}</strong>{% endif %}
           {% if p.notes %}<div class="small muted">{{ p.notes }}</div>{% endif %}
           {% if p.abstract %}
-            <details style="margin-top:4px"><summary class="small muted" style="cursor:pointer">查看摘要</summary><div class="small" style="margin-top:4px;color:#cbd8f0">{{ p.abstract }}</div></details>
+            <details style="margin-top:4px"><summary class="small muted" style="cursor:pointer">查看摘要</summary><div class="small" style="margin-top:4px;color:var(--text)">{{ p.abstract }}</div></details>
           {% endif %}
         </td>
         <td class="small">{{ p.authors or '-' }}</td>
         <td>{{ p.year or '-' }}</td>
         <td class="small">{{ p.venue or '-' }}</td>
         <td><span class="badge {{ 'good' if p.status == 'verified' else 'warn' }}">{{ p.status }}</span></td>
+        <td style="white-space:nowrap">
+          <button type="button" class="btn-secondary small lit-bib-btn" data-slug="{{ p.slug }}" style="padding:3px 7px;font-size:0.75rem" title="一键复制 BibTeX 引用">📋 BibTeX</button>
+          {% if repro_slugs and p.slug in repro_slugs %}
+            <a class="btn-secondary small" style="padding:3px 7px;font-size:0.75rem" href="/skills/paper-{{ p.slug }}" title="查看复现技能与运行复现">🧪 复现</a>
+          {% endif %}
+          <a class="btn-secondary small" style="padding:3px 7px;font-size:0.75rem" href="{{ url_for('director_page', topic='基于论文《' ~ p.title[:50] ~ '》拓展研究并核验相关密码安全边界', autorun=1) }}" title="交给 AI 团队拓展研究">🏛️ 拓展</a>
+        </td>
       </tr>
     {% endfor %}
     </tbody>
@@ -76,6 +84,7 @@
   const qEl = document.getElementById('lit-filter');
   const yrEl = document.getElementById('lit-year');
   const cntEl = document.getElementById('lit-count');
+  const tblEl = document.getElementById('lit-table');
   const rows = Array.from(document.querySelectorAll('#lit-table tbody tr'));
   function apply() {
     const q = (qEl.value || '').trim().toLowerCase();
@@ -93,6 +102,24 @@
   }
   qEl.addEventListener('input', apply);
   yrEl.addEventListener('change', apply);
+  if ((qEl.value || '').trim()) apply();
+
+  const csvBtn = document.getElementById('lit-export-csv');
+  if (csvBtn) csvBtn.addEventListener('click', () => window.symagentExportTableCsv && window.symagentExportTableCsv(tblEl, 'symagent_literature.csv'));
+
+  document.querySelectorAll('.lit-bib-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        const resp = await fetch('/api/papers/' + encodeURIComponent(btn.dataset.slug) + '/bibtex');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const bib = await resp.text();
+        await navigator.clipboard.writeText(bib);
+        window.symagentToast && window.symagentToast(`📋 已复制 ${btn.dataset.slug} 的 BibTeX 引用`, 'good');
+      } catch (err) {
+        window.symagentToast && window.symagentToast('复制失败：' + err, 'warn');
+      }
+    });
+  });
 })();
 </script>
 {% endblock %}

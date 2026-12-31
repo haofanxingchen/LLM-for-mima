@@ -145,7 +145,7 @@
   <div class="card" id="rg-pivots-card"></div>
 </section>
 
-<section class="card">
+<section id="watchlist-section" class="card">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
     <h2 style="margin:0">🔔 课题防撞车监控列表（Watchlist · 持续跟踪 5 大在线学术源新论文）</h2>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -186,7 +186,7 @@
   </div>
 </section>
 
-<section class="card">
+<section id="inbox-section" class="card">
   <h2 style="margin-top:0">📥 在线新文献草稿箱（<code>kb/literature/inbox.yaml</code> 一键审核入库）</h2>
   <div id="inbox-msg" class="small muted" style="margin-bottom:8px"></div>
   {% if inbox_drafts %}
@@ -432,7 +432,7 @@
       if (!resp.ok || data.error) throw new Error(data.error || ('HTTP ' + resp.status));
       renderReport(data);
     } catch (err) {
-      alert('评估失败：' + (err && err.message ? err.message : err));
+      window.symagentToast ? window.symagentToast('评估失败：' + (err && err.message ? err.message : err), 'warn') : alert('评估失败：' + (err && err.message ? err.message : err));
     } finally {
       loading.style.display = 'none';
       submitBtn.disabled = false;
@@ -446,7 +446,7 @@
         const data = await resp.json();
         if (data && data.report) renderReport(data.report);
       } catch (err) {
-        alert('加载历史记录失败：' + err);
+        window.symagentToast ? window.symagentToast('加载历史记录失败：' + err, 'warn') : alert('加载历史记录失败：' + err);
       }
     });
   });

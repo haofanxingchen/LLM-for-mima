@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ platform_name }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function(){try{var t=localStorage.getItem('symagent_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+  </script>
 </head>
 <body>
 <header>
@@ -74,6 +77,8 @@
     </div>
     <button type="button" class="nav-term-btn" id="global-cmdk-toggle" title="全局快捷命令面板 (Ctrl+K)">⌘K 速跳</button>
     <button type="button" class="nav-term-btn" id="global-cli-toggle" title="随时打开/收起命令行终端 (Ctrl+`)">⌨️ 终端</button>
+    <button type="button" class="nav-dropbtn" id="global-theme-toggle" title="切换浅色 / 深色主题" style="padding:5px 8px">☀️</button>
+    <button type="button" class="nav-dropbtn" id="global-help-toggle" title="快捷键与快速导航 (?)" style="padding:5px 8px">?</button>
     <form class="nav-search" action="{{ url_for('search_page') }}" method="get">
       <input name="q" value="{{ request.args.get('q', '') }}" placeholder="搜索算法/文献/方法…" aria-label="搜索知识库">
       <button type="submit">搜索</button>
@@ -123,6 +128,28 @@
     <div id="cmdk-list" style="max-height:52vh;overflow:auto;padding:6px"></div>
   </div>
 </div>
+
+<div id="shortcuts-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.72);z-index:9998;align-items:center;justify-content:center">
+  <div style="width:min(480px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,0.5)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong>⌨️ SymAgent 全局快捷键与效率提示</strong>
+      <button type="button" id="shortcuts-close" class="btn-secondary small" style="padding:2px 8px">Esc</button>
+    </div>
+    <table style="font-size:0.86rem">
+      <tbody>
+        <tr><td><code>Ctrl + K</code> / <code>⌘ + K</code></td><td>全局速跳：秒搜 356 算法 / 1,050 文献 / 51 实验室，或直发 AI 团队与查重</td></tr>
+        <tr><td><code>Ctrl + `</code></td><td>任意页面随时唤出 / 收起内嵌命令行终端</td></tr>
+        <tr><td><code>?</code></td><td>打开本快捷键帮助面板</td></tr>
+        <tr><td><code>Esc</code></td><td>关闭当前弹窗（速跳面板 / 帮助面板）</td></tr>
+        <tr><td>点击表头 <code>⇅</code></td><td>支持数字/复杂度智能排序（如算法库、文献库、基准库）</td></tr>
+        <tr><td>代码块右上角 <code>📋</code></td><td>一键复制命令、TikZ 源码或 JSON 输出</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="sym-toast-wrap" class="sym-toast-wrap" aria-live="polite"></div>
+<button type="button" id="sym-top-btn" class="sym-top-btn" title="回到顶部">↑ 顶部</button>
 
 <footer>
   SymAgent · 智能体对称密码分析与自主研究平台 · 支持 Web 可视化操作 + 网页/本地命令行双模式
@@ -213,8 +240,138 @@
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.key === '`') { e.preventDefault(); toggleDrawer(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdk(); }
-    if (e.key === 'Escape') { closeCmdk(); }
+    if (e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {}).tagName)) {
+      e.preventDefault(); openHelp();
+    }
+    if (e.key === 'Escape') { closeCmdk(); closeHelp(); }
   });
+
+  // Global Toast Notification API
+  const toastWrap = document.getElementById('sym-toast-wrap');
+  window.symagentToast = function (msg, tone) {
+    if (!toastWrap) return;
+    const el = document.createElement('div');
+    el.className = 'sym-toast ' + (tone || 'info');
+    el.textContent = String(msg || '');
+    toastWrap.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3400);
+  };
+
+  // Global Theme Switcher (dark / light)
+  const themeBtn = document.getElementById('global-theme-toggle');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    themeBtn.textContent = isLight ? '🌙' : '☀️';
+    themeBtn.title = isLight ? '切换至深色主题' : '切换至浅色主题（适合白天阅读与论文截图）';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('symagent_theme', next); } catch (_) {}
+      syncThemeBtn();
+      window.symagentToast(next === 'light' ? '☀️ 已切换至浅色阅读主题' : '🌙 已切换至深色极客主题', 'good');
+    });
+  }
+
+  // Shortcuts Help Modal
+  const helpModal = document.getElementById('shortcuts-modal');
+  const helpToggle = document.getElementById('global-help-toggle');
+  const helpClose = document.getElementById('shortcuts-close');
+  function openHelp() { if (helpModal) helpModal.style.display = 'flex'; }
+  function closeHelp() { if (helpModal) helpModal.style.display = 'none'; }
+  if (helpToggle) helpToggle.addEventListener('click', openHelp);
+  if (helpClose) helpClose.addEventListener('click', closeHelp);
+  if (helpModal) helpModal.addEventListener('click', (e) => { if (e.target === helpModal) closeHelp(); });
+
+  // Back-to-top button
+  const topBtn = document.getElementById('sym-top-btn');
+  if (topBtn) {
+    window.addEventListener('scroll', () => { topBtn.style.display = window.scrollY > 360 ? 'block' : 'none'; }, { passive: true });
+    topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+
+  // Global CSV Export helper (exports visible rows of any HTML table with UTF-8 BOM for Excel)
+  window.symagentExportTableCsv = function (tableEl, filename) {
+    if (!tableEl) return;
+    const rows = [];
+    const ths = Array.from(tableEl.querySelectorAll('thead th')).map(th => th.textContent.replace(/[⇅▲▼]/g, '').trim());
+    if (ths.length) rows.push(ths);
+    tableEl.querySelectorAll('tbody tr').forEach(tr => {
+      if (tr.style.display === 'none') return;
+      const cells = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.replace(/\s+/g, ' ').trim());
+      if (cells.length) rows.push(cells);
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename || 'symagent_export.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+    window.symagentToast(`⬇ 已导出 ${Math.max(0, rows.length - 1)} 条记录为 ${a.download}`, 'good');
+  };
+
+  // Auto-attach Copy button to <pre> blocks & Sortable headers to <table data-sortable>
+  function initGlobalEnhancements() {
+    document.querySelectorAll('pre').forEach(pre => {
+      if (pre.dataset.noCopy || pre.parentElement.classList.contains('sym-pre-wrap')) return;
+      if ((pre.textContent || '').trim().length < 8) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'sym-pre-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sym-copy-btn';
+      btn.textContent = '📋 复制';
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent || '');
+          btn.textContent = '✅ 已复制';
+          window.symagentToast('已复制到剪贴板', 'good');
+          setTimeout(() => { btn.textContent = '📋 复制'; }, 1500);
+        } catch (_) {}
+      });
+      wrap.appendChild(btn);
+    });
+
+    function parseSortKey(txt) {
+      const s = String(txt || '').trim();
+      const mPow = s.match(/2\^([+-]?\d+(?:\.\d+)?)/);
+      if (mPow) return Number(mPow[1]);
+      const mNum = s.match(/^([+-]?\d+(?:\.\d+)?)/);
+      if (mNum) return Number(mNum[1]);
+      return s.toLowerCase();
+    }
+    document.querySelectorAll('table[data-sortable]').forEach(tbl => {
+      const tbody = tbl.querySelector('tbody');
+      if (!tbody) return;
+      const ths = Array.from(tbl.querySelectorAll('thead th'));
+      ths.forEach((th, colIdx) => {
+        if (th.dataset.nosort) return;
+        th.classList.add('sym-sort');
+        th.addEventListener('click', () => {
+          const asc = !th.classList.contains('asc');
+          ths.forEach(x => x.classList.remove('asc', 'desc'));
+          th.classList.add(asc ? 'asc' : 'desc');
+          const trs = Array.from(tbody.querySelectorAll('tr'));
+          trs.sort((a, b) => {
+            const ka = parseSortKey((a.children[colIdx] || {}).textContent);
+            const kb = parseSortKey((b.children[colIdx] || {}).textContent);
+            if (typeof ka === 'number' && typeof kb === 'number') return asc ? ka - kb : kb - ka;
+            return asc ? String(ka).localeCompare(String(kb)) : String(kb).localeCompare(String(ka));
+          });
+          trs.forEach(tr => tbody.appendChild(tr));
+        });
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGlobalEnhancements);
+  else initGlobalEnhancements();
 
   // Global Ctrl+K Command Palette
   const cmdkModal = document.getElementById('cmdk-modal');

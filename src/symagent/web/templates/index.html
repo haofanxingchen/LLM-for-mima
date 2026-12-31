@@ -18,6 +18,8 @@
       {% else %}
         <span class="badge info">⚡ 离线自主副驾就绪（免配置即用）</span>
       {% endif %}
+      <a class="badge info" href="{{ url_for('research_gate_page') }}#watchlist-section" style="text-decoration:none">🔔 防撞车监控: {{ watchlist_count or 0 }}</a>
+      <a class="badge {{ 'warn' if (inbox_count or 0) > 0 else 'good' }}" href="{{ url_for('research_gate_page') }}#inbox-section" style="text-decoration:none">📥 待审草稿: {{ inbox_count or 0 }}</a>
     </div>
   </div>
 
@@ -197,7 +199,7 @@ symagent quickstart</pre>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <a class="btn" href="{{ url_for('copilot_page') }}">✨ 智能副驾工作台</a>
       <a class="btn-secondary" href="{{ url_for('capabilities_page') }}">能力矩阵 ({{ stats.ciphers }} 算法)</a>
-      <a class="btn-secondary" href="{{ url_for('skills_page') }}">技能与 80 篇复现</a>
+      <a class="btn-secondary" href="{{ url_for('skills_page') }}">技能与 {{ repro_total }} 篇复现</a>
       <a class="btn-secondary" href="{{ url_for('ciphers') }}">算法档案库</a>
       <a class="btn-secondary" href="{{ url_for('literature') }}">前沿文献库</a>
       <a class="btn-secondary" href="{{ url_for('benchmarks') }}">攻击基准库</a>
