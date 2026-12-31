@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}📚 自动化相关工作综述与 LaTeX 对比表 · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+    <div>
+      <h1>📚 自动化多论文相关工作综述与 LaTeX 对比表生成器</h1>
+      <p>
+        输入目标算法（支持逗号分隔多算法横向对比）、算法家族、攻击方法或自然语言主题，基于本地已核验知识库（<strong>1,050 篇文献 · 725+ 条攻击基准 · 265+ 项标准</strong>）一键生成
+        <strong>100% 零幻觉的 SOTA 攻防对比表</strong>、可直接粘贴至 Overleaf 的 <code>booktabs</code> LaTeX 表格、严格 1-to-1 对齐的 <code>related_work.bib</code> 以及未探索空白切入点。
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn-secondary" href="{{ url_for('attack_rounds_page') }}">⚔️ 攻击轮数总览</a>
+      <a class="btn-secondary" href="{{ url_for('director_page') }}">🏛️ AI 科研团队</a>
+    </div>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:18px">
+  <form id="lr-form" method="get" action="{{ url_for('lit_review_page') }}">
+    <div class="form-grid">
+      <label>目标算法 Slug（支持逗号多选，如 <code>ascon,ascon-aead128,ascon-80pq</code>）
+        <input id="lr-ciphers" name="ciphers" value="{{ params.ciphers }}" placeholder="例如：ascon, chacha20, poseidon2, sm4" list="lr-cipher-list">
+        <datalist id="lr-cipher-list">
+          {% for c in all_ciphers %}
+            <option value="{{ c.slug }}">{{ c.name }} ({{ c.family }})</option>
+          {% endfor %}
+        </datalist>
+      </label>
+      <label>算法家族（可选）
+        <select id="lr-family" name="family">
+          <option value="">全部家族</option>
+          {% for f in families %}
+            <option value="{{ f }}" {{ 'selected' if params.family == f else '' }}>{{ f }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>攻击方法过滤（可选）
+        <input id="lr-method" name="method" value="{{ params.method }}" placeholder="例如：differential-linear / boomerang / algebraic / committing">
+      </label>
+      <label>起始年份（可选）
+        <input id="lr-since" name="since" type="number" min="1985" max="2026" value="{{ params.since or '' }}" placeholder="例如：2020">
+      </label>
+      <label class="full">自然语言研究主题补充（可选，用于语义检索相关文献）
+        <input id="lr-query" name="q" value="{{ params.q }}" placeholder="例如：Ascon 差分-线性与密钥承诺安全边界 / Poseidon2 CICO Gröbner 基">
+      </label>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
+      <button type="submit" class="btn primary">✨ 生成综述与 LaTeX 对比表</button>
+      <a class="btn-secondary small" href="?ciphers=ascon,ascon-aead128,ascon-80pq">快速示例：Ascon 全家族</a>
+      <a class="btn-secondary small" href="?ciphers=chacha20,chacha12,chacha8&method=differential-linear">快速示例：ChaCha 差分-线性</a>
+      <a class="btn-secondary small" href="?ciphers=poseidon2,neptune,ciminion&method=algebraic">快速示例：ZK 素域代数分析</a>
+      <a class="btn-secondary small" href="?ciphers=sm4,sm4-gcm,sm4-gcm-siv">快速示例：国密 SM4 全栈</a>
+    </div>
+  </form>
+</section>
+
+{% if review %}
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card stat"><div class="value">{{ review.summary.ciphers_count }}</div><div class="label">覆盖目标算法</div><div class="hint">{{ review.scope.title }}</div></div>
+  <div class="card stat"><div class="value">{{ review.summary.attacks_count }}</div><div class="label">已核验攻击基准</div><div class="hint">100% 绑定出处论文</div></div>
+  <div class="card stat"><div class="value">{{ review.summary.papers_count }}</div><div class="label">对齐文献总数</div><div class="hint">其中 2024–2026 前沿 {{ review.summary.recent_2024_plus_count }} 篇</div></div>
+  <div class="card stat"><div class="value">{{ review.summary.bibtex_keys_count }}</div><div class="label">1-to-1 BibTeX 条目</div><div class="hint">零幻觉引用 · 关联 {{ review.summary.standards_count }} 标准</div></div>
+</div>
+
+<section class="card" style="margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap" id="lr-tabs">
+      <button type="button" class="btn small lr-tab-btn active" data-tab="overview">📊 SOTA 矩阵与空白</button>
+      <button type="button" class="btn-secondary small lr-tab-btn" data-tab="latex">📐 Overleaf LaTeX 源码</button>
+      <button type="button" class="btn-secondary small lr-tab-btn" data-tab="bibtex">📚 related_work.bib ({{ review.summary.bibtex_keys_count }})</button>
+      <button type="button" class="btn-secondary small lr-tab-btn" data-tab="markdown">📝 完整 Markdown 综述</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn-secondary small" id="lr-copy-latex">📋 复制 LaTeX</button>
+      <button type="button" class="btn-secondary small" id="lr-copy-bib">📋 复制 BibTeX</button>
+      <a class="btn-secondary small" href="/api/lit-review/export.bib?{{ qs_raw }}">⬇ 下载 .bib</a>
+      <a class="btn-secondary small" href="/api/lit-review/export.md?{{ qs_raw }}">⬇ 下载 .md</a>
+      <a class="btn primary small" href="/director?goal={{ ('深入研究 ' + review.scope.title + ' 的最新安全边界与空白方向')|urlencode }}">🏛️ 启动 AI 团队研究</a>
+    </div>
+  </div>
+
+  <div id="lr-pane-overview" class="lr-pane">
+    {% if review.unexplored_gaps %}
+    <div style="margin-bottom:16px">
+      <h3 style="margin-top:0">🎯 自动识别的研究空白与立项切入点</h3>
+      <div class="grid cols-2">
+        {% for g in review.unexplored_gaps %}
+        <div class="card" style="padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong><a href="/ciphers/{{ g.cipher_slug }}">{{ g.cipher_name }}</a></strong>
+            <span class="badge info">{{ g.best_rounds_broken }}/{{ g.total_rounds }}r · 余量 {{ g.security_margin_pct if g.security_margin_pct is not none else 'N/A' }}%</span>
+          </div>
+          <div class="small muted" style="margin-top:6px">
+            未充分覆盖方向：
+            {% if g.missing_methods %}
+              {% for m in g.missing_methods %}<span class="badge" style="margin-right:4px">{{ m }}</span>{% endfor %}
+            {% else %}
+              主流方法均已覆盖，建议尝试联合密钥恢复或改进紧界
+            {% endif %}
+          </div>
+          <div style="margin-top:8px">
+            <a class="btn-secondary small" href="/director?goal={{ ('研究 ' + g.cipher_name + ' 的 ' + ((g.missing_methods[0]) if g.missing_methods else '联合密钥恢复') + ' 安全边界')|urlencode }}">🏛️ 针对此空白立项</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <h3>⚔️ 已核验 SOTA 攻击对比表（{{ review.attacks|length }} 条）</h3>
+    <div class="table-wrap">
+      <table data-sortable>
+        <thead>
+          <tr>
+            <th>算法 / 变体</th>
+            <th>攻击类型</th>
+            <th>轮数</th>
+            <th>威胁模型</th>
+            <th>Time (log2)</th>
+            <th>Data (log2)</th>
+            <th>Prob (log2)</th>
+            <th>年份</th>
+            <th>出处</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in review.attacks %}
+          <tr>
+            <td><a href="/ciphers/{{ a.cipher_slug }}"><strong>{{ a.variant or a.cipher_name or a.cipher_slug }}</strong></a></td>
+            <td><code>{{ a.attack_type }}</code></td>
+            <td>{{ a.rounds_broken or a.distinguisher_rounds or '-' }}/{{ a.total_rounds or a.cipher_rounds or '-' }}</td>
+            <td><span class="badge">{{ a.model or 'single-key' }}</span></td>
+            <td>{{ a.time_log2 if a.time_log2 is not none else '-' }}</td>
+            <td>{{ a.data_log2 if a.data_log2 is not none else '-' }}</td>
+            <td>{{ a.probability_log2 if a.probability_log2 is not none else '-' }}</td>
+            <td>{{ a.year or '-' }}</td>
+            <td class="small">
+              {% if a.source_url %}<a href="{{ a.source_url }}" target="_blank" rel="noopener">{{ a.source_slug }}</a>{% else %}{{ a.source_slug or '-' }}{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:18px">📖 对齐核心参考文献（{{ review.papers|length }} 篇）</h3>
+    <div class="table-wrap">
+      <table data-sortable>
+        <thead>
+          <tr><th>年份</th><th>分类</th><th>BibTeX Key</th><th>论文标题与作者</th><th>会议/期刊</th></tr>
+        </thead>
+        <tbody>
+          {% for p in review.papers %}
+          <tr>
+            <td>{{ p.year or '-' }}</td>
+            <td><span class="badge">{{ p.category }}-{{ p.subcategory }}</span></td>
+            <td><code>{{ p.bib_key }}</code></td>
+            <td>
+              {% if p.url %}<a href="{{ p.url }}" target="_blank" rel="noopener"><strong>{{ p.title }}</strong></a>{% else %}<strong>{{ p.title }}</strong>{% endif %}
+              <div class="small muted">{{ p.authors }}</div>
+            </td>
+            <td class="small">{{ p.venue or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="lr-pane-latex" class="lr-pane" style="display:none">
+    <p class="small muted">以下 LaTeX 代码片段（含相关工作段落与 <code>booktabs</code> 对比表）中每一条 <code>\cite{...}</code> 均与右侧 <code>related_work.bib</code> 严格 1-to-1 对齐，可直接粘贴至 Overleaf。</p>
+    <pre id="lr-latex-code" style="max-height:540px;overflow:auto">{{ review.latex_section }}</pre>
+  </div>
+
+  <div id="lr-pane-bibtex" class="lr-pane" style="display:none">
+    <pre id="lr-bib-code" style="max-height:540px;overflow:auto">{{ review.bibtex }}</pre>
+  </div>
+
+  <div id="lr-pane-markdown" class="lr-pane" style="display:none">
+    <pre id="lr-md-code" style="max-height:540px;overflow:auto">{{ review.markdown }}</pre>
+  </div>
+</section>
+{% endif %}
+
+<script>
+(function(){
+  var btns = document.querySelectorAll('.lr-tab-btn');
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.getAttribute('data-tab');
+      btns.forEach(function(x){ x.classList.remove('active','btn'); x.classList.add('btn-secondary'); });
+      b.classList.remove('btn-secondary'); b.classList.add('btn','active');
+      document.querySelectorAll('.lr-pane').forEach(function(p){ p.style.display = 'none'; });
+      var pane = document.getElementById('lr-pane-' + t);
+      if (pane) pane.style.display = '';
+    });
+  });
+  function copyEl(id, label){
+    var el = document.getElementById(id);
+    if (!el || !navigator.clipboard) return;
+    navigator.clipboard.writeText(el.textContent || '').then(function(){
+      if (window.symagentToast) window.symagentToast('已复制 ' + label + ' 到剪贴板', 'good');
+    });
+  }
+  var cLatex = document.getElementById('lr-copy-latex');
+  if (cLatex) cLatex.addEventListener('click', function(){ copyEl('lr-latex-code', 'Overleaf LaTeX 源码'); });
+  var cBib = document.getElementById('lr-copy-bib');
+  if (cBib) cBib.addEventListener('click', function(){ copyEl('lr-bib-code', 'related_work.bib'); });
+})();
+</script>
+{% endblock %}

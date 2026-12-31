@@ -1449,6 +1449,24 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "generate_literature_review",
+            "description": "Generate a zero-hallucination multi-paper related-work survey, chronological SOTA attack comparison matrix (Markdown + Overleaf LaTeX booktabs table), unexplored method gaps, and 1-to-1 grounded BibTeX from the verified SymAgent KB.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "ciphers": {"type": "string", "description": "Comma-separated cipher slugs, e.g. 'ascon,ascon-aead128,ascon-80pq'"},
+                    "family": {"type": "string", "description": "Optional cipher family filter (block/aead/hash/stream/permutation/tweakable/mac)"},
+                    "method": {"type": "string", "description": "Optional attack method filter (e.g. 'differential-linear', 'algebraic', 'boomerang')"},
+                    "query": {"type": "string", "description": "Optional free-text topic query for semantic paper matching"},
+                    "since_year": {"type": "integer", "description": "Optional minimum publication/attack year"},
+                    "limit_papers": {"type": "integer", "default": 35},
+                },
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1508,6 +1526,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "run_autonomous_research_team",
         "recommend_research_topics",
         "draft_research_paper",
+        "generate_literature_review",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -3344,6 +3363,22 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
                 style=str(arguments.get("style") or "zh_thesis"),
                 author=str(arguments.get("author") or "SymAgent Autonomous Research Team"),
                 title=(str(arguments.get("title") or "").strip() or None),
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "generate_literature_review":
+        from .. import lit_review
+
+        try:
+            res = lit_review.generate_literature_review(
+                ctx.conn,
+                ciphers=arguments.get("ciphers") or None,
+                family=(str(arguments.get("family") or "").strip() or None),
+                method=(str(arguments.get("method") or "").strip() or None),
+                query_text=(str(arguments.get("query") or "").strip() or None),
+                since_year=int(arguments["since_year"]) if arguments.get("since_year") else None,
+                limit_papers=int(arguments.get("limit_papers") or 35),
             )
             return {"ok": bool(res.get("ok")), "result": res}
         except Exception as exc:

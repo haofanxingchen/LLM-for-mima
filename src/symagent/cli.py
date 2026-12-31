@@ -4673,6 +4673,19 @@ def build_parser() -> argparse.ArgumentParser:
     ks_p.add_argument("--json", action="store_true")
     ks_p.set_defaults(func=cmd_kb_sync)
 
+    lr_p = sub.add_parser("lit-review", help="📚 一键生成多论文相关工作综述、Overleaf LaTeX 对比表与 1-to-1 对齐 BibTeX")
+    lr_p.add_argument("--ciphers", default="", help="目标算法 slug，支持逗号分隔（例如 ascon,ascon-aead128,ascon-80pq）")
+    lr_p.add_argument("--family", default="", help="算法家族过滤（block/aead/hash/stream/permutation/tweakable/mac）")
+    lr_p.add_argument("--method", default="", help="攻击方法过滤（differential-linear/boomerang/algebraic/committing 等）")
+    lr_p.add_argument("--query", default="", help="自然语言主题（用于语义检索补充相关文献）")
+    lr_p.add_argument("--since", type=int, default=0, help="仅包含指定年份及之后文献/攻击")
+    lr_p.add_argument("--limit", type=int, default=40, help="最多纳入文献篇数（默认 40）")
+    lr_p.add_argument("--out-md", default="", help="将 Markdown 综述保存到指定路径")
+    lr_p.add_argument("--out-tex", default="", help="将 Overleaf LaTeX 对比表片段保存到指定路径")
+    lr_p.add_argument("--out-bib", default="", help="将 1-to-1 对齐 related_work.bib 保存到指定路径")
+    lr_p.add_argument("--json", action="store_true")
+    lr_p.set_defaults(func=cmd_lit_review)
+
     return p
 
 
@@ -5823,6 +5836,41 @@ def cmd_kb_sync(args: argparse.Namespace) -> int:
             f"  2024+ 覆盖：recent={cv['recent_papers']} 篇 | 空白子类={cv['missing_subcategories_count']} | 未分类文献={res['unclassified_papers']}"
         )
     return 0 if res.get("ok") else 1
+
+
+def cmd_lit_review(args: argparse.Namespace) -> int:
+    from . import lit_review
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    res = lit_review.generate_literature_review(
+        conn,
+        ciphers=args.ciphers or None,
+        family=args.family or None,
+        method=args.method or None,
+        query_text=args.query or None,
+        since_year=int(args.since) if args.since else None,
+        limit_papers=int(args.limit),
+    )
+    if args.out_md:
+        Path(args.out_md).write_text(res["markdown"], encoding="utf-8")
+    if args.out_tex:
+        Path(args.out_tex).write_text(res["latex_section"], encoding="utf-8")
+    if args.out_bib:
+        Path(args.out_bib).write_text(res["bibtex"], encoding="utf-8")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    s = res["summary"]
+    print(
+        f"=== 📚 相关工作综述与 SOTA 对比表：{res['scope']['title']} ===\n"
+        f"  覆盖：算法={s['ciphers_count']} | 攻击基准={s['attacks_count']} | 对齐文献={s['papers_count']}（2024+ 前沿 {s['recent_2024_plus_count']} 篇）| BibTeX={s['bibtex_keys_count']}"
+    )
+    if not any((args.out_md, args.out_tex, args.out_bib)):
+        print("\n" + res["markdown"][:2200])
+    else:
+        print(f"  已写出：md={args.out_md or '-'} | tex={args.out_tex or '-'} | bib={args.out_bib or '-'}")
+    return 0
 
 
 def main(argv: Optional[list[str]] = None) -> int:

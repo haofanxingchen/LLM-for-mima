@@ -10,6 +10,7 @@
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <a class="btn" href="{{ url_for('director_page', topic='研究 ' ~ cipher.name ~ ' (' ~ cipher.slug ~ ') 的最新密码分析前沿、可验证区分器与安全边界', autorun=1) }}">🏛️ 交给 AI 研究团队</a>
     <a class="btn-secondary" href="{{ url_for('research_gate_page', goal='评估对 ' ~ cipher.name ~ ' (' ~ cipher.slug ~ ') 开展新密码分析方向有没有人做过、值不值得做', autorun=1) }}">🧭 查重与价值评估</a>
+    <a class="btn-secondary" href="{{ url_for('lit_review_page', ciphers=cipher.slug) }}">📚 综述 &amp; LaTeX 表</a>
     <a class="btn-secondary" href="{{ url_for('missions_page', cipher=cipher.slug) }}">🔭 启动长程探索</a>
     <a class="btn-secondary" href="{{ url_for('copilot_page', prompt='请全面分析 ' ~ cipher.name ~ ' 的密码学性质、可执行实验与最新文献', autorun=1) }}">✨ 用副驾分析 {{ cipher.name }}</a>
     <button type="button" class="btn-secondary" id="live-kat-btn" data-slug="{{ cipher.slug }}">✅ 现场校验测试向量</button>

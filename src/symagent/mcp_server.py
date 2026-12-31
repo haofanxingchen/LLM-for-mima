@@ -753,6 +753,21 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_lit_review",
+        "description": "Generate an automated multi-paper related-work literature survey, Overleaf-ready LaTeX booktabs SOTA attack table, unexplored gap radar, and 1-to-1 grounded BibTeX from the verified SymAgent KB.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "ciphers": {"type": "string", "description": "Comma-separated cipher slugs (e.g. 'ascon,ascon-aead128,ascon-80pq')"},
+                "family": {"type": "string"},
+                "method": {"type": "string"},
+                "query": {"type": "string"},
+                "since_year": {"type": "integer"},
+                "limit_papers": {"type": "integer", "default": 35},
+            },
+        },
+    },
 ]
 
 
@@ -1352,6 +1367,19 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if act in ("dismiss_noise", "approve_recommended"):
                 return inbox_curator.batch_curate_inbox(conn, action=act)
             return inbox_curator.triage_inbox_drafts(conn, limit=int(args.get("limit") or 50))
+
+        if name == "symagent_lit_review":
+            from . import lit_review
+
+            return lit_review.generate_literature_review(
+                conn,
+                ciphers=args.get("ciphers") or None,
+                family=(str(args.get("family") or "").strip() or None),
+                method=(str(args.get("method") or "").strip() or None),
+                query_text=(str(args.get("query") or "").strip() or None),
+                since_year=int(args["since_year"]) if args.get("since_year") else None,
+                limit_papers=int(args.get("limit_papers") or 35),
+            )
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

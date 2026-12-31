@@ -3520,6 +3520,115 @@ def create_app(db_path: Path | None = None) -> Flask:
         )
         return jsonify({"ok": True, **res})
 
+    @app.route("/lit-review")
+    def lit_review_page():
+        from urllib.parse import urlencode
+        from .. import lit_review
+
+        conn = get_db()
+        ciphers_arg = (request.args.get("ciphers") or request.args.get("cipher") or "").strip()
+        family_arg = (request.args.get("family") or "").strip()
+        method_arg = (request.args.get("method") or "").strip()
+        q_arg = (request.args.get("q") or "").strip()
+        since_raw = (request.args.get("since") or "").strip()
+        since_int = int(since_raw) if since_raw.isdigit() else None
+
+        # Default to Ascon family showcase if landing cold without query params
+        if not any((ciphers_arg, family_arg, method_arg, q_arg)):
+            ciphers_arg = "ascon,ascon-aead128,ascon-80pq"
+
+        review = lit_review.generate_literature_review(
+            conn,
+            ciphers=ciphers_arg,
+            family=family_arg or None,
+            method=method_arg or None,
+            query_text=q_arg or None,
+            since_year=since_int,
+        )
+        all_ciphers = [dict(r) for r in query(conn, "SELECT slug, name, family FROM ciphers ORDER BY slug")]
+        families = sorted({str(c["family"]) for c in all_ciphers if c.get("family")})
+        params = {
+            "ciphers": ciphers_arg,
+            "family": family_arg,
+            "method": method_arg,
+            "q": q_arg,
+            "since": since_int or "",
+        }
+        qs_raw = urlencode({k: v for k, v in params.items() if v})
+        return render_template(
+            "lit_review.html",
+            review=review,
+            params=params,
+            qs_raw=qs_raw,
+            all_ciphers=all_ciphers,
+            families=families,
+        )
+
+    @app.route("/api/lit-review", methods=["GET", "POST"])
+    def api_lit_review():
+        from .. import lit_review
+
+        conn = get_db()
+        body = request.get_json(silent=True) if request.method == "POST" else {}
+        body = body or {}
+        ciphers_arg = body.get("ciphers") or body.get("cipher") or request.args.get("ciphers") or request.args.get("cipher")
+        family_arg = body.get("family") or request.args.get("family")
+        method_arg = body.get("method") or request.args.get("method")
+        q_arg = body.get("query") or body.get("q") or request.args.get("q") or request.args.get("query")
+        since_raw = body.get("since_year") or body.get("since") or request.args.get("since")
+        since_int = int(since_raw) if str(since_raw or "").isdigit() else None
+        limit_p = int(body.get("limit_papers") or request.args.get("limit") or 40)
+        res = lit_review.generate_literature_review(
+            conn,
+            ciphers=ciphers_arg,
+            family=(str(family_arg).strip() or None) if family_arg else None,
+            method=(str(method_arg).strip() or None) if method_arg else None,
+            query_text=(str(q_arg).strip() or None) if q_arg else None,
+            since_year=since_int,
+            limit_papers=limit_p,
+        )
+        return jsonify(res)
+
+    @app.route("/api/lit-review/export.bib")
+    def api_lit_review_export_bib():
+        from .. import lit_review
+
+        conn = get_db()
+        since_raw = (request.args.get("since") or "").strip()
+        res = lit_review.generate_literature_review(
+            conn,
+            ciphers=request.args.get("ciphers") or request.args.get("cipher") or None,
+            family=request.args.get("family") or None,
+            method=request.args.get("method") or None,
+            query_text=request.args.get("q") or request.args.get("query") or None,
+            since_year=int(since_raw) if since_raw.isdigit() else None,
+        )
+        return Response(
+            res["bibtex"],
+            mimetype="application/x-bibtex; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="related_work.bib"'},
+        )
+
+    @app.route("/api/lit-review/export.md")
+    def api_lit_review_export_md():
+        from .. import lit_review
+
+        conn = get_db()
+        since_raw = (request.args.get("since") or "").strip()
+        res = lit_review.generate_literature_review(
+            conn,
+            ciphers=request.args.get("ciphers") or request.args.get("cipher") or None,
+            family=request.args.get("family") or None,
+            method=request.args.get("method") or None,
+            query_text=request.args.get("q") or request.args.get("query") or None,
+            since_year=int(since_raw) if since_raw.isdigit() else None,
+        )
+        return Response(
+            res["markdown"],
+            mimetype="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="literature_review.md"'},
+        )
+
     @app.route("/health")
     def health():
         return jsonify({"ok": True, "platform": cfg["platform"]["name"]})
