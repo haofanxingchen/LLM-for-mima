@@ -567,6 +567,54 @@ def create_app(db_path: Path | None = None) -> Flask:
             is_starred=(slug in starred_keys),
         )
 
+    @app.route("/ciphers/<slug>/dossier")
+    def cipher_dossier_page(slug: str):
+        from .. import dossier as _dossier
+
+        conn = get_db()
+        run_solvers = request.args.get("solvers", "1").strip().lower() not in ("0", "false", "no")
+        res = _dossier.generate_cipher_dossier(conn, slug, run_solvers=run_solvers)
+        if not res.get("ok"):
+            abort(404)
+        return render_template("cipher_dossier.html", dossier=res)
+
+    @app.route("/api/ciphers/<slug>/dossier")
+    def api_cipher_dossier(slug: str):
+        from .. import dossier as _dossier
+
+        conn = get_db()
+        run_solvers = request.args.get("solvers", "1").strip().lower() not in ("0", "false", "no")
+        res = _dossier.generate_cipher_dossier(conn, slug, run_solvers=run_solvers)
+        return jsonify(res), (200 if res.get("ok") else 404)
+
+    @app.route("/api/ciphers/<slug>/dossier.md")
+    def api_cipher_dossier_md(slug: str):
+        from .. import dossier as _dossier
+
+        conn = get_db()
+        res = _dossier.generate_cipher_dossier(conn, slug, run_solvers=True)
+        if not res.get("ok"):
+            abort(404)
+        return Response(
+            res["markdown"],
+            mimetype="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}_dossier.md"'},
+        )
+
+    @app.route("/api/ciphers/<slug>/dossier.tex")
+    def api_cipher_dossier_tex(slug: str):
+        from .. import dossier as _dossier
+
+        conn = get_db()
+        res = _dossier.generate_cipher_dossier(conn, slug, run_solvers=True)
+        if not res.get("ok"):
+            abort(404)
+        return Response(
+            res["latex"],
+            mimetype="application/x-tex; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{slug}_dossier.tex"'},
+        )
+
     @app.route("/search")
     def search_page():
         conn = get_db()

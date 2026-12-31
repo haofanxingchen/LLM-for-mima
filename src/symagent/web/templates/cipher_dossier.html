@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ dossier.cipher.name }} · 一键综合安全体检档案{% endblock %}
+{% block content %}
+<p class="small muted">
+  <a href="{{ url_for('ciphers') }}">算法库</a> /
+  <a href="{{ url_for('cipher_detail', slug=dossier.cipher.slug) }}">{{ dossier.cipher.name }}</a> /
+  综合安全体检档案
+</p>
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">🛡️ {{ dossier.cipher.name }} 综合安全体检档案</h1>
+    <p class="muted small" style="margin:6px 0 0">
+      实时生成（耗时 {{ dossier.elapsed_seconds }}s）· 100% 确定性实测与零幻觉文献引用
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn" href="{{ url_for('api_cipher_dossier_md', slug=dossier.cipher.slug) }}">⬇️ 下载 Markdown 档案</a>
+    <a class="btn-secondary" href="{{ url_for('api_cipher_dossier_tex', slug=dossier.cipher.slug) }}">📐 导出 Overleaf LaTeX</a>
+    <a class="btn-secondary" href="{{ url_for('api_cipher_dossier', slug=dossier.cipher.slug) }}" target="_blank">JSON API</a>
+    <a class="btn-secondary" href="{{ url_for('director_page', topic='基于安全体检档案深化研究 ' ~ dossier.cipher.name ~ ' (' ~ dossier.cipher.slug ~ ') 的未探索攻击方向与安全边界', autorun=1) }}">🏛️ 交给 AI 科研团队</a>
+  </div>
+</div>
+
+<div class="grid cols-4" style="margin-bottom:14px">
+  <div class="card stat">
+    <div class="value" style="color:{{ 'var(--good)' if dossier.kat_verification.ok else 'var(--warn)' }}">{{ dossier.kat_verification.passed }}/{{ dossier.kat_verification.total }}</div>
+    <div class="label">现场 KAT 核验</div>
+    <div class="hint">{{ '100% PASS' if dossier.kat_verification.ok else '需排查' }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ dossier.frontier.security_margin_pct if dossier.frontier.security_margin_pct is not none else '-' }}%</div>
+    <div class="label">公开安全裕度</div>
+    <div class="hint">{{ dossier.frontier.best_rounds_reached or '-' }} / {{ dossier.frontier.total_rounds or dossier.cipher.rounds or '-' }} 轮</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ dossier.standards | length }}</div>
+    <div class="label">权威标准关联</div>
+    <div class="hint">{{ dossier.cipher.family or '-' }} · {{ dossier.cipher.year or '-' }}</div>
+  </div>
+  <div class="card stat">
+    <div class="value">{{ dossier.solver_audit.engines_executed | length }}</div>
+    <div class="label">实时求解器审计</div>
+    <div class="hint">{{ dossier.literature_review.summary.papers_count if dossier.literature_review.summary else 0 }} 篇对齐文献</div>
+  </div>
+</div>
+
+{% if dossier.solver_audit.engines_executed %}
+<section class="card" style="margin-bottom:14px">
+  <h2 style="margin-top:0">🧮 自动化求解器实时审计结论</h2>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+    {% for eng in dossier.solver_audit.engines_executed %}
+      <span class="badge good">✓ {{ eng }}</span>
+    {% endfor %}
+  </div>
+  <pre style="max-height:360px;overflow:auto">{{ dossier.solver_audit.results | json_pretty }}</pre>
+</section>
+{% endif %}
+
+{% if dossier.literature_review.unexplored_methods %}
+<section class="card" style="margin-bottom:14px">
+  <h2 style="margin-top:0">🎯 研究空白雷达（尚未记录的分析维度）</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    {% for m in dossier.literature_review.unexplored_methods %}
+      <a class="badge info" href="{{ url_for('director_page', topic='探索对 ' ~ dossier.cipher.name ~ ' (' ~ dossier.cipher.slug ~ ') 开展 ' ~ m ~ ' 密码分析的可行性与边界') }}">🏛️ {{ m }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="card" style="margin-bottom:14px">
+  <h2 style="margin-top:0">📄 完整 Markdown 安全体检报告</h2>
+  <pre style="white-space:pre-wrap;max-height:540px;overflow:auto">{{ dossier.markdown }}</pre>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0">📐 Overleaf LaTeX 章节 + 1-to-1 BibTeX</h2>
+  <pre style="white-space:pre-wrap;max-height:380px;overflow:auto">{{ dossier.latex }}</pre>
+</section>
+{% endblock %}

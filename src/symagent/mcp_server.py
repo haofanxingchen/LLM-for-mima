@@ -808,6 +808,18 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_cipher_dossier",
+        "description": "Generate a comprehensive one-click deterministic cryptographic security dossier for any cipher slug (live KATs, standards, SOTA frontier, live SPN/S-box/CipherDAG/KR/Quantum solvers, gap radar, Markdown, Overleaf LaTeX & grounded BibTeX).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cipher": {"type": "string", "description": "Cipher slug, e.g. 'present', 'aes', 'ascon', 'spook', 'scarf'"},
+                "run_solvers": {"type": "boolean", "default": True},
+            },
+            "required": ["cipher"],
+        },
+    },
 ]
 
 
@@ -1477,6 +1489,15 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if bool(args.get("include_latex", True)):
                 out["latex_table"] = _sc.to_latex_table(sc)
             return out
+
+        if name == "symagent_cipher_dossier":
+            from . import dossier as _dossier
+
+            return _dossier.generate_cipher_dossier(
+                conn,
+                str(args.get("cipher") or ""),
+                run_solvers=bool(args.get("run_solvers", True)),
+            )
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

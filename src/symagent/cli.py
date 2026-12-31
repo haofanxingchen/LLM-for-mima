@@ -4719,6 +4719,15 @@ def build_parser() -> argparse.ArgumentParser:
     bdg_p.add_argument("--json", action="store_true")
     bdg_p.set_defaults(func=cmd_budget)
 
+    dos_p = sub.add_parser("dossier", help="🛡️ 一键生成指定对称密码的综合安全体检档案（KAT/前沿/求解器/综述/LaTeX）")
+    dos_p.add_argument("cipher", help="算法 slug，例如 aes / present / ascon / spook / scarf")
+    dos_p.add_argument("--no-solvers", action="store_true", help="跳过实时 CP-SAT/KR 求解器以加速秒级返回")
+    dos_p.add_argument("--out-md", default="", help="保存 Markdown 安全档案到指定路径")
+    dos_p.add_argument("--out-tex", default="", help="保存 Overleaf LaTeX 章节到指定路径")
+    dos_p.add_argument("--out-bib", default="", help="保存 1-to-1 对齐 BibTeX 到指定路径")
+    dos_p.add_argument("--json", action="store_true")
+    dos_p.set_defaults(func=cmd_dossier)
+
     return p
 
 
@@ -6005,6 +6014,36 @@ def cmd_budget(args: argparse.Namespace) -> int:
     print(f"  上限配置：SYMAGENT_MAX_COST_USD={st['max_cost_usd']} | SYMAGENT_DAILY_BUDGET_USD={st['daily_limit_usd']}")
     print(f"  行前预估（{est['researchers']} 研究员 × {est['model']}，缓存命中 {est['assumed_cache_hit_rate']}%）："
           f"{est['estimated_cost_usd']} USD（未缓存 {est['uncached_cost_usd']} USD，省 {est['estimated_savings_usd']} USD）")
+    return 0
+
+
+def cmd_dossier(args: argparse.Namespace) -> int:
+    from . import dossier as _dossier
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    res = _dossier.generate_cipher_dossier(conn, args.cipher, run_solvers=not bool(args.no_solvers))
+    if not res.get("ok"):
+        print(f"❌ {res.get('error')}", file=sys.stderr)
+        return 1
+    if args.out_md:
+        Path(args.out_md).write_text(res["markdown"], encoding="utf-8")
+    if args.out_tex:
+        Path(args.out_tex).write_text(res["latex"], encoding="utf-8")
+    if args.out_bib:
+        Path(args.out_bib).write_text(res["bibtex"], encoding="utf-8")
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    c = res["cipher"]
+    kat = res["kat_verification"]
+    fr = res["frontier"]
+    print(f"=== 🛡️ {c['name']} ({c['slug']}) 综合安全体检档案 ({res['elapsed_seconds']}s) ===")
+    print(f"  KAT 核验：{kat['passed']}/{kat['total']} PASS | 安全裕度：{fr.get('security_margin_pct')}% | 标准：{len(res['standards'])} 项 | 实时求解器：{res['solver_audit']['engines_executed']}")
+    if not any((args.out_md, args.out_tex, args.out_bib)):
+        print("\n" + res["markdown"][:2200])
+    else:
+        print(f"  已写出：md={args.out_md or '-'} | tex={args.out_tex or '-'} | bib={args.out_bib or '-'}")
     return 0
 
 

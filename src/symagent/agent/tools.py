@@ -1516,6 +1516,21 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "generate_cipher_dossier",
+            "description": "Generate a complete one-click deterministic cryptographic security dossier for any cipher slug: live KAT verification, standards, SOTA attack frontier, live SPN/S-box/CipherDAG/Key-Recovery/Quantum solver audit, unexplored attack-method gaps, Markdown report, Overleaf LaTeX section, and 1-to-1 grounded BibTeX.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "description": "Cipher slug, e.g. 'present', 'aes', 'ascon', 'spook', 'scarf'"},
+                    "run_solvers": {"type": "boolean", "default": True},
+                },
+                "required": ["cipher"],
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1579,6 +1594,7 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "manage_research_project",
         "hunt_kb_and_research_gaps",
         "get_budget_and_scorecard",
+        "generate_cipher_dossier",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -3502,6 +3518,18 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             if bool(arguments.get("include_latex", True)):
                 out["latex_table"] = _sc.to_latex_table(sc)
             return {"ok": True, "result": out}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "generate_cipher_dossier":
+        from .. import dossier as _dossier
+
+        try:
+            res = _dossier.generate_cipher_dossier(
+                ctx.conn,
+                str(arguments.get("cipher") or ""),
+                run_solvers=bool(arguments.get("run_solvers", True)),
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":
