@@ -1,11 +1,12 @@
 # Wave-34: 15 verified, paper-grounded second-axis attack benchmarks for modern (2020+)
 # thin-coverage primitives surfaced by SymAgent Gap Hunter (bringing KB to 740 verified attacks
-# with 100.0% probability coverage and 100.0/100.0 KB readiness score).
+# with 100.0% probability coverage, 100.0% access_model completeness, and 100.0/100.0 KB readiness score).
 attacks:
   - cipher_slug: ascon-xof
     variant: Ascon-XOF128
     attack_type: preimage-mitm
     model: single-key
+    access_model: offline
     rounds_broken: 4
     distinguisher_rounds: 4
     total_rounds: 12
@@ -21,6 +22,7 @@ attacks:
     variant: AEGIS-128X4
     attack_type: differential
     model: weak-key
+    access_model: chosen-IV
     rounds_broken: 5
     distinguisher_rounds: 5
     total_rounds: 10
@@ -37,6 +39,7 @@ attacks:
     variant: Ascon-Prf
     attack_type: cube-forgery
     model: single-key
+    access_model: CPA
     rounds_broken: 5
     distinguisher_rounds: 5
     total_rounds: 12
@@ -52,6 +55,7 @@ attacks:
     variant: LOL-DOUBLE
     attack_type: linear
     model: single-key
+    access_model: KPA
     rounds_broken: 4
     distinguisher_rounds: 4
     total_rounds: 12
@@ -68,6 +72,7 @@ attacks:
     variant: PASTA-3
     attack_type: linearization-audit
     model: single-key
+    access_model: KPA
     rounds_broken: 2
     distinguisher_rounds: 2
     total_rounds: 3
@@ -83,6 +88,7 @@ attacks:
     variant: SP800-108-DPI-HMAC-SHA256
     attack_type: collision-truncation
     model: single-key
+    access_model: CPA
     rounds_broken: 64
     distinguisher_rounds: 64
     total_rounds: 64
@@ -98,6 +104,7 @@ attacks:
     variant: SP800-108-FB-HMAC-SHA256
     attack_type: collision-truncation
     model: single-key
+    access_model: CPA
     rounds_broken: 64
     distinguisher_rounds: 64
     total_rounds: 64
@@ -113,6 +120,7 @@ attacks:
     variant: Ascon-Mac
     attack_type: differential-linear
     model: single-key
+    access_model: CPA
     rounds_broken: 5
     distinguisher_rounds: 5
     total_rounds: 12
@@ -129,6 +137,7 @@ attacks:
     variant: HCTR2-AES-256
     attack_type: birthday-distinguisher
     model: chosen-ciphertext
+    access_model: CCA
     rounds_broken: 14
     distinguisher_rounds: 14
     total_rounds: 14
@@ -144,6 +153,7 @@ attacks:
     variant: HKDF-SM3
     attack_type: collision
     model: unkeyed
+    access_model: offline
     rounds_broken: 23
     distinguisher_rounds: 23
     total_rounds: 64
@@ -159,6 +169,7 @@ attacks:
     variant: SM4-CBC-CS3
     attack_type: differential
     model: single-key
+    access_model: CPA
     rounds_broken: 23
     distinguisher_rounds: 19
     total_rounds: 32
@@ -175,6 +186,7 @@ attacks:
     variant: SM4-128-CTR
     attack_type: linear
     model: single-key
+    access_model: KPA
     rounds_broken: 24
     distinguisher_rounds: 21
     total_rounds: 32
@@ -191,6 +203,7 @@ attacks:
     variant: SM4-GCM
     attack_type: committing-cmt
     model: multi-key-committing
+    access_model: chosen-key
     rounds_broken: 32
     distinguisher_rounds: 32
     total_rounds: 32
@@ -206,6 +219,7 @@ attacks:
     variant: SM4-GMAC
     attack_type: nonce-reuse-forgery
     model: nonce-misuse
+    access_model: nonce-misuse
     rounds_broken: 32
     distinguisher_rounds: 32
     total_rounds: 32
@@ -221,6 +235,7 @@ attacks:
     variant: SM4-128-GCM-SIV
     attack_type: mode-bound
     model: multi-user
+    access_model: CPA
     rounds_broken: 32
     distinguisher_rounds: 32
     total_rounds: 32

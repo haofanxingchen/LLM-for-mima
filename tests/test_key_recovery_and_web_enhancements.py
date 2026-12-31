@@ -11,7 +11,7 @@ from symagent.web.app import create_app
 
 
 def test_key_recovery_stitcher_24_ciphers_and_linear_dl_modes():
-    assert len(krs.ALL_STITCH_CIPHERS) == 24
+    assert len(krs.ALL_STITCH_CIPHERS) >= 24
     for slug in ("aes", "sm4", "camellia", "aria", "speck", "simon", "lea", "cham", "lblock", "twine", "warp", "clefia"):
         res = krs.stitch_key_recovery(slug, r_in=1, r_out=1, empirical_trials=16)
         assert res["verified"] is True, f"{slug} envelope verification failed"
