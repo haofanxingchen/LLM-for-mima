@@ -1584,6 +1584,58 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "smart_cipher_picker",
+            "description": "Machine-callable structured picker & alias resolver over all 380 ciphers in `cipher_action_index`: filter by 5-tier lifecycle status (common/hot/deprecated/legacy/academic), family, exact solver capability (spn_cpsat, sbox_8bit_fwht, cipher_dag, key_recovery_stitcher, tweakey_cpsat, impossible_zc, quantum_maxdepth), key bits, safety margin, PQ readiness, or resolve any Chinese/standard alias & get migration advice.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "resolve": {"type": "string", "description": "Optional cipher slug, Chinese alias, or standard ID (e.g. '国密SM4', 'FIPS 197', 'Triple-DES') to return its full machine-callable manifest & migration advice"},
+                    "status": {"type": "string", "enum": ["common", "hot", "deprecated", "legacy", "academic"]},
+                    "family": {"type": "string"},
+                    "solver": {"type": "string", "description": "Solver capability ID, e.g. 'spn_cpsat', 'tweakey_cpsat', 'key_recovery_stitcher', 'quantum_maxdepth', 'sbox_8bit_fwht', 'cipher_dag', 'impossible_zc'"},
+                    "min_key_bits": {"type": "integer"},
+                    "pq_ready": {"type": "boolean", "default": False},
+                    "query": {"type": "string"},
+                    "limit": {"type": "integer", "default": 20},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "auto_analyze_cipher",
+            "description": "Universal one-click automated cipher analyzer: accepts any cipher slug, Chinese alias, or international/national standard ID (e.g. '国密SM4', 'Rijndael', 'SP 800-232', 'Triple-DES', 'SKINNY-128-128'), automatically dispatches live KAT verification, SAC 50% avalanche test, all applicable formal/component solvers, deprecated-cipher migration recommendations, and outputs a structured report + Chinese executive Markdown.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cipher": {"type": "string", "description": "Cipher slug, Chinese alias, or standard ID"},
+                    "depth": {"type": "string", "enum": ["quick", "standard", "deep"], "default": "standard"},
+                },
+                "required": ["cipher"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_daily_research_briefing",
+            "description": "Generate SymAgent's automated daily research & compliance briefing (380-cipher KB health, 5-tier lifecycle breakdown, top high-value hot research opportunities with multi-solver support, deprecated-cipher migration watchlist, anti-scoop watchlist, inbox drafts, recent Director runs, and DeepSeek budget) or run a batch compliance & SAC avalanche audit across a lifecycle tier, portfolio, or alias list.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "mode": {"type": "string", "enum": ["briefing", "batch_audit"], "default": "briefing"},
+                    "status": {"type": "string", "description": "For batch_audit: lifecycle tier (deprecated/hot/common/legacy/academic)"},
+                    "portfolio_id": {"type": "string", "description": "For batch_audit: curated portfolio preset ID"},
+                    "ciphers": {"type": "string", "description": "For batch_audit: comma-separated cipher slugs or aliases"},
+                    "limit": {"type": "integer", "default": 15},
+                },
+            },
+        },
+    },
 ]
 
 # Deterministic core + domain tool groups for DeepSeek-friendly compact tool routing.
@@ -1651,6 +1703,9 @@ TOOL_GROUPS: Dict[str, tuple[str, ...]] = {
         "get_security_heatmap",
         "run_cipher_playground",
         "assess_cipher_portfolio",
+        "smart_cipher_picker",
+        "auto_analyze_cipher",
+        "get_daily_research_briefing",
         "list_experiments",
         "get_experiment",
         "frontier_scan",
@@ -3636,6 +3691,59 @@ def execute_tool(name: str, arguments: Dict[str, Any], ctx: ToolContext) -> Dict
             if bool(arguments.get("include_csv", False)):
                 out["csv"] = _pf.to_csv(rep)
             return {"ok": True, "result": out}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "smart_cipher_picker":
+        from .. import kb_dispatch as _kbd
+
+        try:
+            resolve_q = str(arguments.get("resolve") or "").strip()
+            if resolve_q:
+                res = _kbd.get_cipher_manifest(ctx.conn, resolve_q)
+                return {"ok": bool(res.get("ok")), "result": res}
+            res = _kbd.smart_select_ciphers(
+                ctx.conn,
+                status=arguments.get("status"),
+                family=arguments.get("family"),
+                solver=arguments.get("solver"),
+                min_key_bits=arguments.get("min_key_bits"),
+                pq_ready=bool(arguments.get("pq_ready", False)),
+                query_text=arguments.get("query"),
+                limit=int(arguments.get("limit") or 20),
+            )
+            return {"ok": True, "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "auto_analyze_cipher":
+        from .. import kb_dispatch as _kbd
+
+        try:
+            res = _kbd.auto_analyze_cipher(
+                ctx.conn,
+                str(arguments.get("cipher") or "present"),
+                depth=str(arguments.get("depth") or "standard"),
+            )
+            return {"ok": bool(res.get("ok")), "result": res}
+        except Exception as exc:
+            return {"ok": False, "result": str(exc)}
+    if name == "get_daily_research_briefing":
+        from .. import automation_hub as _ah
+
+        try:
+            mode = str(arguments.get("mode") or "briefing").strip().lower()
+            if mode == "batch_audit":
+                raw_c = arguments.get("ciphers")
+                c_list = [x.strip() for x in str(raw_c).replace("，", ",").split(",") if x.strip()] if raw_c else None
+                res = _ah.run_batch_cipher_audit(
+                    ctx.conn,
+                    status=arguments.get("status"),
+                    portfolio_id=arguments.get("portfolio_id"),
+                    ciphers=c_list,
+                    limit=int(arguments.get("limit") or 15),
+                )
+            else:
+                res = _ah.generate_daily_briefing(ctx.conn)
+            return {"ok": bool(res.get("ok")), "result": res}
         except Exception as exc:
             return {"ok": False, "result": str(exc)}
     if name == "finish":

@@ -864,6 +864,49 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_smart_pick",
+        "description": "Machine-callable structured cipher picker, Chinese/standard alias resolver, and deprecated-cipher migration advisor over all 380 ciphers in SQLite `cipher_action_index`.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "resolve": {"type": "string", "description": "Optional cipher slug, Chinese alias, or standard ID (e.g. '国密SM4', 'FIPS 197', 'Triple-DES') to fetch its manifest & migration advice"},
+                "status": {"type": "string", "enum": ["common", "hot", "deprecated", "legacy", "academic"]},
+                "family": {"type": "string"},
+                "solver": {"type": "string"},
+                "min_key_bits": {"type": "integer"},
+                "pq_ready": {"type": "boolean", "default": False},
+                "query": {"type": "string"},
+                "limit": {"type": "integer", "default": 20},
+            },
+        },
+    },
+    {
+        "name": "symagent_auto_analyze",
+        "description": "Universal one-click automated cipher analyzer: resolves any cipher slug, Chinese alias, or standard ID, runs live KAT + SAC 50% avalanche + all applicable formal/component solvers + deprecated migration advisor, and returns structured JSON + Chinese executive Markdown.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cipher": {"type": "string", "description": "Cipher slug, Chinese alias, or standard ID"},
+                "depth": {"type": "string", "enum": ["quick", "standard", "deep"], "default": "standard"},
+            },
+            "required": ["cipher"],
+        },
+    },
+    {
+        "name": "symagent_daily_briefing",
+        "description": "Generate SymAgent's automated daily research & compliance briefing (380-cipher KB health, 5-tier lifecycle counts, hot opportunities, deprecated migration watchlist, watchlist/inbox/budget) or run a batch compliance & SAC audit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {"type": "string", "enum": ["briefing", "batch_audit"], "default": "briefing"},
+                "status": {"type": "string"},
+                "portfolio_id": {"type": "string"},
+                "ciphers": {"type": "string"},
+                "limit": {"type": "integer", "default": 15},
+            },
+        },
+    },
 ]
 
 
@@ -1585,6 +1628,48 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
             if bool(args.get("include_csv", False)):
                 out["csv"] = _pf.to_csv(rep)
             return out
+
+        if name == "symagent_smart_pick":
+            from . import kb_dispatch as _kbd
+
+            resolve_q = str(args.get("resolve") or "").strip()
+            if resolve_q:
+                return _kbd.get_cipher_manifest(conn, resolve_q)
+            return _kbd.smart_select_ciphers(
+                conn,
+                status=args.get("status"),
+                family=args.get("family"),
+                solver=args.get("solver"),
+                min_key_bits=args.get("min_key_bits"),
+                pq_ready=bool(args.get("pq_ready", False)),
+                query_text=args.get("query"),
+                limit=int(args.get("limit") or 20),
+            )
+
+        if name == "symagent_auto_analyze":
+            from . import kb_dispatch as _kbd
+
+            return _kbd.auto_analyze_cipher(
+                conn,
+                str(args.get("cipher") or "present"),
+                depth=str(args.get("depth") or "standard"),
+            )
+
+        if name == "symagent_daily_briefing":
+            from . import automation_hub as _ah
+
+            mode = str(args.get("mode") or "briefing").strip().lower()
+            if mode == "batch_audit":
+                raw_c = args.get("ciphers")
+                c_list = [x.strip() for x in str(raw_c).replace("，", ",").split(",") if x.strip()] if raw_c else None
+                return _ah.run_batch_cipher_audit(
+                    conn,
+                    status=args.get("status"),
+                    portfolio_id=args.get("portfolio_id"),
+                    ciphers=c_list,
+                    limit=int(args.get("limit") or 15),
+                )
+            return _ah.generate_daily_briefing(conn)
 
         raise KeyError(f"unknown MCP tool: {name}")
     finally:

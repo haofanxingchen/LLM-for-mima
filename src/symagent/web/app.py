@@ -235,6 +235,8 @@ def create_app(db_path: Path | None = None) -> Flask:
         ql = q.lower()
         conn = get_db()
         pages = [
+            {"title": "🤖 一键全自动密码分析 (/auto-analyze)", "url": "/auto-analyze", "kind": "page", "desc": "输入算法名/中文简称/标准号，自动匹配求解器、校验 KAT/雪崩并生成废弃迁移建议"},
+            {"title": "📰 每日科研简报与批量合规审计 (/briefing)", "url": "/briefing", "kind": "page", "desc": "380 算法定位健康全景、前沿热点切入点、废弃迁移警戒与一键批量合规审计（CSV/MD）"},
             {"title": "✨ 智能副驾 Copilot", "url": "/copilot", "kind": "page", "desc": "DeepSeek R1/V3 混合编排 · 多轮续聊 · 内联 SVG/TikZ"},
             {"title": "🏛️ AI 自主科研团队统筹台 (/director)", "url": "/director", "kind": "page", "desc": "只需提一个主题：AI 首席研究员自主查重、动态组建研究员、分配任务并统筹管理"},
             {"title": "📁 科研课题项目工作台 (/projects)", "url": "/projects", "kind": "page", "desc": "聚合 AI 团队运行、查重、监控与算法并一键导出 SHA-256 科研交付包 (.zip)"},

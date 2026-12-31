@@ -4769,6 +4769,41 @@ def build_parser() -> argparse.ArgumentParser:
     pf_p.add_argument("--json", action="store_true")
     pf_p.set_defaults(func=cmd_portfolio)
 
+    pk_p = sub.add_parser("pick", help="🧭 按 5 级定位/家族/可执行求解器/密钥长度/抗量子筛选算法或解析中文与标准别名")
+    pk_p.add_argument("--resolve", default="", help="解析单个别名/标准号并输出机器可调用清单（如 国密SM4 / FIPS 197 / Triple-DES）")
+    pk_p.add_argument("--status", choices=["common", "hot", "deprecated", "legacy", "academic"], default=None, help="按 5 级使用定位筛选")
+    pk_p.add_argument("--family", default=None, help="按家族筛选（block/aead/hash/stream/mac/permutation/tweakable 等）")
+    pk_p.add_argument("--solver", default=None, help="按求解能力筛选（spn_cpsat/sbox_8bit_fwht/cipher_dag/key_recovery_stitcher/tweakey_cpsat/impossible_zc/quantum_maxdepth）")
+    pk_p.add_argument("--min-key-bits", type=int, default=None, help="最小密钥/摘要长度过滤（如 256）")
+    pk_p.add_argument("--pq-ready", action="store_true", help="仅显示非废弃且 >=256-bit 抗量子就绪算法")
+    pk_p.add_argument("--q", default=None, help="附加关键词筛选")
+    pk_p.add_argument("--limit", type=int, default=25)
+    pk_p.add_argument("--json", action="store_true")
+    pk_p.set_defaults(func=cmd_pick)
+
+    aa_p = sub.add_parser("auto", help="🤖 通用一键全自动密码分析（支持算法名/中文简称/标准号 + 自动匹配全部求解器与迁移建议）")
+    aa_p.add_argument("cipher", help="算法 slug、中文别名或标准编号（如 国密SM4 / FIPS 197 / SP 800-232 / SKINNY-128-128 / Triple-DES）")
+    aa_p.add_argument("--depth", choices=["quick", "standard", "deep"], default="standard", help="分析深度（默认 standard）")
+    aa_p.add_argument("--out-md", default="", help="将 Markdown 执行报告写入文件")
+    aa_p.add_argument("--json", action="store_true")
+    aa_p.set_defaults(func=cmd_auto)
+
+    br_p = sub.add_parser("briefing", help="📰 生成每日自动科研与安全合规简报（全库健康/热点切入点/废弃迁移/监控与预算）")
+    br_p.add_argument("--top-gaps", type=int, default=6)
+    br_p.add_argument("--out-md", default="", help="将 Markdown 简报写入文件")
+    br_p.add_argument("--json", action="store_true")
+    br_p.set_defaults(func=cmd_briefing)
+
+    ba_p = sub.add_parser("batch-audit", help="📦 批量运行算法 KAT 校验、SAC 雪崩测试、废弃合规识别与迁移建议")
+    ba_p.add_argument("--status", choices=["common", "hot", "deprecated", "legacy", "academic"], default=None)
+    ba_p.add_argument("--portfolio", default=None, help="预置组合 ID（如 china-gm / nist-lwc-finalists / pqc-256bit）")
+    ba_p.add_argument("--ciphers", default="", help="自定义逗号分隔算法或别名列表（如 国密SM4,Triple-DES,MD5）")
+    ba_p.add_argument("--limit", type=int, default=20)
+    ba_p.add_argument("--out-csv", default="")
+    ba_p.add_argument("--out-md", default="")
+    ba_p.add_argument("--json", action="store_true")
+    ba_p.set_defaults(func=cmd_batch_audit)
+
     return p
 
 
@@ -6185,6 +6220,112 @@ def cmd_portfolio(args: argparse.Namespace) -> int:
         )
     if args.out_csv or args.out_tex:
         print(f"  已写出：csv={args.out_csv or '-'} | tex={args.out_tex or '-'}")
+    return 0
+
+
+def cmd_pick(args: argparse.Namespace) -> int:
+    from . import kb_dispatch
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    if args.resolve:
+        res = kb_dispatch.get_cipher_manifest(conn, args.resolve)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0 if res.get("ok") else 1
+        if not res.get("ok"):
+            print(f"❌ {res.get('error')}")
+            for c in res.get("candidates") or []:
+                print(f"  候选：{c['slug']} ({c['name']}) {c['lifecycle_badge']}")
+            return 1
+        c = res["cipher"]
+        print(f"=== 🧭 别名解析与能力清单：{c['name']} ({c['slug']}) {c['lifecycle_badge']} ===")
+        print(f"  匹配方式: {res['resolved']['match_type']} ({int(round(res['resolved']['confidence']*100))}%) | 家族: {c['family']} | 最大密钥: {c['key_bits_max'] or '-'}b | 安全裕度: {c['safety_margin_pct'] if c['safety_margin_pct'] is not None else '-'}%")
+        print(f"  可用引擎 ({res['solver_count']}): {', '.join(res['solver_ids'])}")
+        if res.get("migration") and res["migration"].get("needs_migration"):
+            recs = ", ".join(r["slug"] for r in res["migration"]["recommendations"])
+            print(f"  ⛔ 迁移建议: {recs} | 对比: {res['migration']['compare_url']}")
+        return 0
+
+    res = kb_dispatch.smart_select_ciphers(
+        conn,
+        status=args.status,
+        family=args.family,
+        solver=args.solver,
+        min_key_bits=args.min_key_bits,
+        pq_ready=bool(args.pq_ready),
+        query_text=args.q,
+        limit=args.limit,
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    print(f"=== 🧭 SymAgent 智能选型结果：匹配 {res['total_matched']} 项（显示前 {res['returned']} 项） ===")
+    for it in res["items"]:
+        m_txt = f"{it['safety_margin_pct']}%" if it["safety_margin_pct"] is not None else "-"
+        print(f"  - {it['slug']:22s} | {it['lifecycle_badge']:8s} | {it['family']:11s} | 引擎 {it['solver_count']:2d} | 密钥 {str(it['key_bits_max'] or '-'):>4s}b | 裕度 {m_txt:>6s}")
+    return 0
+
+
+def cmd_auto(args: argparse.Namespace) -> int:
+    from . import kb_dispatch
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    rep = kb_dispatch.auto_analyze_cipher(conn, args.cipher, depth=args.depth)
+    if args.out_md and rep.get("ok"):
+        Path(args.out_md).write_text(rep["markdown"], encoding="utf-8")
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return 0 if rep.get("ok") else 1
+    if not rep.get("ok"):
+        print(f"❌ {rep.get('error')}")
+        for c in rep.get("candidates") or []:
+            print(f"  候选：{c['slug']} ({c['name']}) {c['lifecycle_badge']}")
+        return 1
+    print(rep["markdown"])
+    return 0
+
+
+def cmd_briefing(args: argparse.Namespace) -> int:
+    from . import automation_hub
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    rep = automation_hub.generate_daily_briefing(conn, top_gaps=args.top_gaps)
+    if args.out_md:
+        Path(args.out_md).write_text(rep["markdown"], encoding="utf-8")
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return 0
+    print(rep["markdown"])
+    return 0
+
+
+def cmd_batch_audit(args: argparse.Namespace) -> int:
+    from . import automation_hub
+
+    conn = _conn()
+    kb.ensure_kb_initialized(conn, verbose=not getattr(args, "json", False))
+    c_list = [x.strip() for x in args.ciphers.replace("，", ",").split(",") if x.strip()] if args.ciphers else None
+    rep = automation_hub.run_batch_cipher_audit(
+        conn,
+        status=args.status,
+        portfolio_id=args.portfolio,
+        ciphers=c_list,
+        limit=args.limit,
+    )
+    if args.out_csv and rep.get("ok"):
+        Path(args.out_csv).write_text(automation_hub.to_batch_csv(rep), encoding="utf-8")
+    if args.out_md and rep.get("ok"):
+        Path(args.out_md).write_text(rep["markdown"], encoding="utf-8")
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+        return 0 if rep.get("ok") else 1
+    if not rep.get("ok"):
+        print(f"❌ {rep.get('error')}")
+        return 1
+    print(rep["markdown"])
     return 0
 
 

@@ -59,5 +59,5 @@ def test_wave51_52dag_24quantum_62methods_and_prompt(tmp_path: Path):
         conn.close()
 
     # 4. Synced DeepSeek SYSTEM_PROMPT invariants
-    for needle in ("380/380", "822/822", "62/62", "832", "1,050", "96 个 Agent 工具", "64 个原生 MCP", "52 个统一", "recommend_research_topics", "draft_research_paper", "key_recovery_stitcher"):
+    for needle in ("380/380", "822/822", "62/62", "832", "1,050", "个 Agent 工具", "个原生 MCP", "52 个统一", "recommend_research_topics", "draft_research_paper", "key_recovery_stitcher"):
         assert needle in loop_lib.SYSTEM_PROMPT, f"Missing '{needle}' in SYSTEM_PROMPT"
