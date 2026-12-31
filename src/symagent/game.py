@@ -17,6 +17,7 @@ import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 
 import requests
 
@@ -53,9 +54,20 @@ def _token() -> str:
     return ""
 
 
+def _loopback_proxies(url: str) -> Optional[Dict[str, Optional[str]]]:
+    """Never route local loopback game-controller RPCs through an external HTTP proxy."""
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except Exception:
+        host = ""
+    if host in ("127.0.0.1", "localhost", "::1"):
+        return {"http": None, "https": None}
+    return None
+
+
 def _health(url: str) -> bool:
     try:
-        response = requests.get(f"{url}/health", timeout=1.0)
+        response = requests.get(f"{url}/health", timeout=1.0, proxies=_loopback_proxies(url))
         return response.status_code == 200 and bool(response.json().get("ok"))
     except Exception:
         return False
@@ -146,7 +158,9 @@ def _post(path: str, payload: Dict[str, Any], timeout: float = 300.0) -> Dict[st
     if token:
         headers["X-Game-Token"] = token
     try:
-        response = requests.post(f"{url}{path}", json=payload, headers=headers, timeout=timeout)
+        response = requests.post(
+            f"{url}{path}", json=payload, headers=headers, timeout=timeout, proxies=_loopback_proxies(url)
+        )
     except requests.RequestException as exc:
         raise RuntimeError(f"game controller request failed: {exc}") from exc
     try:
@@ -165,7 +179,7 @@ def controller_status() -> Dict[str, Any]:
         return {"mode": "inproc", "sessions": len(game_controller.STATE.list())}
     try:
         url = _url()
-        response = requests.get(f"{url}/health", timeout=2.0)
+        response = requests.get(f"{url}/health", timeout=2.0, proxies=_loopback_proxies(url))
         return {"mode": "http", "url": url, **response.json()}
     except Exception as exc:
         return {"mode": "http", "ok": False, "error": str(exc)}
@@ -183,7 +197,7 @@ def stop_controller() -> Dict[str, Any]:
         token = str(data.get("token") or "")
         if url:
             headers = {"X-Game-Token": token} if token else {}
-            requests.post(f"{url}/stop", json={}, headers=headers, timeout=2.0)
+            requests.post(f"{url}/stop", json={}, headers=headers, timeout=2.0, proxies=_loopback_proxies(url))
         path.unlink(missing_ok=True)
         return {"ok": True, "url": url, "pid": data.get("pid")}
     except Exception as exc:

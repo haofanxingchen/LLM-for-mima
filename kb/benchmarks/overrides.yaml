@@ -463,7 +463,7 @@ overrides:
   - match: {cipher_slug: des, variant: DES, attack_type: differential, rounds_broken: 16, source_slug: doi-10-1007-3-540-48071-4-34}
     set: {distinguisher_rounds: 13}
     reason: "Biham-Shamir full 16-round DES attack uses a 13-round characteristic with probability ~2^-47.2"
-  - match: {cipher_slug: des, variant: DES, attack_type: linear-methodology, rounds_broken: 16, source_slug: doi-10-46586-tosc-v2018-i2-79-110}
+  - match: {cipher_slug: des, variant: DES, attack_type: linear, rounds_broken: 16, source_slug: doi-10-46586-tosc-v2018-i2-79-110}
     set: {distinguisher_rounds: 14}
     reason: "Matsui 14-round linear approximation underlies the 16-round DES linear attack; methodology paper reuses it"
 

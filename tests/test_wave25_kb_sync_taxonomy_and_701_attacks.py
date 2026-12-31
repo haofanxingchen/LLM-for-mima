@@ -80,6 +80,13 @@ def test_kb_sync_pipeline_web_api_cli_and_mcp_55(tmp_path: Path, synced_db: Path
         assert res["kb_audit"]["total_issues"] == 0
         assert res["unclassified_papers"] == 0
         assert res["coverage_2024_plus"]["missing_subcategories_count"] == 0
+
+        # Also verify cipher_attack_rounds.md exporter produces all 356 ciphers & 701+ attacks
+        rounds_md = tmp_path / "cipher_attack_rounds.md"
+        rinfo = kb_sync.export_cipher_attack_rounds_md(conn, rounds_md)
+        assert rinfo["ciphers"] >= 356 and rinfo["attacks"] >= 701 and rinfo["papers"] >= 1050
+        txt = rounds_md.read_text(encoding="utf-8")
+        assert "356 种对称密码算法" in txt and "aegis-128x2" in txt and "hctr2" in txt
     finally:
         conn.close()
 

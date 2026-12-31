@@ -20,6 +20,10 @@ cipher:
     slim_steps: 7
     big_steps: 11
     tag_bits: 128
+    round_function: 基于 384-bit ARX 置换 Sparkle384（每步对 6 个 64-bit 分支并行应用 Alzette ARX-box 后接线性 Feistel 混合），数据吸收/加密采用 7 步（slim）与 Beetle 速率白化反馈，初始化与终结采用 11 步（big）。
+    key_schedule: 128-bit 密钥置于容量部、256-bit Nonce 置于速率部直接初始化 384-bit 海绵状态，终结前于容量部注入密钥与域分离常量。
+    round_constants: Sparkle 8 个 32-bit 轮常量 c0..c7（含 B7E15162 等）与 6 个 Alzette 32-bit 固定常量。
+    linear_layer: Sparkle384 6 分支双字 Feistel 线性混合层 L6（ell 函数与左右半部交换扩散）与 Alzette 循环移位。
 variants:
 - name: Schwaemm256-128
   block_bits: 256

@@ -163,9 +163,9 @@ def test_http_controller_token_is_enforced(tmp_path, monkeypatch):
     try:
         session = _start(conn)
         assert session["id"] == 1
-        assert requests.get(f"{url}/sessions", timeout=2).status_code == 401
+        assert requests.get(f"{url}/sessions", timeout=2, proxies={"http": None, "https": None}).status_code == 401
         assert requests.get(
-            f"{url}/sessions", headers={"X-Game-Token": "secret-token"}, timeout=2
+            f"{url}/sessions", headers={"X-Game-Token": "secret-token"}, timeout=2, proxies={"http": None, "https": None}
         ).status_code == 200
     finally:
         server.shutdown()

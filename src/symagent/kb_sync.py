@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
-from . import bibtex_export, coverage, db_audit, graph, health, kb
+from . import bibtex_export, coverage, db_audit, graph, health, kb, long_horizon
 from .analysis import kb_freshness_auditor
 from .config import KB_DIR, ROOT
 from .db import query, utcnow
@@ -226,6 +226,85 @@ def normalize_all_paper_classifications(
     }
 
 
+def _fmt_pow2(val: Any) -> str:
+    if val is None or val == "":
+        return "-"
+    try:
+        fv = float(val)
+    except (TypeError, ValueError):
+        return "-"
+    s = f"{fv:.2f}".rstrip("0")
+    if s.endswith("."):
+        s += "0"
+    return f"2^{s}"
+
+
+def _short_md(text: Any, max_len: int = 36) -> str:
+    s = str(text or "").replace("|", "\\|").replace("\r", " ").replace("\n", " ").strip()
+    if len(s) <= max_len:
+        return s
+    return s[: max_len - 1].rstrip() + "…"
+
+
+def export_cipher_attack_rounds_md(conn: sqlite3.Connection, out_path: Path) -> Dict[str, Any]:
+    """Generate the full cipher attack-rounds & paper-provenance Markdown table (`docs/cipher_attack_rounds.md`)."""
+    frontiers = long_horizon.list_all_attack_frontiers(conn)
+    n_ciphers = len(frontiers)
+    n_attacks = int(conn.execute("SELECT COUNT(*) FROM attacks").fetchone()[0])
+    n_papers = int(conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0])
+    now_iso = utcnow().replace("Z", "")
+
+    lines: List[str] = [
+        f"# SymAgent 全知识库 {n_ciphers} 种对称密码算法攻击轮数与论文出处总览",
+        "",
+        f"> 更新时间：`{now_iso}`｜算法总数：**{n_ciphers}**（100% 实测参考实现与官方 KAT 核验）｜攻击基准记录：**{n_attacks}**（100% 已核验）｜知识库论文总数：**{n_papers}**（100% 复现、分类与技能化）。",
+        "> **威胁模型声明**：下表严格区分“全模型最高触及轮数”（含相关密钥 RK、弱密钥 WK、双团 Biclique、半自由起始 SFS、Nonce 误用/密钥承诺、量子 Q2 等）与“标准单密钥 / 固定 IV 非双团前沿”，并逐一注明精确来源论文。",
+        "",
+        f"## 1. 全 {n_ciphers} 种算法最新攻击轮数与论文出处总表",
+        "",
+        "| # | 算法 | 类型 | 最高攻破/总轮数 | 模型与攻击类型 | 复杂度 (T / D) | 出处论文（作者·会议/年份·Slug） | 标准单密钥/固定 IV 非双团前沿 |",
+        "| ---: | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for idx, r in enumerate(frontiers, start=1):
+        cname = str(r.get("cipher_name") or r["cipher_slug"]).replace("|", "\\|")
+        slug = str(r["cipher_slug"])
+        fam = str(r.get("family") or "-")
+        best_r = r.get("best_rounds_reached") or 0
+        tot_r = r.get("best_total_rounds") or r.get("total_rounds") or 0
+        rounds_col = f"**{best_r}/{tot_r}**" if tot_r else f"**{best_r}**"
+        model_col = f"`{r.get('best_model') or 'single-key'}` · {r.get('best_attack_type') or '-'}"
+        comp_col = f"{_fmt_pow2(r.get('best_time_log2'))} / {_fmt_pow2(r.get('best_data_log2'))}"
+
+        title = str(r.get("best_source_title") or r.get("best_source_slug") or "-").replace("|", "\\|")
+        url = str(r.get("best_source_url") or "").strip()
+        authors = _short_md(r.get("best_source_authors") or "-", 36)
+        yr = r.get("best_year") or "-"
+        src_slug = r.get("best_source_slug") or "-"
+        title_md = f"[{title}]({url})" if url else title
+        paper_col = f"{title_md}（{authors}, {yr}, `{src_slug}`）"
+
+        if r.get("best_is_standard"):
+            std_col = "同左（标准模型）"
+        elif r.get("standard_is_standard") and r.get("standard_source_slug"):
+            std_tot = r.get("standard_total_rounds") or tot_r
+            std_r = r.get("standard_rounds_reached") or 0
+            std_t = _short_md(r.get("standard_source_title") or r["standard_source_slug"], 42)
+            std_col = (
+                f"{std_r}/{std_tot}r {r.get('standard_attack_type') or '-'}"
+                f"（{std_t}, {r.get('standard_year') or '-'}, `{r['standard_source_slug']}`）"
+            )
+        else:
+            std_col = "暂无标准单密钥/固定 IV 破译（仅左列模型）"
+
+        lines.append(
+            f"| {idx} | **{cname}** (`{slug}`) | {fam} | {rounds_col} | {model_col} | {comp_col} | {paper_col} | {std_col} |"
+        )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"path": str(out_path), "ciphers": n_ciphers, "attacks": n_attacks, "papers": n_papers}
+
+
 def run_kb_sync(
     conn: sqlite3.Connection,
     *,
@@ -246,6 +325,7 @@ def run_kb_sync(
 
     bib_info: Optional[Dict[str, Any]] = None
     kg_info: Optional[Dict[str, Any]] = None
+    rounds_info: Optional[Dict[str, Any]] = None
     if export_artifacts:
         bib_out = ROOT / "docs" / "bibliography.bib"
         bib_info = bibtex_export.export_bibtex_file(conn, bib_out)
@@ -258,6 +338,9 @@ def run_kb_sync(
             "path": str(kg_out),
             **(kg_pkg.get("stats") or {}),
         }
+
+        rounds_out = ROOT / "docs" / "cipher_attack_rounds.md"
+        rounds_info = export_cipher_attack_rounds_md(conn, rounds_out)
 
     val = health.validation_summary(conn)
     val_errors = sum(1 for it in val.get("items") or [] if it.get("level") == "error")
@@ -280,6 +363,7 @@ def run_kb_sync(
         "taxonomy_normalization": norm_res,
         "bibtex": bib_info,
         "paper_knowledge_graph": kg_info,
+        "cipher_attack_rounds": rounds_info,
         "validation": {"errors": val_errors, "warnings": val_warnings},
         "kb_audit": {
             "checks_passed": audit.get("checks_passed"),

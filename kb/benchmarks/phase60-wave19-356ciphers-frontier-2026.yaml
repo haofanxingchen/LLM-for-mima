@@ -16,19 +16,20 @@ attacks:
     进一步将 Accordion 模式推至超生日界）。
 - cipher_slug: aegis-128x2
   variant: AEGIS-128X2
-  attack_type: linear
-  model: known-plaintext
-  access_model: known-plaintext
+  attack_type: committing-cmt
+  model: nonce-misuse
+  access_model: CPA
+  distinguisher_rounds: 10
   rounds_broken: 10
   total_rounds: 10
-  time_log2: 128.0
-  data_log2: 128.0
-  memory_log2: 64.0
-  year: 2025
-  source_slug: liu2025aegis-multidim-tosc
+  time_log2: 48.0
+  data_log2: 4.0
+  memory_log2: 40.0
+  year: 2024
+  source_slug: derbez2024committing-aes-aead
   verified: true
-  notes: AEGIS-128X2 双通道结构继承 AEGIS-128L 密钥流线性偏差特征，ToSC 2025 多维线性分析评估其密钥流区分界仍满足 128-bit
-    安全声称，单通道弱密钥与 Nonce 重用须严格规避。
+  notes: AEGIS-128X2 双通道结构继承 AEGIS-128L 的 CMT-1/CMT-4 密钥承诺碰撞弱点（Derbez 等 ToSC 2024 给出 2^48
+    复杂度攻击）；而在单密钥 Nonce 唯一前提下其多维线性区分界仍保持高于 2^128 安全声称（ToSC 2025）。
 - cipher_slug: ciminion
   variant: Ciminion-Goldilocks-t3
   attack_type: algebraic

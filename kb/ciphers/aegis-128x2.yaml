@@ -19,6 +19,10 @@ cipher:
     init_rounds: 10
     final_rounds: 7
     tag_bits: 128
+    round_function: 每拍并行驱动两条域分离的 8×128-bit AEGIS-128L 状态通道（每通道 8 路单轮 AESRound），初始化 10 轮、每拍处理 64 字节（512 比特）数据、终结 7 轮并异或双通道状态生成 128-bit 标签。
+    key_schedule: 128-bit 密钥与 128-bit Nonce 按通道域分离参数直接载入双通道 8 级状态并与 Fibonacci 常量 C0/C1 混合。
+    round_constants: Fibonacci 常量 C0 = 000101020305080d1522375990e97962 与 C1 = db3d18556dc22ff12011314273b528dd（加通道域标识）。
+    linear_layer: 双通道 16 路并行单轮 AES ShiftRows + MixColumns 线性扩散与 8 块环形状态移位。
 variants:
 - name: AEGIS-128X2
   block_bits: 512

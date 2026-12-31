@@ -18,6 +18,10 @@ cipher:
     external_rounds: 6
     internal_rounds: 10
     sbox_exp: 7
+    round_function: Hades 策略 16 轮素域置换（R_F=6 外轮全非线性二次 Lai-Massey 双射 + R_P=10 内轮单通道 x^7 幂映射 S 盒）。
+    key_schedule: 无密钥公开置换（key_bits=0），用于海绵模式吸收与零知识证明电路哈希。
+    round_constants: 每轮 4 个独立 F_p（Goldilocks）域加轮常量 rc_{r,j}。
+    linear_layer: 外轮采用高效 MDS 矩阵 M_E，内轮采用对角加全 1 矩阵 M_I = diag(μ) + J 以最小化 Plonk/R1CS 乘法约束。
 variants:
 - name: Neptune-Goldilocks-t4
   block_bits: 256

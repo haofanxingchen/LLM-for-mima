@@ -21,6 +21,10 @@ cipher:
     tag_bits: 128
     init_rounds: 20
     final_rounds: 20
+    round_function: 8×128-bit 状态每步并行执行 4 路完整 AES 加密轮，20 轮初始化/终结，每拍吸收并加密 256 比特（2×128-bit）数据并输出 128-bit 认证标签。
+    key_schedule: 256-bit 密钥拆分为 K0||K1 与 128-bit Nonce 及常量 Z0/Z1 直接装载至 8 级状态寄存器。
+    round_constants: 两个 128-bit 初始常数 Z0 = 428a2f98d728ae227137449123ef65cd 与 Z1 = b5c0fbcfec4d3b2fe9b5dba58189dbbc。
+    linear_layer: 8 块 128-bit 状态轮转置换结合每拍 4 路并行 AES ShiftRows/MixColumns 扩散层。
 variants:
 - name: Rocca
   block_bits: 256

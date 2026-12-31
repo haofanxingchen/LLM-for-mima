@@ -17,6 +17,10 @@ cipher:
     state_elements: 3
     rounds: 14
     mults_per_round: 1
+    round_function: 14 轮大素域 F_p（Goldilocks p = 2^64 - 2^32 + 1）3 元状态迭代 Toffoli 门 (a, b, c) -> (c + a*b, b, a) 与可逆线性仿射混合，每轮仅 1 次域乘法。
+    key_schedule: 192-bit 密钥编码为 3 个 F_p 域元素，通过首轮域加与置换轮常量注入状态。
+    round_constants: 每轮 3 个源自 Shake256 域分离生成的 F_p 伪随机仿射轮常量 rc_i。
+    linear_layer: F_p^3 上每轮可逆 3×3 仿射与分支重排混合矩阵。
 variants:
 - name: Ciminion-Goldilocks-t3
   block_bits: 192

@@ -18,6 +18,10 @@ cipher:
     tweak_bits: arbitrary
     universal_hash: POLYVAL over GF(2^128)
     stream_layer: XCTR(AES)
+    round_function: 宽分组可调加密（Hash-Encrypt-XCTR-Hash）：先以 POLYVAL(H, T||R) 掩蔽首块并做 AES-128 单块加密，再以 XCTR(AES-128) 加密主体，最后以 POLYVAL(H, T||V) 掩蔽输出首块。
+    key_schedule: 单 AES-128 主密钥扩展 10 轮子密钥，并以 H = AES_K(0^128) 与 L = AES_K(1^128) 派生 POLYVAL 密钥及计数器偏移。
+    round_constants: AES-128 标准轮常量 Rcon[1..10]（0x01..0x36）及 XCTR 计数器偏移常量 L = AES_K(1)。
+    linear_layer: GF(2^128) POLYVAL 通用多项式哈希线性扩散层结合 AES-128 ShiftRows/MixColumns。
 variants:
 - name: HCTR2-AES-128
   block_bits: 128
