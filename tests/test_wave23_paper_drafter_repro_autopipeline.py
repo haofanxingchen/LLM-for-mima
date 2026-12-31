@@ -206,10 +206,10 @@ def test_web_overleaf_repro_cross_page_cli_agent_88_and_mcp_54(tmp_path: Path, s
     routed_solver, _ = tools_lib.route_tool_schemas("分析 PRESENT 的差分和 S 盒", tools_lib.TOOL_SCHEMAS)
     assert len(routed_solver) <= 35
 
-    # MCP Server 2.9 (54 native tools)
+    # MCP Server >= 54 native tools
     list_resp = mcp_server.handle_jsonrpc({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, db_path=db_path)
     mcp_names = {t["name"] for t in list_resp["result"]["tools"]}
-    assert len(mcp_names) == 54
+    assert len(mcp_names) >= 54
     assert "symagent_draft_research_paper" in mcp_names
     assert "symagent_autopipeline" in mcp_names
 

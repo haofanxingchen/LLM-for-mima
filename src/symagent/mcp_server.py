@@ -731,6 +731,17 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "symagent_kb_sync",
+        "description": "One-command full SymAgent KB synchronization: re-ingest all YAML sources into SQLite, rebuild FTS5, refresh BibTeX and paper knowledge graph, and verify 0 validation errors + 17/17 forensic KB audit + 2024+ coverage.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "export_artifacts": {"type": "boolean", "default": True},
+                "fix_fts": {"type": "boolean", "default": True},
+            },
+        },
+    },
 ]
 
 
@@ -1311,6 +1322,16 @@ def call_tool(name: str, arguments: Dict[str, Any], *, db_path: Optional[Path] =
                 online_prior_art=bool(args.get("online_prior_art", False)),
                 paper_style=str(args.get("paper_style") or "zh_thesis"),
                 register_watchlist=bool(args.get("register_watchlist", True)),
+            )
+
+        if name == "symagent_kb_sync":
+            from . import kb_sync
+
+            return kb_sync.run_kb_sync(
+                conn,
+                export_artifacts=bool(args.get("export_artifacts", True)),
+                fix_fts=bool(args.get("fix_fts", True)),
+                normalize_taxonomy=False,
             )
 
         raise KeyError(f"unknown MCP tool: {name}")

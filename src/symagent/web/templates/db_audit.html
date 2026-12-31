@@ -90,8 +90,33 @@
     <label><input name="fix_stale" value="1" type="checkbox"> 标记陈旧 running 为 abandoned</label>
     <label><input name="fix_fts" value="1" type="checkbox"> 重建 FTS</label>
     <button type="submit">执行安全维护</button>
+    <button type="button" id="kb-sync-btn" class="btn-secondary">🔄 一键全库闭环同步（Ingest + FTS + BibTeX + 图谱 + 17维审计）</button>
   </form>
+  <div id="kb-sync-msg" class="small muted" style="margin-top:8px"></div>
   <p class="small muted">不会自动删除论文、攻击、计划或证据。备份请用 <code>symagent db-backup</code>。</p>
+  <script>
+  (function () {
+    const btn = document.getElementById('kb-sync-btn');
+    const msg = document.getElementById('kb-sync-msg');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      msg.textContent = '⏳ 正在执行全库闭环同步（YAML 导入 + FTS + BibTeX + 论文图谱 + 17 维取证审计）…';
+      try {
+        const resp = await fetch('/api/kb/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = await resp.json();
+        const au = d.kb_audit || {};
+        const cv = d.coverage_2024_plus || {};
+        msg.textContent = (d.ok ? '✅ ' : '⚠️ ') + `同步完成（${d.elapsed_seconds}s）：17 维审计 ${au.checks_passed}/${au.checks_total} PASS（异常 ${au.total_issues}）· 未分类文献 ${d.unclassified_papers} · 2024+ 空白子类 ${cv.missing_subcategories_count}`;
+        window.symagentToast && window.symagentToast(d.ok ? '🔄 全库闭环同步通过！' : '⚠️ 同步发现异常项，请查看明细', d.ok ? 'good' : 'warn');
+      } catch (err) {
+        msg.textContent = '❌ 同步失败：' + err;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  })();
+  </script>
 </div>
 
 <h2>记录数</h2>

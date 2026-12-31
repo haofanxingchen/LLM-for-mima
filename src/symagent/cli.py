@@ -4641,6 +4641,12 @@ def build_parser() -> argparse.ArgumentParser:
     ap_p.add_argument("--json", action="store_true")
     ap_p.set_defaults(func=cmd_autopipeline)
 
+    ks_p = sub.add_parser("kb-sync", help="🔄 一键全库闭环同步（YAML 导入 + FTS 重建 + BibTeX/论文图谱刷新 + 校验 + 17 维审计 + 覆盖检查）")
+    ks_p.add_argument("--no-export", action="store_true", help="跳过重新写出 docs/bibliography.bib 与 data/paper_knowledge_graph.json")
+    ks_p.add_argument("--normalize-taxonomy", action="store_true", help="同时将全部未分类/非规范分类文献规范写入 kb/literature/classification.yaml")
+    ks_p.add_argument("--json", action="store_true")
+    ks_p.set_defaults(func=cmd_kb_sync)
+
     return p
 
 
@@ -5764,6 +5770,32 @@ def cmd_autopipeline(args: argparse.Namespace) -> int:
     else:
         print(res.get("summary_md") or "")
         print(f"📁 全部产物已归档至：{res.get('out_dir')}（汇总报告：{res.get('summary_path')}）")
+    return 0 if res.get("ok") else 1
+
+
+def cmd_kb_sync(args: argparse.Namespace) -> int:
+    from . import kb_sync
+
+    conn = _conn()
+    res = kb_sync.run_kb_sync(
+        conn,
+        export_artifacts=not bool(getattr(args, "no_export", False)),
+        fix_fts=True,
+        normalize_taxonomy=bool(getattr(args, "normalize_taxonomy", False)),
+    )
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2, default=str))
+    else:
+        au = res["kb_audit"]
+        cv = res["coverage_2024_plus"]
+        va = res["validation"]
+        print(
+            f"=== 🔄 SymAgent 全库闭环同步完成 ({res['elapsed_seconds']}s) ===\n"
+            f"  导入：ciphers={res['ingest'].get('ciphers')} | papers={res['ingest'].get('papers')} | attacks={res['ingest'].get('attacks')} | standards={res['ingest'].get('standards')}\n"
+            f"  数据校验：errors={va['errors']} | warnings={va['warnings']}\n"
+            f"  17 维取证审计：{au['checks_passed']}/{au['checks_total']} PASS (issues={au['total_issues']})\n"
+            f"  2024+ 覆盖：recent={cv['recent_papers']} 篇 | 空白子类={cv['missing_subcategories_count']} | 未分类文献={res['unclassified_papers']}"
+        )
     return 0 if res.get("ok") else 1
 
 

@@ -1501,6 +1501,21 @@ def create_app(db_path: Path | None = None) -> Flask:
         flash(f"数据库维护完成：{result}", "good")
         return redirect(url_for("db_audit_page"))
 
+    @app.route("/api/kb/sync", methods=["POST"])
+    def api_kb_sync():
+        from .. import kb_sync
+
+        body = request.get_json(silent=True) or {}
+        res = kb_sync.run_kb_sync(
+            get_db(),
+            export_artifacts=bool(body.get("export_artifacts", True)),
+            fix_fts=bool(body.get("fix_fts", True)),
+            normalize_taxonomy=bool(body.get("normalize_taxonomy", False)),
+        )
+        _DB_AUDIT_CACHE.clear()
+        _PAPER_GRAPH_CACHE.clear()
+        return jsonify(res), (200 if res.get("ok") else 500)
+
     @app.route("/api/stats")
     def api_stats():
         return jsonify(kb.stats(get_db()))
