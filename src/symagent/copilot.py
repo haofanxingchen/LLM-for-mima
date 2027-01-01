@@ -622,7 +622,7 @@ def build_autonomous_plan(conn: sqlite3.Connection, prompt: str) -> Tuple[Dict[s
     if "prior_art_gate" in intents:
         add_step(
             "自主查资料与立项价值评估（本地 KB + 在线文献 + 活记忆）",
-            "自动对照本地 356 算法/691 核验攻击/1,050 文献，并并发查询 ePrint/OpenAlex/Crossref/arXiv/DBLP 与 GRAVEYARD 死路，研判“有没有人做过、值不值得做”与替代方向。",
+            "自动对照本地 380 算法/832 核验攻击/1,050 文献，并并发查询 ePrint/OpenAlex/Crossref/arXiv/DBLP 与 GRAVEYARD 死路，研判“有没有人做过、值不值得做”与替代方向。",
             "assess_research_value",
             {
                 "goal": prompt,

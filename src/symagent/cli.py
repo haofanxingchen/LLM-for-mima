@@ -4648,7 +4648,7 @@ def build_parser() -> argparse.ArgumentParser:
     dir_p.add_argument("--json", action="store_true")
     dir_p.set_defaults(func=cmd_director)
 
-    rec_p = sub.add_parser("recommend-topics", help="🎯 AI 自动选题推荐：从 356 算法 × 691 攻击中挖掘今天最值得研究的空白课题")
+    rec_p = sub.add_parser("recommend-topics", help="🎯 AI 自动选题推荐：从 380 算法 × 832 攻击中挖掘今天最值得研究的空白课题")
     rec_p.add_argument("--family", default=None, help="可选按算法家族过滤（block/aead/hash/stream/permutation/mode）")
     rec_p.add_argument("--limit", type=int, default=8)
     rec_p.add_argument("--json", action="store_true")

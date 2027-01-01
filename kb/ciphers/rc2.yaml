@@ -23,17 +23,17 @@ variants:
     block_bits: 64
     key_bits: 64
     rounds: 18
-    notes: RFC 2268 Section 5 Vector #1（63-bit 有效密钥）
+    notes: "RFC 2268 Section 5 Vector #1（63-bit 有效密钥）"
   - name: RC2-64
     block_bits: 64
     key_bits: 64
     rounds: 18
-    notes: RFC 2268 Section 5 Vector #2（64-bit 有效密钥）
+    notes: "RFC 2268 Section 5 Vector #2（64-bit 有效密钥）"
   - name: RC2-128
     block_bits: 64
     key_bits: 128
     rounds: 18
-    notes: RFC 2268 Section 5 Vector #4（128-bit 有效密钥）
+    notes: "RFC 2268 Section 5 Vector #4（128-bit 有效密钥）"
 components:
   - kind: sbox
     name: RC2 PITABLE 8-bit key-schedule permutation
@@ -47,18 +47,18 @@ test_vectors:
     ciphertext_hex: "ebb773f993278eff"
     source: IETF RFC 2268 Section 5 Official Test Vector 1 (effective key = 63 bits)
     verified: true
-    notes: RFC 2268 官方测试向量 #1 逐比特核验通过。
+    notes: "RFC 2268 官方测试向量 #1 逐比特核验通过。"
   - variant: RC2-64
     key_hex: "ffffffffffffffff"
     plaintext_hex: "ffffffffffffffff"
     ciphertext_hex: "278b27e42e2f0d49"
     source: IETF RFC 2268 Section 5 Official Test Vector 2 (effective key = 64 bits)
     verified: true
-    notes: RFC 2268 官方测试向量 #2 逐比特核验通过。
+    notes: "RFC 2268 官方测试向量 #2 逐比特核验通过。"
   - variant: RC2-128
     key_hex: "88bca90e90875a7f0f79c384627bafb2"
     plaintext_hex: "0000000000000000"
     ciphertext_hex: "2269552ab0f85ca6"
     source: IETF RFC 2268 Section 5 Official Test Vector 4 (effective key = 128 bits)
     verified: true
-    notes: RFC 2268 官方测试向量 #4 逐比特核验通过。
+    notes: "RFC 2268 官方测试向量 #4 逐比特核验通过。"

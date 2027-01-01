@@ -123,9 +123,15 @@ def list_playground_ciphers(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
 
 
 def get_cipher_playground_defaults(conn: sqlite3.Connection, slug: str) -> Dict[str, Any]:
-    """Load official/reference KAT defaults for any of the 380 implemented ciphers."""
+    """Load official/reference KAT defaults for any of the 380 implemented ciphers (with alias support)."""
     sl = str(slug or "").strip().lower()
     impl = set(supported_ciphers())
+    if sl not in impl:
+        from . import kb_dispatch as _kbd
+
+        resolved = _kbd.resolve_cipher_slug(conn, slug)
+        if resolved.get("ok") and float(resolved.get("confidence") or 0) >= 0.85 and resolved["slug"] in impl:
+            sl = str(resolved["slug"])
     if sl not in impl:
         return {"ok": False, "error": f"cipher '{slug}' is not implemented in SymAgent"}
 

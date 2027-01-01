@@ -84,7 +84,7 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "category": "solver",
         "description": "OR-Tools CP-SAT 精确求证明最优差分/线性活跃 S 盒下界与轨迹",
         "cli_template": "symagent auto {slug} --depth standard",
-        "web_template": "/spn-lab",
+        "web_template": "/workbench",
         "agent_tool": "run_spn_cpsat_search",
         "mcp_tool": "symagent_spn_cpsat_search",
     },
@@ -94,7 +94,7 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "badge": "🥪 三明治",
         "category": "solver",
         "description": "精确 BCT 回飞镖连通表与 DLCT 差分-线性连接表三明治概率评估",
-        "cli_template": "symagent key-recovery-lab {slug}",
+        "cli_template": "symagent key-recovery --cipher {slug}",
         "web_template": "/key-recovery-lab",
         "agent_tool": "run_key_recovery_stitcher",
         "mcp_tool": "symagent_key_recovery_stitch",
@@ -105,7 +105,7 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "badge": "🎲 8-bit S盒",
         "category": "component",
         "description": "精确计算 8-bit S 盒 DDT、FWHT LAT、代数次数、BCT 与差分分支数",
-        "cli_template": "symagent sbox-analyze {sbox_key}",
+        "cli_template": "symagent audit-sboxes-8bit",
         "web_template": "/sbox-explorer",
         "agent_tool": "analyze_sbox_exact",
         "mcp_tool": "symagent_sbox_analyze",
@@ -116,8 +116,8 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "badge": "📐 CipherDAG",
         "category": "formal",
         "description": "统一中间表示（IR）与图级 S 盒/ARX/Feistel 形式化建模",
-        "cli_template": "symagent formal-export {dag_preset}",
-        "web_template": "/formal-export",
+        "cli_template": "symagent dag-prove --cipher {dag_preset}",
+        "web_template": "/formal-studio",
         "agent_tool": "export_formal_models",
         "mcp_tool": "symagent_formal_export",
     },
@@ -127,8 +127,8 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "badge": "📤 四格式导出",
         "category": "formal",
         "description": "一键导出 SMT-LIB2 / MiniZinc / MILP-LP / DIMACS-CNF 外部求解器模型",
-        "cli_template": "symagent formal-export {dag_preset}",
-        "web_template": "/formal-export",
+        "cli_template": "symagent export-model --cipher {dag_preset}",
+        "web_template": "/formal-studio",
         "agent_tool": "export_formal_models",
         "mcp_tool": "symagent_formal_export",
     },
@@ -138,7 +138,7 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "badge": "🔑 密钥恢复",
         "category": "attack",
         "description": "区分器前后双向密钥恢复扩展（Differential / Linear / Integral 三范式 + TikZ 图）",
-        "cli_template": "symagent key-recovery-lab {kr_key}",
+        "cli_template": "symagent key-recovery --cipher {kr_key}",
         "web_template": "/key-recovery-lab",
         "agent_tool": "run_key_recovery_stitcher",
         "mcp_tool": "symagent_key_recovery_stitch",
@@ -149,8 +149,8 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "badge": "🔧 TWEAKEY",
         "category": "solver",
         "description": "SK / TK1 / TK2 / TK3 相关调柄 CP-SAT 精确活跃 S 盒搜索",
-        "cli_template": "symagent tweakey-lab {tweakey_key}",
-        "web_template": "/tweakey-lab",
+        "cli_template": "symagent tweakey --cipher {tweakey_key}",
+        "web_template": "/tweakey-explorer",
         "agent_tool": "run_tweakey_cpsat",
         "mcp_tool": "symagent_tweakey_cpsat",
     },
@@ -160,8 +160,8 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "badge": "🚫 不可能差分",
         "category": "solver",
         "description": "CP-SAT 截断矛盾证明器与 GFN U-Method 不可能差分/零相关自动证明",
-        "cli_template": "symagent impossible-zc-lab {iz_key}",
-        "web_template": "/impossible-zc-lab",
+        "cli_template": "symagent impossible-zc --cipher {iz_key}",
+        "web_template": "/formal-studio",
         "agent_tool": "prove_impossible_zc",
         "mcp_tool": "symagent_impossible_zc",
     },
@@ -171,7 +171,7 @@ SOLVER_CATALOG: List[Dict[str, Any]] = [
         "badge": "⚛️ 量子模型",
         "category": "quantum",
         "description": "Grover 量子电路深度、T-depth 与 NIST MAXDEPTH（2^40/2^64/2^96）抗量子安全评估",
-        "cli_template": "symagent quantum-lab {quantum_key}",
+        "cli_template": "symagent quantum-eval --cipher {quantum_key}",
         "web_template": "/quantum-lab",
         "agent_tool": "evaluate_quantum_security",
         "mcp_tool": "symagent_quantum_eval",
@@ -564,17 +564,17 @@ def _build_actions_payload(slug: str, solvers: Sequence[str], keys: Dict[str, An
         "compare": f"/compare?c={slug}",
     }
     if "spn_cpsat" in solvers:
-        web_urls["spn_lab"] = "/spn-lab"
+        web_urls["spn_lab"] = "/workbench"
     if "sbox_8bit_fwht" in solvers:
         web_urls["sbox_explorer"] = "/sbox-explorer"
     if "cipher_dag" in solvers:
-        web_urls["formal_export"] = "/formal-export"
+        web_urls["formal_studio"] = "/formal-studio"
     if "key_recovery_stitcher" in solvers:
         web_urls["key_recovery_lab"] = "/key-recovery-lab"
     if "tweakey_cpsat" in solvers:
-        web_urls["tweakey_lab"] = "/tweakey-lab"
+        web_urls["tweakey_explorer"] = "/tweakey-explorer"
     if "impossible_zc" in solvers:
-        web_urls["impossible_zc_lab"] = "/impossible-zc-lab"
+        web_urls["impossible_zc_studio"] = "/formal-studio"
     if "quantum_maxdepth" in solvers:
         web_urls["quantum_lab"] = "/quantum-lab"
 
@@ -595,7 +595,7 @@ def _build_actions_payload(slug: str, solvers: Sequence[str], keys: Dict[str, An
         f"symagent verify {slug}",
     ]
     if "key_recovery_stitcher" in solvers:
-        cli_cmds.append(f"symagent key-recovery-lab {keys.get('kr', slug)}")
+        cli_cmds.append(f"symagent key-recovery --cipher {keys.get('kr', slug)}")
 
     agent_tools: List[str] = []
     mcp_tools: List[str] = []
@@ -646,6 +646,28 @@ def _infer_max_key_bits(
     return None
 
 
+def _is_blackbox_single_key_attack(attack_type: Optional[str], model: Optional[str]) -> bool:
+    """Return True iff the attack record is a standard single-key black-box cryptanalysis attack."""
+    mt = str(model or "").lower()
+    at = str(attack_type or "").lower()
+    non_std_models = (
+        "related", "weak", "fault", "side-channel", "white-box", "whitebox",
+        "chosen-key", "known-key", "nonce", "committing", "free-start",
+        "quantum", "multi-user", "multi-key",
+    )
+    non_std_types = (
+        "biclique", "white-box", "whitebox", "fault", "dfa", "dpa", "cpa-",
+        "side-channel", "cache", "timing", "related", "committing",
+        "nonce-reuse", "padding-oracle", "birthday-", "provable-",
+        "multi-user", "mode-audit", "mode-attack", "quantum-", "forgery",
+    )
+    if any(k in mt for k in non_std_models):
+        return False
+    if any(k in at for k in non_std_types):
+        return False
+    return True
+
+
 def rebuild_cipher_action_index(conn: sqlite3.Connection) -> int:
     """Rebuild `cipher_action_index` across all ciphers in SQLite."""
     regs = _collect_solver_registries()
@@ -666,15 +688,14 @@ def rebuild_cipher_action_index(conn: sqlite3.Connection) -> int:
         if tr["mlen"]:
             kat_bits[str(tr["cipher_slug"])] = int(tr["mlen"]) * 4
 
-    # Aggregate best verified/recorded attack rounds
-    best_atk: Dict[str, int] = {}
+    # Group all attacks by cipher for variant-aligned black-box security margin computation
+    attacks_by_cipher: Dict[str, List[Dict[str, Any]]] = {}
     for ar in query(
         conn,
-        "SELECT cipher_slug, MAX(COALESCE(rounds_broken, distinguisher_rounds, 0)) AS br "
-        "FROM attacks GROUP BY cipher_slug",
+        "SELECT cipher_slug, rounds_broken, distinguisher_rounds, total_rounds, attack_type, model "
+        "FROM attacks",
     ):
-        if ar["br"] is not None and int(ar["br"]) > 0:
-            best_atk[str(ar["cipher_slug"])] = int(ar["br"])
+        attacks_by_cipher.setdefault(str(ar["cipher_slug"]), []).append(dict(ar))
 
     now = utcnow()
     conn.execute("DELETE FROM cipher_action_index")
@@ -684,12 +705,29 @@ def rebuild_cipher_action_index(conn: sqlite3.Connection) -> int:
         enr = _lifecycle.enrich_cipher_row(row)
         status = str(enr.get("lifecycle_status") or "academic")
         rounds = int(row["rounds"]) if row.get("rounds") else None
-        br = best_atk.get(slug)
+
+        atk_list = attacks_by_cipher.get(slug, [])
+        bb_rows = [a for a in atk_list if _is_blackbox_single_key_attack(a.get("attack_type"), a.get("model"))]
+        # For deprecated ciphers, include all attack models (practical breaks / collisions / forgeries).
+        # For active ciphers, evaluate black-box single-key cryptanalytic margin using each row's own total_rounds
+        # so multi-variant rows (e.g. AES-256 14r) never distort AES-128 (10r) into 14/10r = 0.0%.
+        pool = atk_list if status == "deprecated" else bb_rows
+        br: Optional[int] = None
         margin_pct: Optional[float] = None
-        if rounds and rounds > 0 and br is not None:
-            margin_pct = round(max(0.0, (rounds - br) * 100.0 / rounds), 1)
-        elif rounds and rounds > 0:
-            margin_pct = 100.0
+        best_ratio = -1.0
+        for a in pool:
+            r_hit = int(a.get("rounds_broken") or a.get("distinguisher_rounds") or 0)
+            eff_tot = int(a.get("total_rounds") or rounds or 0)
+            if r_hit <= 0 or eff_tot <= 0:
+                continue
+            r_clamped = min(r_hit, eff_tot)
+            ratio = r_clamped / float(eff_tot)
+            if ratio > best_ratio or (ratio == best_ratio and (br is None or r_clamped > br)):
+                best_ratio = ratio
+                br = r_clamped
+                margin_pct = round(max(0.0, (eff_tot - r_clamped) * 100.0 / eff_tot), 1)
+        if margin_pct is None and rounds and rounds > 0:
+            margin_pct = 0.0 if status == "deprecated" else 100.0
 
         max_kb = _infer_max_key_bits(row, var_keys.get(slug, []), kat_bits.get(slug))
         fam = str(row.get("family") or "")

@@ -9,7 +9,7 @@ cipher:
   year: 2000
   standard: IETF RFC 2898 / RFC 8018 / NIST SP 800-132
   verified: true
-  description: Kaliski（PKCS #5 v2.0 / RFC 2898 / RFC 8018）与 NIST SP 800-132 规定的口令密钥派生函数 PBKDF2-HMAC-SHA-256。对每个 32 字节输出块执行 c 轮迭代 HMAC 链 U_1=PRF(P, S||INT(i))、U_k=PRF(P, U_{k-1}) 并逐轮异或累加 T_i = U_1 ⊕ ... ⊕ U_c，以计算代价放缓离线字典破解。
+  description: "Kaliski（PKCS #5 v2.0 / RFC 2898 / RFC 8018）与 NIST SP 800-132 规定的口令密钥派生函数 PBKDF2-HMAC-SHA-256。对每个 32 字节输出块执行 c 轮迭代 HMAC 链 U_1=PRF(P, S||INT(i))、U_k=PRF(P, U_{k-1}) 并逐轮异或累加 T_i = U_1 ⊕ ... ⊕ U_c，以计算代价放缓离线字典破解。"
   spec:
     block_bits: 512
     key_bits: 256

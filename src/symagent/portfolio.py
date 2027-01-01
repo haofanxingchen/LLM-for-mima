@@ -132,14 +132,15 @@ def _parse_cipher_list(ciphers: Union[str, Iterable[str], None]) -> List[str]:
     if ciphers is None:
         return []
     if isinstance(ciphers, str):
-        raw = [x.strip().lower() for x in ciphers.replace(";", ",").split(",") if x.strip()]
+        raw = [x.strip() for x in ciphers.replace("，", ",").replace(";", ",").split(",") if x.strip()]
     else:
-        raw = [str(x).strip().lower() for x in ciphers if str(x).strip()]
+        raw = [str(x).strip() for x in ciphers if str(x).strip()]
     seen: set[str] = set()
     out: List[str] = []
     for s in raw:
-        if s not in seen:
-            seen.add(s)
+        key = s.lower()
+        if key not in seen:
+            seen.add(key)
             out.append(s)
     return out
 
@@ -153,11 +154,26 @@ def assess_cipher_portfolio(
 ) -> Dict[str, Any]:
     """Run deterministic security & readiness audit across a curated or custom cipher portfolio."""
     t0 = time.perf_counter()
-    custom_slugs = _parse_cipher_list(ciphers)
+    custom_raw = _parse_cipher_list(ciphers)
     preset_id = str(portfolio or "").strip().lower()
 
-    if custom_slugs:
-        slugs = custom_slugs[:40]
+    if custom_raw:
+        from . import kb_dispatch as _kbd
+
+        resolved_slugs: List[str] = []
+        seen_resolved: set[str] = set()
+        for token in custom_raw[:40]:
+            tl = token.lower()
+            exact = query(conn, "SELECT slug FROM ciphers WHERE slug=?", (tl,))
+            if exact:
+                sl = str(exact[0]["slug"])
+            else:
+                res = _kbd.resolve_cipher_slug(conn, token)
+                sl = str(res["slug"]) if (res.get("ok") and float(res.get("confidence") or 0) >= 0.85) else tl
+            if sl not in seen_resolved:
+                seen_resolved.add(sl)
+                resolved_slugs.append(sl)
+        slugs = resolved_slugs[:40]
         p_id = "custom"
         p_title = f"自定义密码组合安全审计（{len(slugs)} 种算法）"
         p_desc = "基于用户指定的对称密码列表执行实时 KAT 核验、SOTA 攻击前沿、安全裕度与后量子就绪度综合审计。"

@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
@@ -60,13 +61,29 @@ def _load_path(path: Path) -> Dict[str, Any]:
     }
 
 
+_SKILLS_CACHE: Dict[str, Tuple[Tuple[int, int], float, List[Dict[str, Any]]]] = {}
+_SKILLS_CACHE_TTL = 30.0
+
+
 def list_skills() -> List[Dict[str, Any]]:
     root = skills_dir()
     if not root.exists():
         return []
+    cache_key = str(root.resolve())
+    try:
+        st_dir = root.stat()
+        entries = sorted(root.glob("*/SKILL.md"))
+        sig = (len(entries), int(st_dir.st_mtime_ns))
+    except OSError:
+        entries = sorted(root.glob("*/SKILL.md"))
+        sig = (len(entries), 0)
+    now = time.monotonic()
+    cached = _SKILLS_CACHE.get(cache_key)
+    if cached and cached[0] == sig and (now - cached[1]) < _SKILLS_CACHE_TTL:
+        return [dict(s) for s in cached[2]]
     items: List[Dict[str, Any]] = []
     seen: set = set()
-    for path in sorted(root.glob("*/SKILL.md")):
+    for path in entries:
         try:
             skill = _load_path(path)
         except OSError:
@@ -75,7 +92,8 @@ def list_skills() -> List[Dict[str, Any]]:
             continue
         seen.add(skill["name"])
         items.append(skill)
-    return items
+    _SKILLS_CACHE[cache_key] = (sig, now, items)
+    return [dict(s) for s in items]
 
 
 def get_skill(name: str) -> Optional[Dict[str, Any]]:

@@ -629,7 +629,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_assess_research_value",
-        "description": "Autonomous Research Prior-Art & Feasibility Gate: check whether a proposed cryptanalysis direction/attack has already been done (local 356-cipher/691-attack/1,050-paper KB + live online IACR ePrint/OpenAlex/Crossref/arXiv/DBLP + internal experiments/GRAVEYARD) and whether it is meaningful to pursue (5-axis 0-100 score, GO/PIVOT/BASELINE_ONLY/STOP verdict, and concrete pivot suggestions).",
+        "description": "Autonomous Research Prior-Art & Feasibility Gate: check whether a proposed cryptanalysis direction/attack has already been done (local 380-cipher/832-attack/1,050-paper KB + live online IACR ePrint/OpenAlex/Crossref/arXiv/DBLP + internal experiments/GRAVEYARD) and whether it is meaningful to pursue (5-axis 0-100 score, GO/PIVOT/BASELINE_ONLY/STOP verdict, and concrete pivot suggestions).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -678,7 +678,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "symagent_recommend_research_topics",
-        "description": "Autonomously mine the 356-cipher / 691-attack KB to recommend today's highest-value, unexplored, platform-executable cryptanalysis research topics (excluding deprecated/full-broken ciphers).",
+        "description": "Autonomously mine the 380-cipher / 832-attack KB to recommend today's highest-value, unexplored, platform-executable cryptanalysis research topics (excluding deprecated/full-broken ciphers).",
         "inputSchema": {
             "type": "object",
             "properties": {

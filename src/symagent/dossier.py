@@ -1,7 +1,7 @@
 """One-Click Automated Cipher Security Dossier Engine (Wave-39).
 
 Generates a unified, 100% deterministic, zero-hallucination cryptographic security dossier
-for any of SymAgent's 372+ symmetric primitives, combining:
+for any of SymAgent's 380 symmetric primitives, combining:
   1. Structural specification, variants, components, and authoritative standards;
   2. Live official/reference KAT verification (bit-exact encrypt/decrypt or hash check);
   3. SOTA attack frontier, security margin, and chronological attack progression;
@@ -345,6 +345,13 @@ def generate_cipher_dossier(
     t0 = time.perf_counter()
     c_slug = str(slug or "").strip().lower()
     record = kb.get_cipher(conn, c_slug)
+    if not record:
+        from . import kb_dispatch as _kbd
+
+        resolved = _kbd.resolve_cipher_slug(conn, slug)
+        if resolved.get("ok") and float(resolved.get("confidence") or 0) >= 0.85:
+            c_slug = str(resolved["slug"])
+            record = kb.get_cipher(conn, c_slug)
     if not record:
         return {"ok": False, "error": f"unknown cipher: {slug}"}
 

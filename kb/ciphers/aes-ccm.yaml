@@ -46,7 +46,7 @@ test_vectors:
     ciphertext_hex: "588c979a61c663d2f066d0c2c0f989806d5f6b61dac3847c2051a7ae200bcf"
     source: RFC 3610 Packet Vector 1 key/nonce/plaintext (empty AD cross-verified with OpenSSL/cryptography AESCCM)
     verified: true
-    notes: 与 cryptography/OpenSSL AESCCM 逐比特对齐核验通过（含带 AD 完整 RFC 3610 #1 在论文复现套件验证）。
+    notes: "与 cryptography/OpenSSL AESCCM 逐比特对齐核验通过（含带 AD 完整 RFC 3610 #1 在论文复现套件验证）。"
   - variant: AES-128-CCM
     key_hex: "404142434445464748494a4b4c4d4e4f"
     iv_hex: "101112131415161718191a1b1c"

@@ -5,7 +5,7 @@ no manual cipher/method picking, no manual handoff orchestration), the AI
 Chief Research Director autonomously manages the entire research organization:
 
 1. **Phase 0 — Autonomous Prior-Art & Scope Calibration**:
-   Runs ``prior_art.assess_research_value`` across local KB (356 ciphers, 691
+   Runs ``prior_art.assess_research_value`` across local KB (380 ciphers, 832
    verified attacks, 1,050 papers, 15 PDFs), live online databases (ePrint,
    OpenAlex, Crossref, arXiv, DBLP), and internal memory/GRAVEYARD to check
    whether others have already done it and whether the topic needs pivoting.

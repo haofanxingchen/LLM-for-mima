@@ -83,9 +83,24 @@ def ensure_tables(conn: sqlite3.Connection) -> None:
 def _is_standard_model_attack(row: Dict[str, Any]) -> bool:
     model = str(row.get("model") or "").lower()
     atype = str(row.get("attack_type") or "").lower()
-    if any(k in model for k in ("related", "weak", "fault", "chosen-key", "known-key", "nonce", "committing", "free-start")):
+    if any(
+        k in model
+        for k in (
+            "related", "weak", "fault", "side-channel", "white-box", "whitebox",
+            "chosen-key", "known-key", "nonce", "committing", "free-start", "quantum",
+            "multi-user", "multi-key",
+        )
+    ):
         return False
-    if any(k in atype for k in ("biclique", "fault", "committing", "forgery", "related")):
+    if any(
+        k in atype
+        for k in (
+            "biclique", "white-box", "whitebox", "fault", "dfa", "dpa", "cpa-",
+            "side-channel", "committing", "forgery", "related", "nonce-reuse",
+            "padding-oracle", "birthday-", "provable-", "multi-user", "mode-audit",
+            "mode-attack", "quantum-",
+        )
+    ):
         return False
     return True
 
@@ -115,14 +130,23 @@ def get_cipher_attack_frontier(conn: sqlite3.Connection, cipher_slug: str) -> Di
     standard_best = std_rows[0] if std_rows else best_attack
     latest_attack = max(rows, key=lambda r: (r.get("year") or 0, r.get("rounds_broken") or 0)) if rows else None
     best_rounds = 0
+    best_total_rounds = total_rounds
     if best_attack:
         best_rounds = int(best_attack.get("rounds_broken") or best_attack.get("distinguisher_rounds") or 0)
-        if not total_rounds:
-            total_rounds = int(best_attack.get("total_rounds") or 0)
+        if best_attack.get("total_rounds"):
+            best_total_rounds = int(best_attack["total_rounds"])
+        elif not best_total_rounds:
+            best_total_rounds = best_rounds
     std_rounds = int((standard_best or {}).get("rounds_broken") or (standard_best or {}).get("distinguisher_rounds") or 0) if standard_best else 0
+    std_total = int((standard_best or {}).get("total_rounds") or total_rounds or 0) if standard_best else total_rounds
     margin_pct: Optional[float] = None
-    if total_rounds and total_rounds > 0:
-        margin_pct = round(max(0.0, (total_rounds - best_rounds) / float(total_rounds)) * 100.0, 1)
+    if best_total_rounds and best_total_rounds > 0:
+        margin_pct = round(max(0.0, (best_total_rounds - best_rounds) / float(best_total_rounds)) * 100.0, 1)
+    std_margin_pct: Optional[float] = None
+    if std_rows and std_total and std_total > 0:
+        std_margin_pct = round(max(0.0, (std_total - min(std_rounds, std_total)) / float(std_total)) * 100.0, 1)
+    elif total_rounds and total_rounds > 0 and not std_rows:
+        std_margin_pct = 100.0
     return {
         "cipher_slug": slug,
         "cipher_name": cipher["name"],
@@ -130,10 +154,12 @@ def get_cipher_attack_frontier(conn: sqlite3.Connection, cipher_slug: str) -> Di
         "block_bits": cipher["block_bits"],
         "key_bits": cipher["key_bits"],
         "total_rounds": total_rounds,
+        "best_total_rounds": best_total_rounds,
         "attack_count": len(rows),
         "best_rounds_reached": best_rounds,
         "standard_rounds_reached": std_rounds,
         "security_margin_pct": margin_pct,
+        "standard_security_margin_pct": std_margin_pct,
         "best_attack": best_attack,
         "standard_best_attack": standard_best,
         "latest_attack": latest_attack,

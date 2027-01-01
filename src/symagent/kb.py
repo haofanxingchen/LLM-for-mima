@@ -1220,6 +1220,6 @@ def ensure_kb_initialized(conn: sqlite3.Connection, *, verbose: bool = False) ->
     except Exception:
         return False
     if verbose:
-        print("[SymAgent] 检测到首次运行（空知识库），正在自动初始化 356 算法 / 1,050 文献 / 691 攻击基准…", flush=True)
+        print("[SymAgent] 检测到首次运行（空知识库），正在自动初始化 380 算法 / 1,050 文献 / 832 攻击基准…", flush=True)
     ingest_all(conn)
     return True

@@ -71,9 +71,25 @@ def create_app(db_path: Path | None = None) -> Flask:
 
         return json.dumps(value, ensure_ascii=False, indent=2)
 
+    _dash_cache: Dict[str, Any] = {}
+    _live_counts_cache: Dict[str, Any] = {}
+
+    def _db_state_sig(conn) -> tuple:
+        st = kb.stats(conn)
+        return (
+            int(st.get("ciphers") or 0),
+            int(st.get("attacks") or 0),
+            int(st.get("papers") or 0),
+            int(st.get("standards") or 0),
+            int(st.get("experiments") or 0),
+            int(st.get("runs") or 0),
+            int(st.get("skills") or 0),
+            int(st.get("method_cards") or 0),
+        )
+
     @app.context_processor
     def inject_globals():
-        counts = {"ciphers": 372, "attacks": 784, "papers": 1050, "standards": 270, "vectors": 806, "kr_ciphers": 28, "spn_ciphers": 24, "dag_presets": 46}
+        counts = {"ciphers": 380, "attacks": 832, "papers": 1050, "standards": 275, "vectors": 822, "kr_ciphers": 36, "spn_ciphers": 24, "dag_presets": 52}
         try:
             conn = get_db()
             st = kb.stats(conn)
@@ -97,6 +113,13 @@ def create_app(db_path: Path | None = None) -> Flask:
         }
 
     def _dashboard_analytics(conn) -> Dict[str, Any]:
+        import time as _time
+
+        sig = _db_state_sig(conn)
+        now = _time.monotonic()
+        cached = _dash_cache.get("v")
+        if cached and cached[0] == sig and (now - cached[1]) < 30.0:
+            return cached[2]
         fam_rows = [dict(r) for r in query(conn, "SELECT family, COUNT(*) AS n FROM ciphers GROUP BY family ORDER BY n DESC")]
         yr_rows = [
             dict(r)
@@ -120,22 +143,35 @@ def create_app(db_path: Path | None = None) -> Flask:
             )
         ]
         sc = scorecard_lib.build(conn, include_graph=False)
-        return {
+        res = {
             "families": fam_rows,
             "paper_years": yr_rows,
             "attack_types": atk_rows,
             "method_cards_by_category": mc_rows,
             "scorecard": sc.get("scores") or {},
         }
+        _dash_cache["v"] = (sig, now, res)
+        return res
 
     def _live_counts(conn) -> Dict[str, int]:
+        import time as _time
+
+        sig = _db_state_sig(conn)
+        now = _time.monotonic()
+        cached = _live_counts_cache.get("v")
+        if cached and cached[0] == sig and (now - cached[1]) < 30.0:
+            return dict(cached[2])
+
         from ..agent import tools as agent_tools
         from ..analysis import cipher_ir, sbox_analyzer, spn_ciphers
 
         st = kb.stats(conn)
         mc_row = query(conn, "SELECT COUNT(*) AS n FROM method_cards")
         mc_impl = query(conn, "SELECT COUNT(*) AS n FROM method_cards WHERE status='implemented'")
-        return {
+        skills_n = int(st.get("skills") or 0)
+        if skills_n <= 0:
+            skills_n = len(skills_lib.list_skills())
+        out = {
             "ciphers": int(st.get("ciphers") or 0),
             "verified_vectors": int(st.get("verified_vectors") or 0),
             "papers": int(st.get("papers") or 0),
@@ -144,13 +180,15 @@ def create_app(db_path: Path | None = None) -> Flask:
             "method_cards": int(mc_row[0]["n"]) if mc_row else 0,
             "method_cards_implemented": int(mc_impl[0]["n"]) if mc_impl else 0,
             "repro_total": len(paper_repro_suite.list_reproductions()),
-            "skills_total": len(skills_lib.list_skills()),
+            "skills_total": skills_n,
             "tools_total": len(agent_tools.TOOL_SCHEMAS),
             "spn_total": len(spn_ciphers.ALL_SPN_SPECS),
             "dag_total": len(cipher_ir.list_preset_dags()),
             "sbox4_total": len(web_console_lib._sbox_registry()),
             "sbox8_total": len(sbox_analyzer.builtin_8bit_sboxes()),
         }
+        _live_counts_cache["v"] = (sig, now, out)
+        return dict(out)
 
     @app.before_request
     def _security_guard():
@@ -230,7 +268,7 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/api/quick-jump")
     def api_quick_jump():
-        """Global Ctrl+K command palette search across pages, projects, 364 ciphers, and 1,050 papers."""
+        """Global Ctrl+K command palette search across pages, projects, 380 ciphers (with alias resolution), and 1,050 papers."""
         q = (request.args.get("q") or "").strip()
         ql = q.lower()
         conn = get_db()
@@ -289,7 +327,25 @@ def create_app(db_path: Path | None = None) -> Flask:
         ]
         items = list(bm_items[:4]) + list(proj_items[:3]) + list(matched_pages)
         if ql:
-            from .. import lifecycle as _lc
+            from .. import kb_dispatch as _kbd, lifecycle as _lc
+
+            seen_c_slugs = set()
+            resolved_q = _kbd.resolve_cipher_slug(conn, q)
+            if resolved_q.get("ok") and float(resolved_q.get("confidence") or 0) >= 0.85:
+                rsl = str(resolved_q["slug"])
+                seen_c_slugs.add(rsl)
+                items.insert(0, {
+                    "title": f"🎯 {resolved_q['name']} ({rsl}) · {resolved_q['lifecycle_badge']}",
+                    "url": f"/ciphers/{rsl}",
+                    "kind": "cipher",
+                    "desc": f"别名智能解析（{q} → {rsl}）· {resolved_q.get('family') or '-'} · 一键查看详情与自动分析",
+                })
+                items.insert(1, {
+                    "title": f"🤖 一键全自动分析：{resolved_q['name']} ({rsl})",
+                    "url": f"/auto-analyze?cipher={rsl}",
+                    "kind": "auto_analyze",
+                    "desc": "自动编排 KAT / 雪崩 / 全部适用求解器与废弃迁移建议",
+                })
 
             c_rows = query(
                 conn,
@@ -300,6 +356,9 @@ def create_app(db_path: Path | None = None) -> Flask:
                 (f"%{ql}%", f"%{ql}%", f"%{ql}%", f"%{ql}%", f"%{ql}%", ql, f"{ql}%"),
             )
             for r in c_rows:
+                if r["slug"] in seen_c_slugs:
+                    continue
+                seen_c_slugs.add(r["slug"])
                 enr = _lc.enrich_cipher_row(dict(r))
                 items.append({
                     "title": f"🔐 {r['name']} ({r['slug']}) · {enr['lifecycle_badge']}",
@@ -2621,19 +2680,25 @@ def create_app(db_path: Path | None = None) -> Flask:
         for meta in paper_repro_suite.REPRODUCTIONS.values():
             for cs in meta.get("ciphers") or []:
                 repro_by_cipher[str(cs).lower()] = repro_by_cipher.get(str(cs).lower(), 0) + 1
+        from .. import kb_dispatch as _kbd, lifecycle as _lc
+
         out = []
         seen = set()
         for sl in slugs:
-            s = str(sl or "").strip().lower()
-            if not s or s in seen:
+            raw_tok = str(sl or "").strip()
+            s = raw_tok.lower()
+            if not s:
                 continue
-            seen.add(s)
             c_rows = query(conn, "SELECT * FROM ciphers WHERE slug=?", (s,))
             if not c_rows:
+                res = _kbd.resolve_cipher_slug(conn, raw_tok)
+                if res.get("ok") and float(res.get("confidence") or 0) >= 0.85:
+                    s = str(res["slug"])
+                    c_rows = query(conn, "SELECT * FROM ciphers WHERE slug=?", (s,))
+            if not c_rows or s in seen:
                 continue
+            seen.add(s)
             c = dict(c_rows[0])
-            from .. import lifecycle as _lc
-
             c = _lc.enrich_cipher_row(c)
             spec = jload(c.get("spec_json"), {})
             kat_rows = query(conn, "SELECT verified FROM test_vectors WHERE cipher_slug=?", (s,))
@@ -4243,12 +4308,17 @@ def create_app(db_path: Path | None = None) -> Flask:
 
     @app.route("/playground")
     def playground_page():
-        from .. import playground as _pg
+        from .. import kb_dispatch as _kbd, playground as _pg
 
         conn = get_db()
         all_ciphers = _pg.list_playground_ciphers(conn)
-        sel = (request.args.get("cipher") or "present").strip().lower()
+        raw_sel = (request.args.get("cipher") or "present").strip()
+        sel = raw_sel.lower()
         valid_slugs = {c["slug"] for c in all_ciphers}
+        if sel not in valid_slugs and raw_sel:
+            res = _kbd.resolve_cipher_slug(conn, raw_sel)
+            if res.get("ok") and float(res.get("confidence") or 0) >= 0.85 and res["slug"] in valid_slugs:
+                sel = str(res["slug"])
         if sel not in valid_slugs and all_ciphers:
             sel = all_ciphers[0]["slug"]
         return render_template("playground.html", all_ciphers=all_ciphers, selected_slug=sel)

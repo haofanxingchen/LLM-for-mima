@@ -1364,7 +1364,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "assess_research_value",
-            "description": "Autonomous Prior-Art & Feasibility Gate: BEFORE starting any new cryptanalysis direction or experiment, check whether others have already done it (local 356-cipher/691-attack/1,050-paper KB + live online IACR ePrint/OpenAlex/Crossref/arXiv/DBLP + internal experiments/GRAVEYARD memory) and evaluate whether it is worthwhile (5-axis 0-100 score, GO/PIVOT/BASELINE_ONLY/STOP verdict, and concrete pivot suggestions). Gracefully falls back to offline KB if network is unavailable.",
+            "description": "Autonomous Prior-Art & Feasibility Gate: BEFORE starting any new cryptanalysis direction or experiment, check whether others have already done it (local 380-cipher/832-attack/1,050-paper KB + live online IACR ePrint/OpenAlex/Crossref/arXiv/DBLP + internal experiments/GRAVEYARD memory) and evaluate whether it is worthwhile (5-axis 0-100 score, GO/PIVOT/BASELINE_ONLY/STOP verdict, and concrete pivot suggestions). Gracefully falls back to offline KB if network is unavailable.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -1422,7 +1422,7 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "recommend_research_topics",
-            "description": "Autonomously mine the 356-cipher / 691-attack KB to recommend the highest-value, unexplored, platform-executable research topics today (automatically excluding deprecated or full-round standard-broken ciphers).",
+            "description": "Autonomously mine the 380-cipher / 832-attack KB to recommend the highest-value, unexplored, platform-executable research topics today (automatically excluding deprecated or full-round standard-broken ciphers).",
             "parameters": {
                 "type": "object",
                 "properties": {

@@ -6,7 +6,7 @@ Mission, CLI, Web UI (/research-gate), or MCP Server — this module answers
 two critical scientific questions:
 
 1. **Has someone already done this?** (自主查资料与查重)
-   - Searches local verified KB (356 ciphers, 691 verified attacks, 1,050
+   - Searches local verified KB (380 ciphers, 832 verified attacks, 1,050
      unique papers, 245 standards, 15 full-text PDFs) via exact SQL + hybrid
      semantic/FTS5 search.
    - Concurrently queries live public academic databases (IACR ePrint,
@@ -1303,7 +1303,7 @@ def assess_research_value(
         verdict = "GO_INCREMENTAL"
 
     if online_res["online_status"] == "offline_kb_only":
-        warnings_list.append("当前为离线/仅本地 KB 模式（未连上外部在线数据库），结论基于本地 1,050 篇文献与 691 条核验攻击；正式立项前建议联网复核最新 ePrint/arXiv。")
+        warnings_list.append("当前为离线/仅本地 KB 模式（未连上外部在线数据库），结论基于本地 1,050 篇文献与 832 条核验攻击；正式立项前建议联网复核最新 ePrint/arXiv。")
     elif online_res["online_status"] == "partial":
         warnings_list.append(f"本次在线检索仅 {online_res['sources_ok']}/{online_res['sources_total']} 个外部数据库响应成功，存在漏检风险。")
 
@@ -1334,7 +1334,7 @@ def assess_research_value(
         "platform_tooling": tooling,
         "pivot_suggestions": pivots,
         "claim_boundary": (
-            "本评估综合本地 356 算法/691 核验攻击/1,050 文献与在线学术数据库（ePrint/OpenAlex/Crossref/arXiv/DBLP）给出立项查重与价值建议，"
+            "本评估综合本地 380 算法/832 核验攻击/1,050 文献与在线学术数据库（ePrint/OpenAlex/Crossref/arXiv/DBLP）给出立项查重与价值建议，"
             "用于避免重复劳动与指导选题，不构成形式化“首次/新颖性”证明。"
         ),
         "elapsed_seconds": round(time.perf_counter() - t0, 3),
@@ -1464,7 +1464,7 @@ def recommend_research_topics(
     family: Optional[str] = None,
     limit: int = 8,
 ) -> Dict[str, Any]:
-    """Autonomously mine the 356-cipher / 691-attack KB to recommend the highest-value,
+    """Autonomously mine the 380-cipher / 832-attack KB to recommend the highest-value,
     unexplored, platform-executable research topics today (filtering out deprecated/broken ciphers)."""
     t0 = time.perf_counter()
     fam_filter = (family or "").strip().lower() or None
